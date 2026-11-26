@@ -36,7 +36,13 @@ object TrackingBridge {
     private val mutableActive = MutableStateFlow<TrackingState.Active?>(null)
     val active: StateFlow<TrackingState.Active?> = mutableActive.asStateFlow()
 
+    private val mutableDiagnostics = MutableStateFlow(TripDiagnostics())
+    val diagnostics: StateFlow<TripDiagnostics> = mutableDiagnostics.asStateFlow()
+
+    fun updateDiagnostics(transform: (TripDiagnostics) -> TripDiagnostics) = mutableDiagnostics.update(transform)
+
     fun publish(event: ServiceEvent) {
+        if (event !is ServiceEvent.Status) mutableDiagnostics.value = TripDiagnostics()
         mutableActive.update { current ->
             when (event) {
                 is ServiceEvent.Started -> TrackingState.Active(event.sinceMs, TripStatus.Waiting)

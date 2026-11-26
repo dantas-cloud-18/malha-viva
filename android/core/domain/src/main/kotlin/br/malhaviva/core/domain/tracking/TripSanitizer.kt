@@ -17,10 +17,16 @@ fun sanitizeTrip(
     route: Route,
     trimM: Double = PrivacyPolicy.TRIM_M,
 ): List<Reading> {
-    val inCorridor =
-        readings
-            .map { it to route.project(it.point) }
-            .filter { it.second.lateralM <= TrackPolicy.MAX_LATERAL_M }
+    // cada ponto procura o km perto do anterior; o ultimo km bom e a memoria (leitura fora do corredor nao a move)
+    var lastAlong: Double? = null
+    val inCorridor = mutableListOf<Pair<Reading, Projection>>()
+    for (r in readings) {
+        val proj = route.project(r.point, lastAlong)
+        if (proj.lateralM <= TrackPolicy.MAX_LATERAL_M) {
+            lastAlong = proj.alongM
+            inCorridor += r to proj
+        }
+    }
     if (inCorridor.isEmpty()) return emptyList()
     val start = inCorridor.first().second.alongM
     val end = inCorridor.last().second.alongM

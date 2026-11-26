@@ -40,7 +40,8 @@ class TripPipeline(
     ): PipelineStep {
         val usable = r.accuracyM <= TrackPolicy.MAX_ACCURACY_M
         val paused = if (usable) stationary.update(r) else stationary.shouldPause
-        if (usable && !paused) readings += r
+        // parado tambem sai: o servidor precisa ver velocidade ~0 para distinguir parada de perda de sinal
+        if (usable) readings += r
         // aproximacao: o tempo parado conta a partir do momento em que a pausa foi detectada
         pausedSinceMs = if (paused) pausedSinceMs ?: r.timeMs else null
         val stoppedMs = pausedSinceMs?.let { r.timeMs - it } ?: 0L

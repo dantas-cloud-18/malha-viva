@@ -15,12 +15,11 @@ import br.malhaviva.core.domain.sampling.SampleBatch
 import br.malhaviva.core.domain.sampling.SamplingPolicy
 import br.malhaviva.core.domain.tracking.Route
 import br.malhaviva.core.domain.tracking.TrackPolicy
+import br.malhaviva.feature.tracking.net.RetryQueue
 import com.google.android.gms.location.FusedLocationProviderClient
 import com.google.android.gms.location.LocationCallback
-import com.google.android.gms.location.LocationRequest
 import com.google.android.gms.location.LocationResult
 import com.google.android.gms.location.LocationServices
-import com.google.android.gms.location.Priority
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
@@ -48,6 +47,16 @@ class TrackingService : Service() {
 
     // lotes saem na ordem em que foram montados (o seq so cresce; o servidor descarta seq repetido ou menor)
     private val uploadLock = Mutex()
+    private val retry by lazy { RetryQueue(TrackingEnvironment.uploader) }
+
+    /** Envia na ordem do lock; falha fica na fila de reenvio (so em memoria, ate 9 min). */
+    private val sendQueued: suspend (List<SampleBatch>) -> Unit = { batches ->
+        uploadLock.withLock { retry.send(batches) }
+        TrackingBridge.updateDiagnostics { it.copy(queuedBatches = retry.size) }
+    }
+
+    private val wakeLock by lazy { TripWakeLock(this) }
+
     private val mainHandler = Handler(Looper.getMainLooper())
 
     private val callback =
@@ -78,6 +87,7 @@ class TrackingService : Service() {
 
     override fun onDestroy() {
         if (pipeline != null) client.removeLocationUpdates(callback)
+        wakeLock.release()
         pipeline = null
         scope.cancel()
         super.onDestroy()
@@ -99,6 +109,7 @@ class TrackingService : Service() {
         pipeline = TripPipeline(route, now)
         intervalMs = SamplingPolicy.SLOW_INTERVAL_MS
         lastStatus = TripStatus.Waiting
+        wakeLock.acquire()
         if (requestUpdates()) {
             TrackingBridge.publish(ServiceEvent.Started(now))
             // Consentimento revogado no meio da viagem: encerra e descarta o que ainda nao foi enviado.
@@ -112,13 +123,9 @@ class TrackingService : Service() {
                     while (isActive) {
                         delay(SamplingPolicy.LIVE_UPLOAD_INTERVAL_MS)
                         mainHandler.post {
-                            pipeline?.drain()?.takeIf { it.isNotEmpty() }?.let {
-                                scope.launch {
-                                    uploadLock.upload(
-                                        it,
-                                    )
-                                }
-                            }
+                            val batches = pipeline?.drain().orEmpty()
+                            // lote pendente de falha anterior tambem tenta de novo, mesmo sem lote novo
+                            if (batches.isNotEmpty() || retry.size > 0) scope.launch { sendQueued(batches) }
                         }
                     }
                 }
@@ -129,6 +136,7 @@ class TrackingService : Service() {
 
     private fun abort(cause: StopCause) {
         pipeline = null
+        wakeLock.release()
         consentWatch?.cancel()
         liveUpload?.cancel()
         TrackingBridge.publish(ServiceEvent.Stopped(cause))
@@ -139,7 +147,13 @@ class TrackingService : Service() {
     private fun onLocation(location: Location) {
         val current = pipeline
         if (current == null || location.isMockLocation()) return
-        val step = current.onReading(location.toReading(), batteryLow())
+        val reading = location.toReading()
+        val step = current.onReading(reading, batteryLow())
+        val nowMs = System.currentTimeMillis()
+        val good = reading.accuracyM <= TrackPolicy.MAX_ACCURACY_M
+        TrackingBridge.updateDiagnostics {
+            it.copy(lastGoodAtMs = if (good) nowMs else it.lastGoodAtMs, lastAccuracyM = reading.accuracyM)
+        }
         val status = if (step.paused) TripStatus.Paused else TripStatus.Sending
         if (status != lastStatus) {
             lastStatus = status
@@ -160,15 +174,22 @@ class TrackingService : Service() {
             return
         }
         pipeline = null
+        wakeLock.release()
         consentWatch?.cancel()
         liveUpload?.cancel()
         client.removeLocationUpdates(callback)
         TrackingBridge.publish(ServiceEvent.Stopped(cause))
         // Sem consentimento nada sai do aparelho: o lote pendente e descartado.
+        if (cause == StopCause.ConsentRevoked) retry.clear()
         val batches = if (cause == StopCause.ConsentRevoked) emptyList() else current.finish()
-        // o servico fica em primeiro plano ate o envio terminar; lote que falha e descartado
+        // o servico fica em primeiro plano ate o envio terminar; sobra de falha tenta de novo algumas vezes
         scope.launch {
-            uploadLock.upload(batches)
+            sendQueued(batches)
+            repeat(FINAL_RETRIES) {
+                if (retry.size == 0) return@repeat
+                delay(FINAL_RETRY_DELAY_MS)
+                sendQueued(emptyList())
+            }
             stopForeground(STOP_FOREGROUND_REMOVE)
             stopSelf()
         }
@@ -176,7 +197,7 @@ class TrackingService : Service() {
 
     @SuppressLint("MissingPermission")
     private fun requestUpdates(): Boolean {
-        val request = LocationRequest.Builder(Priority.PRIORITY_HIGH_ACCURACY, intervalMs).build()
+        val request = locationRequestParams(intervalMs).toLocationRequest()
         return try {
             client.requestLocationUpdates(request, callback, Looper.getMainLooper())
             true
@@ -186,6 +207,9 @@ class TrackingService : Service() {
     }
 
     companion object {
+        private const val FINAL_RETRIES = 3
+        private const val FINAL_RETRY_DELAY_MS = 5_000L
+
         fun start(context: Context) {
             context.startForegroundService(Intent(context, TrackingService::class.java))
         }
@@ -194,12 +218,6 @@ class TrackingService : Service() {
             context.startService(Intent(context, TrackingService::class.java).setAction(ACTION_STOP))
         }
     }
-}
-
-/** Envia na ordem do lock; lote que falha e descartado (posicao velha nao serve ao ao-vivo). */
-private suspend fun Mutex.upload(batches: List<SampleBatch>) {
-    val uploader = TrackingEnvironment.uploader
-    withLock { batches.forEach { runCatching { uploader.upload(it) } } }
 }
 
 /** Amostra de localizacao simulada nao entra: API 31+ usa isMock; antes, isFromMockProvider. */

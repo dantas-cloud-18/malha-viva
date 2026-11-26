@@ -43,7 +43,7 @@ class TrackFilter(
     private var outliers = 0
 
     fun update(r: Reading): TrackState? {
-        val proj = route.project(r.point)
+        val proj = route.project(r.point, last?.alongM)
         val usable = r.accuracyM <= TrackPolicy.MAX_ACCURACY_M && proj.lateralM <= TrackPolicy.MAX_LATERAL_M
         val prev = last
         val along =

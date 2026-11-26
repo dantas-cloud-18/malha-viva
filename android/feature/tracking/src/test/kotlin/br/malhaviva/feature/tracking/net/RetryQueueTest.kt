@@ -1,0 +1,138 @@
+package br.malhaviva.feature.tracking.net
+
+import br.malhaviva.core.domain.sampling.Sample
+import br.malhaviva.core.domain.sampling.SampleBatch
+import br.malhaviva.feature.tracking.BatchUploader
+import kotlinx.coroutines.test.runTest
+import org.junit.Assert.assertEquals
+import org.junit.Test
+
+class RetryQueueTest {
+    private class FakeUploader : BatchUploader {
+        val uploaded = mutableListOf<Int>()
+        var failWhen: (Int) -> Boolean = { false }
+        var throwWhen: (Int) -> Boolean = { false }
+
+        override suspend fun upload(batch: SampleBatch): Boolean {
+            val id = batch.samples.first().seq
+            if (throwWhen(id)) error("rede caiu")
+            if (failWhen(id)) return false
+            uploaded += id
+            return true
+        }
+    }
+
+    private val uploader = FakeUploader()
+    private var now = NOW
+    private val queue = RetryQueue(uploader) { now }
+
+    private fun batch(
+        id: Int,
+        timeMs: Long = NOW,
+    ) = SampleBatch(listOf(Sample(seq = id, timeMs = timeMs, lat = 0.0, lon = 0.0, accuracyM = 5f, speedMs = 10.0)))
+
+    @Test
+    fun `successful send empties the queue`() =
+        runTest {
+            val left = queue.send(listOf(batch(1), batch(2)))
+            assertEquals(0, left)
+            assertEquals(0, queue.size)
+            assertEquals(listOf(1, 2), uploader.uploaded)
+        }
+
+    @Test
+    fun `failed batch is kept and resent before new ones in order`() =
+        runTest {
+            uploader.failWhen = { true }
+            assertEquals(2, queue.send(listOf(batch(1), batch(2))))
+            assertEquals(emptyList<Int>(), uploader.uploaded)
+
+            uploader.failWhen = { false }
+            assertEquals(0, queue.send(listOf(batch(3))))
+            assertEquals(listOf(1, 2, 3), uploader.uploaded)
+        }
+
+    @Test
+    fun `stops at the first failure and keeps the rest`() =
+        runTest {
+            uploader.failWhen = { it == 2 }
+            val left = queue.send(listOf(batch(1), batch(2), batch(3)))
+            assertEquals(2, left)
+            assertEquals(listOf(1), uploader.uploaded)
+
+            uploader.failWhen = { false }
+            assertEquals(0, queue.send(emptyList()))
+            assertEquals(listOf(1, 2, 3), uploader.uploaded)
+        }
+
+    @Test
+    fun `batch older than max age is dropped`() =
+        runTest {
+            val left = queue.send(listOf(batch(1, NOW - RetryQueue.MAX_AGE_MS - 1), batch(2)))
+            assertEquals(0, left)
+            assertEquals(listOf(2), uploader.uploaded)
+        }
+
+    @Test
+    fun `batch exactly at max age is kept and age uses the newest sample`() =
+        runTest {
+            val mixed = SampleBatch(batch(1, NOW - RetryQueue.MAX_AGE_MS - 1).samples + batch(2).samples)
+            queue.send(listOf(batch(3, NOW - RetryQueue.MAX_AGE_MS), mixed))
+            assertEquals(listOf(3, 1), uploader.uploaded)
+        }
+
+    @Test
+    fun `old batch stuck in the queue expires on a later send`() =
+        runTest {
+            uploader.failWhen = { true }
+            assertEquals(1, queue.send(listOf(batch(1, NOW - RetryQueue.MAX_AGE_MS + 1))))
+
+            now += 2
+            uploader.failWhen = { false }
+            assertEquals(0, queue.send(emptyList()))
+            assertEquals(emptyList<Int>(), uploader.uploaded)
+        }
+
+    @Test
+    fun `cap drops the oldest batches first`() =
+        runTest {
+            uploader.failWhen = { true }
+            val left = queue.send((1..RetryQueue.MAX_BATCHES + 1).map { batch(it) })
+            assertEquals(RetryQueue.MAX_BATCHES, left)
+
+            uploader.failWhen = { false }
+            queue.send(emptyList())
+            assertEquals(2, uploader.uploaded.first())
+            assertEquals(RetryQueue.MAX_BATCHES + 1, uploader.uploaded.last())
+            assertEquals(RetryQueue.MAX_BATCHES, uploader.uploaded.size)
+        }
+
+    @Test
+    fun `clear empties the queue`() =
+        runTest {
+            uploader.failWhen = { true }
+            queue.send(listOf(batch(1), batch(2)))
+            queue.clear()
+            assertEquals(0, queue.size)
+
+            uploader.failWhen = { false }
+            queue.send(emptyList())
+            assertEquals(emptyList<Int>(), uploader.uploaded)
+        }
+
+    @Test
+    fun `uploader exception counts as failure`() =
+        runTest {
+            uploader.throwWhen = { it == 1 }
+            assertEquals(2, queue.send(listOf(batch(1), batch(2))))
+            assertEquals(emptyList<Int>(), uploader.uploaded)
+
+            uploader.throwWhen = { false }
+            assertEquals(0, queue.send(emptyList()))
+            assertEquals(listOf(1, 2), uploader.uploaded)
+        }
+
+    private companion object {
+        const val NOW = 1_700_000_000_000L
+    }
+}

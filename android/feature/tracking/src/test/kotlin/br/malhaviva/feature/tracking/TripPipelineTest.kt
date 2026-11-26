@@ -121,6 +121,26 @@ class TripPipelineTest {
     }
 
     @Test
+    fun `readings while stopped mid-trip are still sent`() {
+        val pipeline = TripPipeline(route, startMs = 0L)
+        (0..MID).forEach { pipeline.onReading(reading(it), batteryLow = false) }
+        val stillAt = MID * TEN_S
+        (1..STILL_READINGS).forEach {
+            pipeline.onReading(reading(MID, timeMs = stillAt + it * TEN_S, speedKmh = 0f), batteryLow = false)
+        }
+        val resumeStep = MID + 1
+        val offset = STILL_READINGS * TEN_S
+        (resumeStep..STEPS).forEach {
+            pipeline.onReading(
+                reading(it, timeMs = it * TEN_S + offset),
+                batteryLow = false,
+            )
+        }
+        val stoppedSamples = pipeline.finish().flatMap { it.samples }.count { it.lat == LAT0 + MID * DEG }
+        assertTrue("stopped readings must reach the server, got $stoppedSamples", stoppedSamples > STILL_READINGS)
+    }
+
+    @Test
     fun `leaving the corridor requests stop`() {
         val pipeline = TripPipeline(route, startMs = 0L)
         val steps = (0..2).map { pipeline.onReading(reading(it, lateralDeg = OFF_DEG), batteryLow = false) }
@@ -144,6 +164,7 @@ class TripPipelineTest {
         const val BIG = 400
         const val TEN_S = 10_000L
         const val STILL_READINGS = 15
+        const val MID = 10
         const val OFF_DEG = 0.002
         const val THREE_HOURS_MS = 10_800_000L
     }

@@ -62,6 +62,8 @@ fun TrackingScreen(
             },
             modifier = Modifier.weight(1f),
         )
+        if (state is TrackingState.Active) TripDiagnosticsPanel()
+        BatteryOptimizationOffer(state)
         if (state is TrackingState.Active) BackgroundLocationOffer()
     }
 }
