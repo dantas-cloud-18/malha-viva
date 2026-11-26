@@ -45,7 +45,6 @@ import br.malhaviva.core.designsystem.StopState
 import br.malhaviva.core.designsystem.TimelineStop
 import br.malhaviva.core.designsystem.TrainMarker
 import br.malhaviva.core.designsystem.TrainStatus
-import kotlin.math.abs
 
 /** Altura de cada linha do [LineTimeline] (fixa no design system); os trens sao posicionados sobre ela. */
 private val ROW_HEIGHT = 48.dp
@@ -183,7 +182,7 @@ private fun LineContent(
         LineTimeline(stops)
         views.forEach { view ->
             val index = displayIndex(line, state.direction, view.alongM)
-            TrainOnLine(view, index, nearestName(line, view))
+            TrainOnLine(view, index, line)
         }
     }
     CheckInPanel(
@@ -201,7 +200,7 @@ private fun LineContent(
 private fun TrainOnLine(
     view: TrainView,
     index: Double,
-    where: String,
+    line: LineNetwork,
 ) {
     // Movimento linear de um tick: com a extrapolacao a cada segundo, o trem desliza sem degraus.
     val y: Dp by animateDpAsState(
@@ -211,7 +210,7 @@ private fun TrainOnLine(
     )
     TrainMarker(
         status = markerStatus(view),
-        description = stringResource(R.string.trains_marker_description, freshnessLabel(view.freshness), where),
+        description = markerDescription(view, line),
         modifier = Modifier.offset(x = (32.dp - MARKER_SIZE) / 2, y = y),
     )
 }
@@ -247,29 +246,36 @@ private fun TrainList(
     }
 }
 
-private fun markerStatus(view: TrainView): TrainStatus {
+internal fun markerStatus(view: TrainView): TrainStatus {
     val doubtful = view.freshness == Freshness.Estimated || view.confidence < TrainsPolicy.LOW_CONFIDENCE
     return when {
+        view.situation == Situation.AtTerminal -> TrainStatus.NoSignal
         view.freshness == Freshness.NoSignal -> TrainStatus.NoSignal
         doubtful -> TrainStatus.LowConfidence
         else -> TrainStatus.OnTime
     }
 }
 
-private fun nearestName(
-    line: LineNetwork,
+@Composable
+internal fun markerDescription(
     view: TrainView,
+    line: LineNetwork,
 ): String =
-    line.stations
-        .minByOrNull { abs(it.alongM - view.alongM) }
-        ?.name
-        .orEmpty()
+    if (view.situation == Situation.EstimatedPosition || view.situation == Situation.AtTerminal) {
+        stringResource(R.string.trains_marker_description_status, statusLabel(view, line))
+    } else {
+        stringResource(
+            R.string.trains_marker_description,
+            freshnessLabel(view.freshness),
+            nearestStationName(line, view),
+        )
+    }
 
 @Composable
 private fun placeLabel(
     view: TrainView,
     line: LineNetwork,
 ): String {
-    val name = nearestName(line, view)
+    val name = nearestStationName(line, view)
     return stringResource(if (view.atStationId != null) R.string.trains_item_at else R.string.trains_item_near, name)
 }

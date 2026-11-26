@@ -2,6 +2,7 @@ package br.malhaviva.feature.trains
 
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.res.stringResource
+import kotlin.math.abs
 
 private const val SEC_PER_MS = 1000L
 
@@ -81,6 +82,10 @@ internal fun statusLabel(
 ): String {
     val name = view.stationId?.let { id -> line.stations.firstOrNull { it.id == id }?.name }
     return when {
+        view.situation == Situation.AtTerminal ->
+            stringResource(R.string.trains_status_at_terminal, nearestStationName(line, view))
+        view.situation == Situation.EstimatedPosition ->
+            stringResource(R.string.trains_status_estimated, (view.silentMs / TrainsPolicy.MS_PER_MIN).toInt())
         view.situation == Situation.StoppedBetweenStations && name != null ->
             stringResource(R.string.trains_status_stopped_between_next, name)
         view.situation == Situation.StoppedBetweenStations -> stringResource(R.string.trains_status_stopped_between)
@@ -102,3 +107,12 @@ internal fun refreshLabel(state: TrainsState): String {
         else -> stringResource(R.string.trains_refresh_ago, seconds)
     }
 }
+
+internal fun nearestStationName(
+    line: LineNetwork,
+    view: TrainView,
+): String =
+    line.stations
+        .minByOrNull { abs(it.alongM - view.alongM) }
+        ?.name
+        .orEmpty()

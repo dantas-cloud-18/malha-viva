@@ -34,6 +34,9 @@ private const val ON_TIME_COLOR = 0xFF2E7D32.toInt()
 private const val DOUBTFUL_COLOR = 0xFFEF6C00.toInt()
 private const val NO_SIGNAL_COLOR = 0xFF757575.toInt()
 
+// cor de duvida mais clara (alfa ~55%): posicao estimada pelo servidor
+private const val ESTIMATED_ALPHA_MASK = 0x8CFFFFFF.toInt()
+
 private data class TrainPin(
     val id: String,
     val point: GeoPoint,
@@ -92,9 +95,11 @@ internal fun TrainsMap(
 }
 
 private fun pinColor(view: TrainView): Int {
+    if (view.situation == Situation.AtTerminal) return NO_SIGNAL_COLOR
     val doubtful = view.freshness == Freshness.Estimated || view.confidence < TrainsPolicy.LOW_CONFIDENCE
     return when {
         view.freshness == Freshness.NoSignal -> NO_SIGNAL_COLOR
+        view.situation == Situation.EstimatedPosition -> DOUBTFUL_COLOR and ESTIMATED_ALPHA_MASK
         doubtful -> DOUBTFUL_COLOR
         else -> ON_TIME_COLOR
     }

@@ -88,4 +88,13 @@ class TrainsWireTest {
         assertNull(TrainsWire.parseCrowding("not json"))
         assertNull(TrainsWire.parseCrowding("""{"corridor":"X"}"""))
     }
+
+    @Test
+    fun `parses estimated and at_terminal, unknown situation falls back to moving`() {
+        fun situation(wire: String) =
+            requireNotNull(TrainsWire.parseTrain(ok.dropLast(1) + ""","situation":"$wire"}""")).situation
+        assertEquals(Situation.EstimatedPosition, situation("estimated"))
+        assertEquals(Situation.AtTerminal, situation("at_terminal"))
+        assertEquals(Situation.Moving, situation("teleporting"))
+    }
 }

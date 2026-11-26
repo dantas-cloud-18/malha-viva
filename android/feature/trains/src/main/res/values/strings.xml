@@ -51,6 +51,8 @@
     <string name="trains_status_at">Parado em %1$s</string>
     <string name="trains_status_moving">Andando</string>
     <string name="trains_status_moving_next">Andando, próxima: %1$s</string>
+    <string name="trains_status_estimated">Posição estimada (sem sinal há %1$d min)</string>
+    <string name="trains_status_at_terminal">No terminal · %1$s</string>
     <string name="trains_status_stopped_between">Parado entre estações</string>
     <string name="trains_status_stopped_between_next">Parado entre estações, próxima: %1$s</string>
     <string name="trains_checkin_hint">Toque numa estação para avisar que você está nela.</string>
@@ -59,4 +61,5 @@
     <string name="trains_checkin_active">Presença avisada de forma anônima por 10 minutos.</string>
     <string name="trains_checkin_cancel">Cancelar presença</string>
     <string name="trains_marker_description">Trem, %1$s, %2$s</string>
+    <string name="trains_marker_description_status">Trem. %1$s</string>
 </resources>

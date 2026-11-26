@@ -17,18 +17,16 @@ fun projectTrain(
 ): TrainView {
     val train = tracked.train
     val age = (nowMs - tracked.receivedAtMs).coerceAtLeast(0L)
-    val freshness =
-        when {
-            age <= TrainsPolicy.FRESH_MS -> Freshness.Live
-            age <= TrainsPolicy.NO_SIGNAL_MS -> Freshness.Estimated
-            else -> Freshness.NoSignal
-        }
-    val travelledM = train.speedMps * min(age, TrainsPolicy.NO_SIGNAL_MS) / TrainsPolicy.MS_PER_S
+    // estimated e at_terminal: o servidor ja decidiu a posicao; extrapolar aqui a corrigiria duas vezes
+    val frozen = train.situation.serverPlaced()
+    val freshness = freshnessOf(train.situation, age)
+    val travelledM =
+        if (frozen) 0.0 else train.speedMps * min(age, TrainsPolicy.NO_SIGNAL_MS) / TrainsPolicy.MS_PER_S
     val raw = train.alongM + direction.sign * travelledM
     val limit = nextStationAlong(line, train.alongM, direction)
-    val held = limit != null && direction.sign * (raw - limit) >= 0
+    val held = !frozen && limit != null && direction.sign * (raw - limit) >= 0
     val along = (if (held && limit != null) limit else raw).coerceIn(0.0, line.lengthM)
-    val stopped = held || train.speedMps < TrainsPolicy.STOPPED_MPS
+    val stopped = held || train.situation == Situation.AtTerminal || train.speedMps < TrainsPolicy.STOPPED_MPS
     val near = line.stations.minByOrNull { abs(it.alongM - along) }
     val atStation = near?.takeIf { stopped && abs(it.alongM - along) <= TrainsPolicy.ARRIVAL_M }
     return TrainView(
@@ -36,14 +34,29 @@ fun projectTrain(
         alongM = along,
         speedMps = train.speedMps,
         band = train.confidence,
-        confidence = confidenceAt(train.confidence.level, age),
+        confidence = confidenceAt(train.confidence.level, if (train.situation == Situation.AtTerminal) 0L else age),
         freshness = freshness,
         atStationId = atStation?.id,
         situation = train.situation,
         stationId = train.stationId,
         etasS = train.etasS.mapValues { (_, s) -> (s - age / TrainsPolicy.MS_PER_S).coerceAtLeast(0.0).toInt() },
+        silentMs =
+            if (train.situation == Situation.EstimatedPosition) TrainsPolicy.ESTIMATED_AFTER_MS + age else 0L,
     )
 }
+
+private fun Situation.serverPlaced() = this == Situation.EstimatedPosition || this == Situation.AtTerminal
+
+private fun freshnessOf(
+    situation: Situation,
+    age: Long,
+): Freshness =
+    when {
+        situation == Situation.EstimatedPosition -> Freshness.Estimated
+        age <= TrainsPolicy.FRESH_MS -> Freshness.Live
+        age <= TrainsPolicy.NO_SIGNAL_MS -> Freshness.Estimated
+        else -> Freshness.NoSignal
+    }
 
 private fun confidenceAt(
     reported: Double,
@@ -103,7 +116,10 @@ fun etaMinutes(
     val seconds =
         views
             .filter {
-                it.freshness != Freshness.NoSignal && it.atStationId == null && it.speedMps >= TrainsPolicy.MOVING_MPS
+                it.freshness != Freshness.NoSignal &&
+                    it.atStationId == null &&
+                    it.situation != Situation.AtTerminal &&
+                    it.speedMps >= TrainsPolicy.MOVING_MPS
             }.mapNotNull { view ->
                 view.etasS[station.id]?.toDouble()
                     ?: (direction.sign * (station.alongM - view.alongM)).takeIf { it >= 0 }?.let { it / view.speedMps }

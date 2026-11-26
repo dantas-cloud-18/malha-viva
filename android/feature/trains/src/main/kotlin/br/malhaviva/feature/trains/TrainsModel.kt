@@ -35,6 +35,12 @@ enum class Situation(
     Moving("moving"),
     AtStation("at_station"),
     StoppedBetweenStations("stopped_between_stations"),
+
+    /** Sem amostra recente: o servidor estima a posicao (confianca baixa); o cliente nao extrapola. */
+    EstimatedPosition("estimated"),
+
+    /** Parado no terminal (Central ou Santa Cruz), sem ETAs; a posicao fica fixa. */
+    AtTerminal("at_terminal"),
     ;
 
     companion object {
@@ -82,6 +88,10 @@ object TrainsPolicy {
     const val FRESH_MS = 15_000L
     const val NO_SIGNAL_MS = 60_000L
     const val DROP_MS = 180_000L
+
+    /** Silencio minimo de um trem `estimated` (contrato: mais de 3 min sem amostra). */
+    const val ESTIMATED_AFTER_MS = 180_000L
+    const val MS_PER_MIN = 60_000L
     const val ARRIVAL_M = 80.0
     const val STOPPED_MPS = 2.0
     const val MOVING_MPS = 1.0
@@ -112,6 +122,8 @@ data class TrainView(
     val stationId: String? = null,
     /** ETA do servidor por estacao, em segundos, ja descontada a idade do dado. */
     val etasS: Map<String, Int> = emptyMap(),
+    /** Tempo sem sinal do trem `estimated` (minimo do contrato + idade no aparelho); 0 nas demais situacoes. */
+    val silentMs: Long = 0L,
 )
 
 /** Faixa grossa de lotacao do contrato (`low|medium|high`). Sem dados = ausente do mapa ou nulo. */
