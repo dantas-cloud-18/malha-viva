@@ -19,3 +19,12 @@ jobs:
           java-version: '21'
       - uses: gradle/actions/setup-gradle@v4
       - run: ./gradlew ktlintCheck detekt test
+      # Cobertura informativa: nao bloqueia o job e ainda nao ha meta minima.
+      - run: ./gradlew koverXmlReport koverHtmlReport
+        continue-on-error: true
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: cobertura-backend
+          path: backend/build/reports/kover
+          if-no-files-found: ignore
