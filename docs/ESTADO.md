@@ -1,0 +1,44 @@
+# Estado do trabalho
+
+Atualizado em 2026-11-26. Branch `feat/mapa-3d-motion` (a partir de `feat/fase-1`, HEAD `ceedb93`). **Nada commitado**: por decisão do usuário, o commit sai só no fim de todas as etapas do plano `docs/planos/MAPA-3D-E-REPAGINACAO.md`.
+
+## Feito
+- Etapa 1: `TrainMotion.kt` (suavização das posições), com testes.
+- Etapa 2: troca do osmdroid pelo MapLibre 13.7.1 com tiles do OpenFreeMap, vagões em extrusão e câmera que segue o trem. Conferida no emulador.
+- Etapa 3 (protótipo glTF): Filament 1.80.0 desenha os vagões numa TextureView transparente por cima do MapView (`TrainModelOverlay.kt`, `MapCamera.kt`, `trainCarPoses`). No emulador com a GPU do PC: 36 a 60 fps com 4 vagões e descolamento de 1,45 a 1,8 px. **Passou no critério.** Se o Filament falhar, o mapa volta para a extrusão.
+- Checagens verdes: `:feature:trains:testDebugUnitTest ktlintCheck detekt lintDebug`.
+- Teste em celular real em 2026-11-26: ASUS_A001D (Snapdragon 625, Adreno 506, 3 GB de RAM, Android 8.1, tela 1080x2280), com 4 vagões e a câmera seguindo o trem. **Não passou no critério.**
+  - Com o Filament: o overlay faz de 5 a 11 fps (60 sem vagões) e o mapa (SurfaceView) faz cerca de 20 fps. O descolamento fica perto de 1 px, com picos de 9 e 22 px.
+  - Sem o Filament (só extrusão, build temporária): o mapa faz cerca de 17 fps. **O gargalo principal é o MapLibre neste aparelho**, não o Filament.
+  - Não é CPU: a thread principal usa cerca de 50% de um núcleo e os outros 7 ficam livres. O aparelho está com pouca memória livre (cerca de 47 MB) e com swap em uso.
+  - Otimização feita no mesmo dia: o GeoJSON dos trens vai para o mapa a no máximo cerca de 15 Hz, e a fonte da extrusão não é reenviada quando o Filament está ativo. Os prédios 3D do estilo ficam escondidos em todos os aparelhos (`hideBuildings3d` em `TrainsMap.kt`), por decisão do usuário. Isso também resolve o problema dos prédios que não escondiam o trem.
+  - Resultado no ASUS: no trecho denso de Campo Grande, o mapa foi de 6 a 10 fps para 22 a 30 fps, e o overlay de 8 a 10 para 26 a 37. Em trechos mais vazios, o mapa faz de 37 a 46 fps e o overlay de 41 a 59, com descolamento de 1 a 2 px. O limite de 15 Hz sozinho ficou dentro do ruído da medição. Sem os prédios, o Filament roda bem neste aparelho, então ele continua ligado.
+  - Tamanho por ABI, estimado a partir do APK debug: as libs nativas ocupam 17,9 MB em arm64-v8a e 13,3 MB em armeabi-v7a (libmaplibre 12,4 MB, Filament e gltfio 5,5 MB); o resto do APK ocupa 15,5 MB, sem R8. O release real não foi gerado, porque exige keystore e URL https.
+
+## Decisões
+- O pós-processamento do Filament está desligado: no SwiftShader os shaders não compilam, e com ele ligado o overlay apareceu branco (sem confirmação da causa). Por isso não há tonemapping, a luz é calibrada à mão (50k/22k) e a cor vai em sRGB cru quando a tela não converte.
+- O teto do vagão vai na cor do estado, porque de cima é o que aparece.
+- O emulador só funciona com `-gpu host`. Com o SwiftShader, o fps não vale como medida.
+
+## Pendências
+- No trecho denso, o mapa ainda fica abaixo de 60 fps (22 a 30) mesmo no modo leve. Os próximos suspeitos são os rótulos e POIs do estilo e a câmera em movimento contínuo.
+- Ainda falta medir no celular real o atraso da câmera ao girar e o tamanho do APK release por ABI.
+- O celular de teste está com a build atual, apontando para 192.168.0.208.
+- O chip "Visão geral" fica sem fundo por cima do nome da estação; resolver na repaginação.
+- Fonte e licença do modelo glTF real (etapa 4): [A PREENCHER]. O modelo atual é `assets/models/vagao_provisorio.glb`, gerado por script.
+- Outros [A PREENCHER]: papel de Expo, Instant e Nhost, logo v05 final, macOS para o iOS, planilha e Supabase (P2).
+
+## Próximo
+Etapa 5 feita em 2026-11-26: `core/designsystem/Panels.kt` com `StatusPill`, `BigNumber`, `TrainCard`, `StationBoard`, `MapInfoSheet` e `SharingRing`, usando só os tokens. Ainda não estão em uso; as telas entram na etapa 6. O log `MV3D` e as chaves de teste foram removidos. Por pedido do usuário, a etapa foi commitada e saiu um APK para teste de campo. Próximo: teste de campo e depois a etapa 6. Depois vêm as etapas 6 a 10.
+
+## Ambiente local (fora do git)
+Os scripts de apoio estão em `C:\dev\mv-ferramentas-locais\`:
+- `backend-local.ps1`: backend local com segredos descartáveis e o compose `mv-verifica`.
+- `ui.ps1`: comandos de interface pelo adb.
+- `gps_trajeto.py`: GPS simulado. Use `python -I gps_trajeto.py 14 900`.
+- `gerar_vagao_glb.py`: gera o vagão provisório.
+- `ramal.json`: traçado do ramal.
+
+No app, o mapa precisa estar em "Para Central" para mostrar o trem simulado. O container do banco está parado, não removido. `backend-local.ps1` agora atualiza a senha do banco a cada execução, porque o volume guarda a senha da primeira criação.
+
+Para testar num celular real (Android 8.1), o `adb reverse` não funciona pelo Wi-Fi. A saída é a URL da LAN: `-Pmalhaviva.apiBaseUrl=http://<IP do PC>:8080`, mais uma linha temporária com esse IP em `app/src/debug/res/xml/network_security_config.xml`, que precisa ser desfeita depois do build. O GPS simulado roda no emulador (`ANDROID_SERIAL=emulator-5554`), e o celular só exibe o trem que vem do servidor. Scripts novos: `build-celular.ps1` (build pela LAN, desfaz a edição de rede e instala), `fps-mapa.ps1` (fps pelo SurfaceFlinger) e `ab-mapa.ps1` (compara as chaves `debug.mv.*`).

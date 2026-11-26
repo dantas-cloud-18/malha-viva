@@ -101,7 +101,7 @@ fun TrainsContent(
         Column(modifier.fillMaxWidth()) {
             ViewToggle(showMap) { showMap = it }
             TrainsHeader(state, views, onDirection)
-            TrainsMap(line, views, Modifier.fillMaxWidth().weight(1f))
+            TrainsMap(line, views, state.direction, Modifier.fillMaxWidth().weight(1f))
         }
         return
     }
