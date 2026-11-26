@@ -1382,10 +1382,14 @@ components:
         updated_at_ms: { type: integer, format: int64, description: "Instante da amostra mais nova do trem (nao da projecao)." }
         situation:
           type: string
-          enum: [moving, at_station, stopped_between_stations]
+          enum: [moving, at_station, stopped_between_stations, estimated, at_terminal]
           description: >
             Situacao do trem; o texto em portugues e montado pelo cliente. at_station = parado (ate 1 m/s) a ate 100 m
             de uma estacao. stopped_between_stations = ALERTA: parado fora de estacao ha 60 s ou mais.
+            estimated = sem amostra recente (mais de 3 min e ate 20 min): a posicao e estimada pela ultima velocidade e
+            pelos tempos historicos, a confianca e sempre low e o trem some depois do limite.
+            at_terminal = o trem chegou a um terminal (Central ou Santa Cruz) e fica no mapa, parado no terminal, por
+            ate 90 min ou ate alguem embarcar; etas vazio. Clientes devem tratar valor desconhecido como moving.
         station_id:
           description: >
             Estacao de referencia: a atual quando situation = at_station; nos demais casos, a proxima a frente no sentido.

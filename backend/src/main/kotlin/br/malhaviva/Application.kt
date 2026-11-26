@@ -22,7 +22,9 @@ import br.malhaviva.tracking.ingest.integrityVerifierFromEnv
 import br.malhaviva.tracking.ingest.tokenRoutes
 import br.malhaviva.tracking.live.ClusterPolicy
 import br.malhaviva.tracking.live.CrowdingPolicy
+import br.malhaviva.tracking.live.JdbcTrainEventSink
 import br.malhaviva.tracking.live.LiveHub
+import br.malhaviva.tracking.live.SegmentTimes
 import br.malhaviva.tracking.live.StationCheckins
 import br.malhaviva.tracking.live.StationCrowdingEstimator
 import br.malhaviva.tracking.live.StationCrowdingSmoother
@@ -67,7 +69,11 @@ fun main() {
 @Suppress("LongParameterList")
 fun Application.module(
     dataSource: DataSource,
-    liveHub: LiveHub = LiveHub(clusterer = trainClusterer(NetworkRepository(dataSource))),
+    liveHub: LiveHub =
+        LiveHub(
+            clusterer = trainClusterer(NetworkRepository(dataSource)),
+            events = JdbcTrainEventSink(dataSource),
+        ),
     tokens: InMemoryTelemetryTokenStore = InMemoryTelemetryTokenStore(),
     geometry: CorridorGeometry = JdbcCorridorGeometry(dataSource),
     integrity: IntegrityVerifier = integrityVerifierFromEnv(),
@@ -125,6 +131,7 @@ fun Application.module(
 private fun trainClusterer(network: NetworkRepository) =
     TrainClusterer(
         ClusterPolicy.minContributorsFromEnv(System::getenv),
+        segmentTimes = SegmentTimes.fromEnv(),
         stations = {
             network
                 .find(TRAIN_CORRIDOR)

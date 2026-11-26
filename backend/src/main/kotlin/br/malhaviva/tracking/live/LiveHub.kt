@@ -32,7 +32,11 @@ class LiveHub(
     private val clock: () -> Long = System::currentTimeMillis,
     private val clusterer: TrainClusterer = TrainClusterer(),
     private val snapshotTtlMs: Long = SNAPSHOT_TTL_MS,
+    private val events: TrainEventSink = TrainEventSink.None,
 ) {
+    /** Eventos calculados dentro do lock; gravados fora dele para o JDBC nao segurar o tempo real. */
+    private val pending = ArrayList<TrainEvent>()
+
     private val positions = HashMap<LineKey, MutableMap<String, PassengerPosition>>()
     private val trains = HashMap<LineKey, List<TrainState>>()
     private val computedAt = HashMap<LineKey, Long>()
@@ -56,13 +60,23 @@ class LiveHub(
                 recompute(key).filter { it !in before }
             }
         changed.forEach { flow.tryEmit(TrainChange(key, it)) }
+        flushEvents()
     }
 
-    fun snapshot(key: LineKey): List<TrainState> =
-        synchronized(this) {
-            val last = computedAt[key]
-            if (last != null && clock() - last < snapshotTtlMs) trains[key].orEmpty() else recompute(key)
-        }
+    fun snapshot(key: LineKey): List<TrainState> {
+        val result =
+            synchronized(this) {
+                val last = computedAt[key]
+                if (last != null && clock() - last < snapshotTtlMs) trains[key].orEmpty() else recompute(key)
+            }
+        flushEvents()
+        return result
+    }
+
+    private fun flushEvents() {
+        val out = synchronized(this) { pending.toList().also { pending.clear() } }
+        if (out.isNotEmpty()) events.record(out)
+    }
 
     /** Ultima posicao fresca de cada id efemero (uma por viagem), sem os ids. Para a lotacao de estacao. */
     fun freshPositions(key: LineKey): List<PassengerPosition> =
@@ -76,7 +90,9 @@ class LiveHub(
         val now = clock()
         val current = positions[key].orEmpty().filterValues { now - it.tsMs <= ClusterPolicy.MAX_AGE_MS }
         positions[key] = current.toMutableMap()
-        val result = clusterer.cluster(current.values, now, trains[key].orEmpty(), key.direction)
+        val before = trains[key].orEmpty()
+        val result = clusterer.cluster(current.values, now, before, key.direction)
+        pending += diffTrainEvents(key, before, result, now)
         trains[key] = result
         computedAt[key] = now
         return result
