@@ -70,10 +70,13 @@ fun main() {
 fun Application.module(
     dataSource: DataSource,
     liveHub: LiveHub =
-        LiveHub(
-            clusterer = trainClusterer(NetworkRepository(dataSource)),
-            events = JdbcTrainEventSink(dataSource),
-        ),
+        NetworkRepository(dataSource).let { network ->
+            LiveHub(
+                clusterer = trainClusterer(network),
+                events = JdbcTrainEventSink(dataSource),
+                stations = trainStations(network),
+            )
+        },
     tokens: InMemoryTelemetryTokenStore = InMemoryTelemetryTokenStore(),
     geometry: CorridorGeometry = JdbcCorridorGeometry(dataSource),
     integrity: IntegrityVerifier = integrityVerifierFromEnv(),
@@ -128,17 +131,20 @@ fun Application.module(
 }
 
 /** Estacoes do corredor para ETA e situacao (o repositorio ja guarda o resultado; vazio ate o corredor existir). */
+private fun trainStations(network: NetworkRepository): () -> List<StationRef> =
+    {
+        network
+            .find(TRAIN_CORRIDOR)
+            ?.stations
+            ?.map { StationRef(it.stationId, it.km * METERS_PER_KM) }
+            .orEmpty()
+    }
+
 private fun trainClusterer(network: NetworkRepository) =
     TrainClusterer(
         ClusterPolicy.minContributorsFromEnv(System::getenv),
         segmentTimes = SegmentTimes.fromEnv(),
-        stations = {
-            network
-                .find(TRAIN_CORRIDOR)
-                ?.stations
-                ?.map { StationRef(it.stationId, it.km * METERS_PER_KM) }
-                .orEmpty()
-        },
+        stations = trainStations(network),
     )
 
 /**

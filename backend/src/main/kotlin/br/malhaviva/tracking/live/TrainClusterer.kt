@@ -106,8 +106,12 @@ object ClusterPolicy {
     /** Trem no terminal fica fixado ate esta idade do ultimo sinal real (motor antigo: 90 min). */
     const val TERMINAL_HOLD_MS = 90 * 60_000L
 
-    /** Amostra fresca a ate este raio do trem estimado reassume o id dele. */
+    /** Amostra fresca a ate este raio do trem estimado reassume o id dele (piso; cresce com o silencio). */
     const val REACQUIRE_RADIUS_M = 1_500.0
+
+    /** Deriva assumida do trem real frente ao estimado parado na estacao: m por s de silencio. */
+    const val ESTIMATE_DRIFT_MPS = 15.0
+    const val REACQUIRE_MAX_M = 6_000.0
     const val MIN_BAND_M = 100.0
     const val MAD_FACTOR = 3.0
 
@@ -139,7 +143,7 @@ private fun median(sorted: List<Double>): Double {
     return if (n % 2 == 1) sorted[n / 2] else (sorted[n / 2 - 1] + sorted[n / 2]) / 2
 }
 
-private fun Direction.sign(): Int = if (this == Direction.CENTRAL_TO_SANTA_CRUZ) 1 else -1
+internal fun Direction.sign(): Int = if (this == Direction.CENTRAL_TO_SANTA_CRUZ) 1 else -1
 
 /** Agrupa posicoes ordenadas: um novo trem comeca quando o salto passa de GROUP_GAP_M. */
 private fun groupByGap(sorted: List<PassengerPosition>): List<List<PassengerPosition>> {
@@ -184,8 +188,24 @@ private fun atTerminal(
     anchorAlongM = null,
 )
 
-private fun matchRadius(prev: TrainState) =
-    if (prev.situation == Situation.ESTIMATED) ClusterPolicy.REACQUIRE_RADIUS_M else ClusterPolicy.MATCH_RADIUS_M
+/**
+ * Raio de casamento de um trem anterior: o trem andou velocidade x tempo desde o ultimo sinal (a foto anterior e
+ * mais nova que o sinal, entao essa folga cobre qualquer intervalo entre fotos). Estimado cresce com o silencio.
+ */
+private fun matchRadius(
+    prev: TrainState,
+    nowMs: Long,
+): Double {
+    val ageS = max(0L, nowMs - prev.updatedAtMs) / MS_PER_S
+    return if (prev.situation == Situation.ESTIMATED) {
+        (ClusterPolicy.ESTIMATE_DRIFT_MPS * ageS).coerceIn(
+            ClusterPolicy.REACQUIRE_RADIUS_M,
+            ClusterPolicy.REACQUIRE_MAX_M,
+        )
+    } else {
+        (ClusterPolicy.MATCH_RADIUS_M + prev.speedMps * ageS).coerceAtMost(ClusterPolicy.REACQUIRE_RADIUS_M)
+    }
+}
 
 class TrainClusterer(
     private val minContributors: Int = ClusterPolicy.DEFAULT_MIN_CONTRIBUTORS,
@@ -196,7 +216,8 @@ class TrainClusterer(
     /**
      * Estima os trens de um corredor+sentido. Cada posicao e projetada para [nowMs] (velocidade x idade, no
      * [direction]) antes de agrupar. [previous] serve para manter ids estaveis (cada grupo herda o id do trem anterior
-     * mais proximo, ate MATCH_RADIUS_M) e o tempo parado. Grupos com menos de [minContributors] posicoes (cada uma de
+     * mais proximo, dentro de matchRadius) e o tempo parado. Grupos com menos de [minContributors] posicoes
+     * (cada uma de
      * um id efemero distinto) nao sao trens publicaveis e saem aqui.
      */
     fun cluster(
@@ -213,15 +234,23 @@ class TrainClusterer(
         val refs = stations()
         val drafts =
             groupByGap(fresh)
-                .filter { it.size >= minContributors && !isPedestrian(it, refs, previous) }
+                .filter { it.size >= minContributors && !isPedestrian(it, refs, previous, nowMs) }
                 .map { draft(it) }
-        val ids = assignIds(drafts.map { it.alongM }, previous)
+        val ids = assignIds(drafts.map { it.alongM }, previous, nowMs)
         val live =
             drafts.mapIndexed { i, d ->
                 describe(d.copy(id = ids[i]), refs, direction, nowMs, previous.firstOrNull { it.id == ids[i] })
             }
         val liveIds = live.mapTo(HashSet()) { it.id }
-        val carried = previous.filter { it.id !in liveIds }.mapNotNull { carry(it, refs, direction, nowMs) }
+        // fantasma ESTIMATED nunca coexiste com trem vivo ao alcance (o mesmo aparelho reaparece com outro id)
+        val carried =
+            previous
+                .filter { it.id !in liveIds }
+                .mapNotNull { carry(it, refs, direction, nowMs) }
+                .filterNot { c ->
+                    c.situation == Situation.ESTIMATED &&
+                        live.any { abs(it.alongM - c.alongM) <= matchRadius(c, nowMs) }
+                }
         return (live + carried).sortedBy { it.alongM }
     }
 
@@ -294,10 +323,11 @@ class TrainClusterer(
         group: List<PassengerPosition>,
         refs: List<StationRef>,
         previous: List<TrainState>,
+        nowMs: Long,
     ): Boolean {
         val p = group.singleOrNull() ?: return false
         val atStation = refs.any { abs(it.alongM - p.alongM) <= CrowdingPolicy.STATION_RADIUS_M }
-        val knownTrain = previous.any { abs(it.alongM - p.alongM) <= ClusterPolicy.MATCH_RADIUS_M }
+        val knownTrain = previous.any { abs(it.alongM - p.alongM) <= matchRadius(it, nowMs) }
         return p.speedMps < ClusterPolicy.PEDESTRIAN_MAX_SPEED_MPS && !atStation && !knownTrain
     }
 
@@ -416,13 +446,14 @@ class TrainClusterer(
     private fun assignIds(
         alongs: List<Double>,
         previous: List<TrainState>,
+        nowMs: Long,
     ): List<String> {
         val ids = arrayOfNulls<String>(alongs.size)
         val usedPrev = mutableSetOf<String>()
         val pairs =
             alongs.indices
                 .flatMap { i -> previous.map { Triple(i, it, abs(it.alongM - alongs[i])) } }
-                .filter { it.third <= matchRadius(it.second) }
+                .filter { it.third <= matchRadius(it.second, nowMs) }
                 .sortedBy { it.third }
         for ((i, prev, _) in pairs) {
             if (ids[i] == null && usedPrev.add(prev.id)) ids[i] = prev.id

@@ -33,6 +33,7 @@ class LiveHub(
     private val clusterer: TrainClusterer = TrainClusterer(),
     private val snapshotTtlMs: Long = SNAPSHOT_TTL_MS,
     private val events: TrainEventSink = TrainEventSink.None,
+    private val stations: () -> List<StationRef> = { emptyList() },
 ) {
     /** Eventos calculados dentro do lock; gravados fora dele para o JDBC nao segurar o tempo real. */
     private val pending = ArrayList<TrainEvent>()
@@ -92,7 +93,7 @@ class LiveHub(
         positions[key] = current.toMutableMap()
         val before = trains[key].orEmpty()
         val result = clusterer.cluster(current.values, now, before, key.direction)
-        pending += diffTrainEvents(key, before, result, now)
+        pending += diffTrainEvents(key, before, result, now, computedAt[key] ?: now, stations())
         trains[key] = result
         computedAt[key] = now
         return result

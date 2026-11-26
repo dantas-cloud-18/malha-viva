@@ -28,21 +28,70 @@ fun interface TrainEventSink {
 }
 
 /**
- * Eventos entre duas fotos do mesmo corredor+sentido, por id de trem: parada fora de estacao (inicio e fim) e
- * chegada e saida de estacao. Trem que some nao gera evento (nao se sabe o que houve).
+ * Eventos entre duas fotos do mesmo corredor+sentido, por id de trem: parada fora de estacao (inicio e fim),
+ * chegada e saida de estacao e passagem por estacao sem parar (ver [passEvents]). Trem que some nao gera evento
+ * (nao se sabe o que houve). [prevMs] e o instante da foto anterior, usado para interpolar a passagem.
  */
+@Suppress("LongParameterList")
 internal fun diffTrainEvents(
     key: LineKey,
     before: List<TrainState>,
     after: List<TrainState>,
     nowMs: Long,
+    prevMs: Long = nowMs,
+    stations: List<StationRef> = emptyList(),
 ): List<TrainEvent> {
     val old = before.associateBy { it.id }
     return after.flatMap { t ->
-        val prev = old[t.id]?.situation
-        val types = if (prev == null) emptyList() else transition(prev, t.situation)
-        types.map { TrainEvent(key, t.id, it, t.stationId, nowMs, t.confidence) }
+        val prev = old[t.id]
+        if (prev == null) {
+            emptyList()
+        } else {
+            transition(
+                prev.situation,
+                t.situation,
+            ).map { TrainEvent(key, t.id, it, t.stationId, nowMs, t.confidence) } +
+                passEvents(key, prev, t, prevMs, nowMs, stations)
+        }
     }
+}
+
+/** A saida de passagem fica 1 ms depois da chegada para a ordem ARRIVAL -> DEPARTURE sobreviver a empate de relogio. */
+private const val PASS_GAP_MS = 1L
+
+/**
+ * Trem em movimento que cruza o along de uma estacao entre duas fotos: STATION_ARRIVAL e STATION_DEPARTURE dessa
+ * estacao no instante interpolado (parada ~0 s, o calibrador descarta como parada e usa como par de viagem).
+ * Nao repete a estacao que a transicao de situacao ja cobre (at_station real) e ignora trem estimado (posicao
+ * extrapolada, nao observada).
+ */
+@Suppress("LongParameterList")
+private fun passEvents(
+    key: LineKey,
+    prev: TrainState,
+    t: TrainState,
+    prevMs: Long,
+    nowMs: Long,
+    stations: List<StationRef>,
+): List<TrainEvent> {
+    if (Situation.ESTIMATED in setOf(prev.situation, t.situation) || t.alongM == prev.alongM) return emptyList()
+    val sign = key.direction.sign()
+    val inStation = setOf(Situation.AT_STATION, Situation.AT_TERMINAL)
+    val covered =
+        setOfNotNull(
+            prev.stationId.takeIf { prev.situation in inStation },
+            t.stationId.takeIf { t.situation in inStation },
+        )
+    return stations
+        .filter { it.id !in covered && sign * (it.alongM - prev.alongM) > 0 && sign * (it.alongM - t.alongM) <= 0 }
+        .sortedBy { sign * it.alongM }
+        .flatMap { st ->
+            val at = prevMs + ((nowMs - prevMs) * ((st.alongM - prev.alongM) / (t.alongM - prev.alongM))).toLong()
+            listOf(
+                TrainEvent(key, t.id, TrainEventType.STATION_ARRIVAL, st.id, at, t.confidence),
+                TrainEvent(key, t.id, TrainEventType.STATION_DEPARTURE, st.id, at + PASS_GAP_MS, t.confidence),
+            )
+        }
 }
 
 private fun transition(

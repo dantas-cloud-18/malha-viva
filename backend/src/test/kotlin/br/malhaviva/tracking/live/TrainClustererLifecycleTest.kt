@@ -108,7 +108,7 @@ class TrainClustererLifecycleTest {
         assertEquals(first.id, back.id)
         assertEquals(Situation.MOVING, back.situation)
 
-        val far = later(c, listOf(est), 200, listOf(pos(4500.0, 10.0, now + 200_000)))
+        val far = later(c, listOf(est), 200, listOf(pos(6500.0, 10.0, now + 200_000)))
         assertEquals(2, far.size)
         assertNotEquals(far[0].id, far[1].id)
     }
@@ -181,5 +181,43 @@ class TrainClustererLifecycleTest {
         assertEquals(Situation.ESTIMATED, hub.snapshot(key).single().situation)
         clock = now + 20 * 60_000 + 1
         assertTrue(hub.snapshot(key).isEmpty())
+    }
+
+    @Test
+    fun `grupo que andou mais que 300 m desde o ultimo sinal herda o id pela velocidade x tempo`() {
+        val c = clusterer()
+        val first = live(c, 1000.0, 15.0).single()
+        // 60 s depois sem foto nova: 15 m/s x 60 s = 900 m de folga, alem dos 300 m fixos
+        val next = later(c, listOf(first), 60, listOf(pos(1700.0, 15.0, now + 60_000))).single()
+        assertEquals(first.id, next.id)
+        // parado nao ganha folga: 700 m longe vira trem novo
+        val still = live(c, 1000.0, 0.0).single()
+        val far = later(c, listOf(still), 5, listOf(pos(1700.0, 0.0, now + 5_000)))
+        assertTrue(far.none { it.id == still.id })
+    }
+
+    @Test
+    fun `fantasma estimado parado na estacao nao coexiste com o aparelho que reaparece adiante`() {
+        val c = clusterer()
+        val first = live(c, 1500.0, 15.0).single()
+        // sem sinal por 400 s: estimado parou em B (3000); o trem real reaparece a 1,9 km do fantasma
+        val est = later(c, listOf(first), 400).single()
+        assertEquals(Situation.ESTIMATED, est.situation)
+        val back = later(c, listOf(est), 400, listOf(pos(4900.0, 15.0, now + 400_000)))
+        assertEquals(1, back.size)
+        assertEquals(first.id, back.single().id)
+        assertEquals(Situation.MOVING, back.single().situation)
+    }
+
+    @Test
+    fun `estimado perto de trem vivo com outro id e descartado`() {
+        val c = clusterer()
+        val a = live(c, 1500.0, 15.0).single()
+        val est = later(c, listOf(a), 400).single()
+        val other =
+            TrainState("zz", 3900.0, 10.0, ConfidenceBand.LOW, now + 400_000, Situation.MOVING, "C", emptyList())
+        // grupo novo casa com o trem vivo "zz" (mais perto); o estimado, dentro do raio de reaquisicao, nao fica
+        val out = later(c, listOf(est, other), 400, listOf(pos(3950.0, 10.0, now + 400_000)))
+        assertEquals(listOf("zz"), out.map { it.id })
     }
 }

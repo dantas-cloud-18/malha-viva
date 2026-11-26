@@ -1351,7 +1351,7 @@ components:
         ts: { type: string, format: date-time }
         lat: { type: number, minimum: -90, maximum: 90 }
         lon: { type: number, minimum: -180, maximum: 180 }
-        accuracy_m: { type: number, minimum: 0 }
+        accuracy_m: { type: number, minimum: 0, description: "Precisão horizontal em metros; amostra acima de 200 m é rejeitada (ACCURACY)." }
         speed_mps: { type: number, minimum: 0 }
         bearing_deg: { type: number, minimum: 0, exclusiveMaximum: 360, description: "Rumo do GPS (0 = norte, horário). Opcional; só vale em movimento." }
         motion_state: { type: string, enum: [MOVING, STATIONARY, UNKNOWN] }
@@ -1364,7 +1364,7 @@ components:
         rejected:
           type: object
           additionalProperties: { type: integer }
-          description: "Contagem por motivo: ACCURACY, OFF_CORRIDOR (mais de 150 m do traçado), IMPLAUSIBLE_SPEED, MOCK, DUPLICATE, STALE."
+          description: "Contagem por motivo: ACCURACY (precisão pior que 200 m), OFF_CORRIDOR (mais de 150 m do traçado), IMPLAUSIBLE_SPEED, MOCK, DUPLICATE, STALE."
 
     TrainState:
       type: object
