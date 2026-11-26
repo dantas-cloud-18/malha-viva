@@ -40,10 +40,13 @@ class TrackingService : Service() {
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
     private lateinit var client: FusedLocationProviderClient
     private var pipeline: TripPipeline? = null
-    private var intervalMs = SamplingPolicy.SLOW_INTERVAL_MS
+    private var intervalMs = SamplingPolicy.NEAR_INTERVAL_MS
     private var lastStatus = TripStatus.Waiting
     private var consentWatch: Job? = null
     private var liveUpload: Job? = null
+    private var gpsWatchdog: Job? = null
+
+    @Volatile private var lastFixMs = 0L
 
     // lotes saem na ordem em que foram montados (o seq so cresce; o servidor descarta seq repetido ou menor)
     private val uploadLock = Mutex()
@@ -62,6 +65,7 @@ class TrackingService : Service() {
     private val callback =
         object : LocationCallback() {
             override fun onLocationResult(result: LocationResult) {
+                lastFixMs = System.currentTimeMillis()
                 result.locations.forEach(::onLocation)
             }
         }
@@ -89,6 +93,7 @@ class TrackingService : Service() {
         if (pipeline != null) client.removeLocationUpdates(callback)
         wakeLock.release()
         pipeline = null
+        gpsWatchdog?.cancel()
         scope.cancel()
         super.onDestroy()
     }
@@ -107,7 +112,8 @@ class TrackingService : Service() {
     private fun startTrip(route: Route) {
         val now = System.currentTimeMillis()
         pipeline = TripPipeline(route, now)
-        intervalMs = SamplingPolicy.SLOW_INTERVAL_MS
+        intervalMs = SamplingPolicy.NEAR_INTERVAL_MS
+        lastFixMs = now
         lastStatus = TripStatus.Waiting
         wakeLock.acquire()
         if (requestUpdates()) {
@@ -129,6 +135,10 @@ class TrackingService : Service() {
                         }
                     }
                 }
+            gpsWatchdog =
+                scope.launchGpsWatchdog(lastFixAt = { lastFixMs }) {
+                    mainHandler.post { if (pipeline != null) requestUpdates() }
+                }
         } else {
             abort(StopCause.PermissionDenied)
         }
@@ -139,6 +149,7 @@ class TrackingService : Service() {
         wakeLock.release()
         consentWatch?.cancel()
         liveUpload?.cancel()
+        gpsWatchdog?.cancel()
         TrackingBridge.publish(ServiceEvent.Stopped(cause))
         stopForeground(STOP_FOREGROUND_REMOVE)
         stopSelf()
@@ -177,6 +188,7 @@ class TrackingService : Service() {
         wakeLock.release()
         consentWatch?.cancel()
         liveUpload?.cancel()
+        gpsWatchdog?.cancel()
         client.removeLocationUpdates(callback)
         TrackingBridge.publish(ServiceEvent.Stopped(cause))
         // Sem consentimento nada sai do aparelho: o lote pendente e descartado.

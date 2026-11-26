@@ -5,11 +5,18 @@ import android.os.PowerManager
 import br.malhaviva.core.domain.sampling.AutoStopPolicy
 import com.google.android.gms.location.LocationRequest
 import com.google.android.gms.location.Priority
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.isActive
+import kotlinx.coroutines.launch
 import kotlin.math.roundToInt
 
 private const val MIN_UPDATE_FLOOR_MS = 1_000L
 private const val MS_PER_SECOND = 1_000L
 private const val WAKE_LOCK_TAG = "malhaviva:trip"
+internal const val GPS_SILENCE_MS = 20_000L
+private const val GPS_WATCH_STEP_MS = 5_000L
 
 /** Parametros do pedido de localizacao, separados do tipo do Play Services para poderem ser testados. */
 internal data class LocationRequestParams(
@@ -84,3 +91,25 @@ internal class TripWakeLock(
         if (lock.isHeld) lock.release()
     }
 }
+
+/**
+ * Vigia de GPS: sem nenhum callback ha [silenceMs] religa o pedido de localizacao ([restart]) e conta o silencio
+ * de novo a partir dai. [lastFixAt] devolve o relogio do ultimo callback; [now] e injetavel para teste.
+ */
+internal fun CoroutineScope.launchGpsWatchdog(
+    silenceMs: Long = GPS_SILENCE_MS,
+    now: () -> Long = System::currentTimeMillis,
+    lastFixAt: () -> Long,
+    restart: () -> Unit,
+): Job =
+    launch {
+        var restartedAt = now()
+        while (isActive) {
+            delay(GPS_WATCH_STEP_MS)
+            val t = now()
+            if (t - maxOf(lastFixAt(), restartedAt) >= silenceMs) {
+                restartedAt = t
+                restart()
+            }
+        }
+    }

@@ -91,7 +91,7 @@ class TripPipelineTest {
     @Test
     fun `inaccurate readings are dropped`() {
         val pipeline = TripPipeline(route, startMs = 0L)
-        (0..STEPS).forEach { pipeline.onReading(reading(it, accuracyM = 200f), batteryLow = false) }
+        (0..STEPS).forEach { pipeline.onReading(reading(it, accuracyM = 250f), batteryLow = false) }
         assertTrue(pipeline.finish().isEmpty())
     }
 

@@ -50,7 +50,7 @@ class TrackingTest {
     fun lowAccuracyAndOffCorridorAreIgnored() {
         val f = TrackFilter(route)
         val first = f.update(rd(1_000.0, 1_000))
-        assertEquals(first, f.update(rd(1_200.0, 6_000, acc = 120f)))
+        assertEquals(first, f.update(rd(1_200.0, 6_000, acc = 250f)))
         assertEquals(first, f.update(rd(1_200.0, 7_000, lat = LAT - 0.01)))
     }
 
@@ -105,6 +105,42 @@ class TrackingTest {
         assertTrue(out.none { it.point.lat != LAT })
         assertEquals(330.0, route.project(out.first().point).alongM, 10.0)
         assertEquals(9_570.0, route.project(out.last().point).alongM, 10.0)
+    }
+
+    @Test
+    fun lateralLimitFollowsAccuracyWithHardCap() {
+        assertTrue(isLateralUsable(150.0, 10f))
+        assertTrue(!isLateralUsable(180.0, 10f))
+        assertTrue(isLateralUsable(180.0, 100f))
+        assertTrue(!isLateralUsable(501.0, 200f))
+        assertTrue(!isLateralUsable(501.0, Float.MAX_VALUE))
+    }
+
+    @Test
+    fun speedFromLineWhenAccuracyIsPoor() {
+        // GPS diz 0 km/h com 100 m de erro, mas o trem andou 400 m em 20 s: nao encaixa na estacao.
+        val f = TrackFilter(route)
+        f.update(rd(4_000.0, 1_000, kmh = 0f, acc = 100f))
+        f.update(rd(4_200.0, 11_000, kmh = 0f, acc = 100f))
+        val s = f.update(rd(4_400.0, 21_000, kmh = 0f, acc = 100f))!!
+        assertTrue(s.speedMs > 10.0)
+        // com precisao boa a velocidade do GPS vale
+        val g = TrackFilter(route)
+        g.update(rd(4_000.0, 1_000, kmh = 0f))
+        g.update(rd(4_200.0, 11_000, kmh = 0f))
+        assertEquals(0.0, g.update(rd(4_400.0, 21_000, kmh = 0f))!!.speedMs, 0.001)
+    }
+
+    @Test
+    fun sanitizeKeepsPointsNearStationsInsideTheTrim() {
+        // viagem termina na estacao c (fim do tracado): sem isencao os ultimos 300 m sumiriam
+        val trip = (0..90).map { rd(it * 110.0, 1_000L + it * 5_000) }
+        val out = sanitizeTrip(trip, route)
+        val lastAlong = route.project(out.last().point).alongM
+        assertTrue(lastAlong > route.lengthM - PrivacyPolicy.STATION_EXEMPT_M - 120.0)
+        // longe de estacao o corte continua: o trecho entre 300 e 9.7 km
+        val mid = sanitizeTrip((0..40).map { rd(2_000.0 + it * 110.0, 1_000L + it * 5_000) }, route)
+        assertEquals(330.0, route.project(mid.first().point).alongM - 2_000.0, 120.0)
     }
 
     @Test

@@ -1,12 +1,34 @@
 package br.malhaviva.feature.tracking
 
+import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.test.advanceTimeBy
+import kotlinx.coroutines.test.currentTime
+import kotlinx.coroutines.test.runTest
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
+@OptIn(ExperimentalCoroutinesApi::class)
 class TrackingSupportTest {
+    @Test
+    fun `vigia religa o GPS apos 20 s sem callback e recomeca a contar`() =
+        runTest {
+            var lastFix = 0L
+            var restarts = 0
+            backgroundScope.launchGpsWatchdog(now = { currentTime }, lastFixAt = { lastFix }, restart = { restarts++ })
+            advanceTimeBy(19_000L)
+            assertEquals(0, restarts)
+            advanceTimeBy(2_000L)
+            assertEquals(1, restarts)
+            lastFix = 38_000L
+            advanceTimeBy(20_000L)
+            assertEquals(1, restarts)
+            advanceTimeBy(20_000L)
+            assertEquals(2, restarts)
+        }
+
     @Test
     fun `pedido entrega na hora e usa metade do intervalo como minimo`() {
         val p = locationRequestParams(10_000L)

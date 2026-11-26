@@ -4,6 +4,7 @@ import br.malhaviva.core.domain.checkin.Reading
 import br.malhaviva.core.domain.sampling.AutoStopPolicy
 import br.malhaviva.core.domain.sampling.BatchBuilder
 import br.malhaviva.core.domain.sampling.SampleBatch
+import br.malhaviva.core.domain.sampling.SamplingPolicy
 import br.malhaviva.core.domain.sampling.StationaryDetector
 import br.malhaviva.core.domain.sampling.StopReason
 import br.malhaviva.core.domain.sampling.nextIntervalMs
@@ -48,7 +49,8 @@ class TripPipeline(
         val stop =
             shouldStopTrip(route, readings.takeLast(AutoStopPolicy.OFF_ROUTE_READINGS), stoppedMs, r.timeMs - startMs)
         val speedMs = r.speedKmh / TrackPolicy.KMH_TO_MS
-        return PipelineStep(paused, stop, nextIntervalMs(speedMs, paused, batteryLow))
+        val near = route.isNearStation(r.point, SamplingPolicy.NEAR_STATION_M)
+        return PipelineStep(paused, stop, nextIntervalMs(speedMs, paused, batteryLow, near))
     }
 
     /** Lotes das leituras que ja podem sair (fora do corte do inicio e a 300 m ou mais da mais nova). */

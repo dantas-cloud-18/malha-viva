@@ -30,6 +30,12 @@ class Route(
     val stationsAlong: List<Pair<Station, Double>> =
         stations.map { it to project(it.point).alongM }.sortedBy { it.second }
 
+    /** Alguma estacao a [radiusM] ou menos de [p]. */
+    fun isNearStation(
+        p: GeoPoint,
+        radiusM: Double,
+    ): Boolean = stationsAlong.any { distanceM(p, it.first.point) <= radiusM }
+
     /**
      * Projeta [p] no tracado. Com [nearAlongM] (km anterior) so olha os trechos a [windowM] dele: perto de curvas
      * fechadas (volta de Deodoro) o ponto mais perto da linha toda pode estar do outro lado da volta. Se a busca
