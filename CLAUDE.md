@@ -1,6 +1,5 @@
 # Malha Viva
-App de rastreamento de trens (RJ). Fase 1: Ramal Santa Cruz. Testes de campo: Realengo ↔ Santa Cruz (Vinicius).
-Dados 100% coletados por nós. Nenhuma fonte de empresa.
+@docs/contexto.md
 
 ## Stack
 - Backend: serviço próprio em backend/ (Docker). Linguagem/framework: [CONFIRMAR]
