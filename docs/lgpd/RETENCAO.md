@@ -19,6 +19,7 @@ Controlador: [RAZÃO SOCIAL]. Encarregado: [E-MAIL DO ENCARREGADO]. Versão 0.1.
 | Troca de contato | `contact_changes` | Até aplicar ou cancelar; depois, proposta: apagar após 30 dias | Job | Apagamento NAO IMPLEMENTADO |
 | Refresh tokens | `refresh_tokens` | 30 dias de validade absoluta; revogados até a exclusão da conta | Validade e revogação | Implementado. Limpeza de vencidos NAO IMPLEMENTADA |
 | Dispositivos | `devices` | Enquanto a conta existir; revogados ficam por [PRAZO] | — | Definir prazo para revogados |
+| Auditoria de renovação de sessão | `session_audit` (V14): evento, `device_id`, resultado, horário; sem IP e sem token | **30 dias** (D-028); `MALHAVIVA_RETENTION_SESSION_AUDIT_DAYS` (mínimo 1). Sem FK: a linha sobrevive à exclusão da conta ou do dispositivo até o prazo | `RetentionJob`, passo `session_audit` | Implementado (S-017.2); teste em `RetentionJobTest` |
 | TOTP e códigos de backup | `totp_secrets`, `totp_backup_codes` | Até desligar o 2FA (apaga as linhas) ou excluir a conta | Implementado | Implementado |
 | Registro de consentimento | A criar | Enquanto durar o tratamento, mais o prazo prescricional [A CONFIRMAR], em tabela **separada** da telemetria | — | NAO IMPLEMENTADO |
 | **Logs de acesso** (IP, data/hora, rota) | Log do ALB e da aplicação | **6 meses**, Marco Civil da Internet, art. 15 | Expurgo automático (ciclo de vida do bucket/log group) | A configurar na infra (`infra/terraform`) |

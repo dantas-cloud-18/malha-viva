@@ -29,7 +29,7 @@ class JdbcSessionAuditIntegrationTest : PostgresIntegrationTest() {
         }
 
     @Test
-    fun `refresh gera REFRESH OK, token invalido gera REFRESH FAIL e restore gera RESTORE`() {
+    fun `refresh gera REFRESH OK, token desconhecido gera UNKNOWN e restore gera RESTORE`() {
         val account = JdbcAccountRepository(ds).create("@audit_jdbc", "hash")!!
         val first = sessions.startSession(account, "Pixel")
         val device = assertNotNull(sessionRepo.findToken(sha256Hex(first.refreshToken))).familyId
@@ -41,7 +41,7 @@ class JdbcSessionAuditIntegrationTest : PostgresIntegrationTest() {
         assertEquals(
             listOf(
                 Row("REFRESH", device, "OK"),
-                Row("REFRESH", null, "FAIL"),
+                Row("REFRESH", null, "UNKNOWN"),
                 Row("RESTORE", device, "OK"),
             ),
             rows(),
@@ -49,14 +49,14 @@ class JdbcSessionAuditIntegrationTest : PostgresIntegrationTest() {
     }
 
     @Test
-    fun `reuso de refresh ja trocado registra FAIL com o dispositivo e nao grava token`() {
+    fun `reuso de refresh ja trocado registra REUSE com o dispositivo e nao grava token`() {
         val account = JdbcAccountRepository(ds).create("@audit_reuso", "hash")!!
         val first = sessions.startSession(account, null)
         val device = assertNotNull(sessionRepo.findToken(sha256Hex(first.refreshToken))).familyId
         assertNotNull(sessions.refresh(first.refreshToken))
         assertNull(sessions.refresh(first.refreshToken), "reuso")
 
-        assertEquals(listOf(Row("REFRESH", device, "OK"), Row("REFRESH", device, "FAIL")), rows())
+        assertEquals(listOf(Row("REFRESH", device, "OK"), Row("REFRESH", device, "REUSE")), rows())
         val columns =
             scalars(
                 "SELECT column_name FROM information_schema.columns WHERE table_name = 'session_audit' ORDER BY 1",

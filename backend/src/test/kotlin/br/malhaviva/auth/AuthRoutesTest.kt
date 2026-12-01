@@ -178,7 +178,7 @@ class AuthRoutesTest {
     private class AuditRow(
         val event: SessionAuditEvent,
         val deviceId: java.util.UUID?,
-        val ok: Boolean,
+        val result: SessionAuditResult,
     )
 
     private suspend fun ApplicationTestBuilder.refreshWith(
@@ -191,24 +191,24 @@ class AuthRoutesTest {
     }
 
     @Test
-    fun `refresh audit records REFRESH OK, RESTORE by header and FAIL for an unknown token`() {
+    fun `refresh audit records REFRESH OK, RESTORE by header and UNKNOWN for an unknown token`() {
         val rows = mutableListOf<AuditRow>()
-        val t = TestAuth(audit = { event, device, ok, _ -> rows += AuditRow(event, device, ok) })
+        val t = TestAuth(audit = { event, device, result, _ -> rows += AuditRow(event, device, result) })
         app(t) {
             val r1 = session("@auditoria").str("refresh_token")
             assertEquals(HttpStatusCode.OK, refreshWith(r1).status)
             assertEquals(1, rows.size)
             assertEquals(SessionAuditEvent.REFRESH, rows[0].event)
-            assertTrue(rows[0].ok)
+            assertEquals(SessionAuditResult.OK, rows[0].result)
             assertNotNull(rows[0].deviceId)
 
-            val r2 = assertNotNull(t.sessionRepo.findToken(sha256Hex(r1))).let { it.familyId }
-            assertEquals(r2, rows[0].deviceId, "dispositivo da familia do refresh")
+            val family = assertNotNull(t.sessionRepo.findToken(sha256Hex(r1))).familyId
+            assertEquals(family, rows[0].deviceId, "dispositivo da familia do refresh")
 
             assertEquals(HttpStatusCode.Unauthorized, refreshWith("token-que-nao-existe").status)
             assertEquals(2, rows.size)
             assertEquals(SessionAuditEvent.REFRESH, rows[1].event)
-            assertFalse(rows[1].ok)
+            assertEquals(SessionAuditResult.UNKNOWN, rows[1].result)
             assertEquals(null, rows[1].deviceId)
 
             val fresh = login("@auditoria").obj().str("refresh_token")
@@ -216,6 +216,29 @@ class AuthRoutesTest {
             assertEquals(SessionAuditEvent.RESTORE, rows[2].event)
             assertEquals(HttpStatusCode.Unauthorized, refreshWith("outro-desconhecido", reason = "qualquer").status)
             assertEquals(SessionAuditEvent.REFRESH, rows[3].event, "valor desconhecido conta como REFRESH")
+        }
+    }
+
+    @Test
+    fun `refresh audit separates REUSE, REVOKED and EXPIRED without changing the 401`() {
+        val rows = mutableListOf<AuditRow>()
+        val t = TestAuth(audit = { event, device, result, _ -> rows += AuditRow(event, device, result) })
+        app(t) {
+            val old = session("@motivos").str("refresh_token")
+            assertEquals(HttpStatusCode.OK, refreshWith(old).status)
+            assertEquals(HttpStatusCode.Unauthorized, refreshWith(old).status)
+            assertEquals(SessionAuditResult.REUSE, rows.last().result, "token ja trocado")
+            assertNotNull(rows.last().deviceId)
+
+            val revoked = login("@motivos").obj().str("refresh_token")
+            assertEquals(HttpStatusCode.NoContent, post("/auth/logout", """{"refresh_token":"$revoked"}""").status)
+            assertEquals(HttpStatusCode.Unauthorized, refreshWith(revoked).status)
+            assertEquals(SessionAuditResult.REVOKED, rows.last().result, "token revogado pelo logout")
+
+            val expiring = login("@motivos").obj().str("refresh_token")
+            t.now += 31L * 24 * 60 * 60 * 1000
+            assertEquals(HttpStatusCode.Unauthorized, refreshWith(expiring).status)
+            assertEquals(SessionAuditResult.EXPIRED, rows.last().result, "refresh vence em 30 dias")
         }
     }
 

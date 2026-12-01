@@ -78,6 +78,25 @@ class RetentionJobTest : PostgresIntegrationTest() {
     }
 
     @Test
+    fun `session audit rows are kept for 30 days by default`() {
+        assertEquals(30L, config.sessionAuditDays)
+        assertEquals(30L, RetentionConfig.fromEnv { null }.sessionAuditDays)
+
+        fun row(at: Instant) =
+            scalars(
+                "INSERT INTO session_audit (event, device_id, result, occurred_at) VALUES ('REFRESH', NULL, 'OK', ?)",
+                java.sql.Timestamp.from(at),
+            )
+        row(ago(Duration.ofDays(31)))
+        row(ago(Duration.ofDays(5)))
+
+        val report = RetentionJob(ds, config) { now }.runOnce()
+
+        assertEquals(1, report["session_audit"])
+        assertEquals(1L, count("SELECT count(*) FROM session_audit"))
+    }
+
+    @Test
     fun `closed contact changes, revoked devices and expired refresh tokens go after the grace period`() {
         val acc = account("@limpa_001")
         val old = java.sql.Timestamp.from(ago(Duration.ofDays(40)))

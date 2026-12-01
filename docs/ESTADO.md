@@ -8,6 +8,7 @@
 - [BLOQUEIO EXTERNO] `docs/trecho.md` (lista de estações Realengo ↔ Santa Cruz) depende do Vinicius. `docs/testes/` recebe o primeiro registro hoje, depois do teste do Hefesto (S-016).
 - Sprint: S-001 FEITO (evidência: D-026, commit `ca3274b`). S-017 (backup diário do Postgres) e S-018 (deploy 100% Docker) criadas como PROPOSTO, responsável Hefesto, ligadas a D-026. S-002 (VM Oracle ARM) pendente e não bloqueia o teste local de hoje.
 - Meta do dia (APROVADO, Hefesto): S-016, primeiro teste do servidor hoje, local + 2º computador. Faltam registros de campo e `docs/trecho.md` (ver bloqueio externo acima).
+- [FATO] S-017 (Hefesto, branch `feat/s-017-observabilidade`, a partir da tag `v0.1.8`, `0bec954`): .1 log em `POST /v1/telemetry/*` (`token_ref`, sem coordenadas nem token); .2 auditoria de refresh em `session_audit` (V14 aditiva, sem IP e sem token; o app envia só o cabeçalho `X-Auth-Reason: restore` e o `device_id` vem do servidor; resultado OK, UNKNOWN, EXPIRED, REVOKED, REUSE ou FAIL reservado; retenção de 30 dias, D-028); .3 diagnóstico no diálogo Servidor (0.1.9, versionCode 10); .4 docs (o release TEM o menu Servidor oculto). Fora: .5, .6 e `TrackingTest` (S-018), que já falha na própria tag `v0.1.8` (4 testes).
 - As seções abaixo são de 2026-11-26 e não foram reverificadas hoje.
 
 Atualizado em 2026-11-26. Branch `feat/mapa-3d-motion` (a partir de `feat/fase-1`, HEAD `ceedb93`). ~~Nada commitado~~ (desatualizado em 2026-12-01: as etapas 1 a 5 já estão commitadas, ver `git log`).

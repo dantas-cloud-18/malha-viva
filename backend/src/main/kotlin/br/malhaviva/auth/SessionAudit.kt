@@ -12,13 +12,19 @@ private val log = LoggerFactory.getLogger("br.malhaviva.auth.SessionAudit")
 /** RESTORE: o app reabriu e restaurou a sessao do refresh guardado; REFRESH: renovacao comum. */
 enum class SessionAuditEvent { REFRESH, RESTORE }
 
+/**
+ * Resultado da renovacao: OK; UNKNOWN (refresh desconhecido), EXPIRED (vencido), REVOKED (revogado) e REUSE (ja
+ * trocado: a familia inteira e revogada). FAIL fica reservado para falha sem causa mais especifica.
+ */
+enum class SessionAuditResult { OK, FAIL, REUSE, EXPIRED, REVOKED, UNKNOWN }
+
 /** Auditoria de renovacao de sessao. Nunca recebe o token (nem hash dele), so o dispositivo e o resultado. */
 fun interface SessionAudit {
     /** [deviceId] e nulo quando o refresh e desconhecido. Falha de gravacao nunca pode derrubar a renovacao. */
     fun record(
         event: SessionAuditEvent,
         deviceId: UUID?,
-        ok: Boolean,
+        result: SessionAuditResult,
         at: Instant,
     )
 
@@ -33,7 +39,7 @@ class JdbcSessionAudit(
     override fun record(
         event: SessionAuditEvent,
         deviceId: UUID?,
-        ok: Boolean,
+        result: SessionAuditResult,
         at: Instant,
     ) {
         runCatching {
@@ -41,7 +47,7 @@ class JdbcSessionAudit(
                 c.prepareStatement(INSERT).use { st ->
                     st.setString(1, event.name)
                     st.setObject(2, deviceId, Types.OTHER) // nulo quando o refresh e desconhecido
-                    st.setString(RESULT_COLUMN, if (ok) "OK" else "FAIL")
+                    st.setString(RESULT_COLUMN, result.name)
                     st.setTimestamp(AT_COLUMN, Timestamp.from(at))
                     st.executeUpdate()
                 }

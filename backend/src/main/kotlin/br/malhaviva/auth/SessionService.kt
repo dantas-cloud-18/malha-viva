@@ -85,13 +85,19 @@ class SessionService(
         val now = now()
         val hash = sha256Hex(rawToken)
         val current = sessions.findToken(hash)
-        val pair =
+        // a regra (o que renova e o que revoga) e a de sempre; so se distingue o motivo para a auditoria
+        val (pair, result) =
             when {
-                current == null || current.revokedAt != null || !current.expiresAt.isAfter(now) -> null
-                current.replacedAt != null -> reuseDetected(current)
-                else -> rotate(current, hash, now)
+                current == null -> null to SessionAuditResult.UNKNOWN
+                current.revokedAt != null -> null to SessionAuditResult.REVOKED
+                !current.expiresAt.isAfter(now) -> null to SessionAuditResult.EXPIRED
+                current.replacedAt != null -> reuseDetected(current) to SessionAuditResult.REUSE
+                else -> {
+                    val rotated = rotate(current, hash, now)
+                    rotated to (if (rotated != null) SessionAuditResult.OK else SessionAuditResult.REUSE)
+                }
             }
-        audit.record(event, current?.familyId, pair != null, now)
+        audit.record(event, current?.familyId, result, now)
         return pair
     }
 

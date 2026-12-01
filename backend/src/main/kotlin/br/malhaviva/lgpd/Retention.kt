@@ -25,8 +25,8 @@ data class RetentionConfig(
     val pendingParentalDays: Long = 7,
     /** Trocas de contato encerradas, dispositivos revogados e refresh vencidos. */
     val closedRecordDays: Long = 30,
-    /** Auditoria de renovacao de sessao (sem IP nem token): minimizacao, apaga cedo. */
-    val sessionAuditDays: Long = 90,
+    /** Auditoria de renovacao de sessao (sem IP nem token): minimizacao, apaga cedo (D-028). */
+    val sessionAuditDays: Long = 30,
     val intervalMinutes: Long = 60,
 ) {
     companion object {
