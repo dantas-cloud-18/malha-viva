@@ -4,7 +4,7 @@
 - [FATO] Repo oficial: `C:\dev\malha-viva`, privado, remoto `dantas-cloud-18/malha-viva`. `C:\Projetos\malha-viva` está arquivado: não usar.
 - [FATO] Branch `feat/mapa-3d-motion`, HEAD `38eab29` no início desta consolidação, árvore limpa e em sincronia com `origin`.
 - [FATO] Criados `docs/decisoes.md` (D-001 a D-027) e `docs/sprint.md` (S-001 a S-016, todos PROPOSTO exceto S-016) a partir de `docs/dossies/2026-12-01-atena-consolidacao.md`.
-- Aguardando decisão do Luciano: hospedagem (AWS × Oracle/túnel, D-026) e trailer `Co-Authored-By` (D-027). Visibilidade do repo resolvida (privado).
+- [DECIDIDO 2026-12-01] D-026: Oracle Always Free (ARM) + Cloudflare Tunnel, 100% Docker, backup diário do Postgres obrigatório, revisar com tráfego real ou receita. D-027: agentes mantêm o trailer Co-Authored-By; commits manuais sem trailer.
 - Meta do dia (APROVADO, Hefesto): S-016, primeiro teste do servidor hoje, local + 2º computador. Faltam registros de campo e `docs/trecho.md` (lista de estações do Vinicius).
 - As seções abaixo são de 2026-11-26 e não foram reverificadas hoje.
 
