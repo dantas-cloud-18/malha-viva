@@ -18,11 +18,19 @@ fun normalizeBaseUrl(
     return url.takeIf { ok }
 }
 
+/** De onde vem o endereco em uso: salvo na mao, descoberto no Gist ou embutido no build. */
+enum class UrlOrigin { SALVA, GIST, EMBUTIDA }
+
 /** Fonte do endereco da API; separada para a descoberta dinamica ser testavel sem Android. */
 interface BaseUrlSource {
     fun current(): String
 
-    fun save(input: String): Boolean
+    fun origin(): UrlOrigin
+
+    fun save(
+        input: String,
+        origin: UrlOrigin = UrlOrigin.SALVA,
+    ): Boolean
 }
 
 /**
@@ -38,19 +46,42 @@ class ApiBaseUrlStore(
 
     override fun current(): String = prefs.getString(KEY, null)?.let { normalizeBaseUrl(it, allowHttp) } ?: default
 
+    /** EMBUTIDA quando nao ha endereco salvo valido; senao, quem salvou (SALVA por padrao, GIST pela descoberta). */
+    override fun origin(): UrlOrigin {
+        val saved = prefs.getString(KEY, null)?.let { normalizeBaseUrl(it, allowHttp) }
+        val stored = prefs.getString(KEY_ORIGIN, null)
+        return when {
+            saved == null -> UrlOrigin.EMBUTIDA
+            stored == UrlOrigin.GIST.name -> UrlOrigin.GIST
+            else -> UrlOrigin.SALVA
+        }
+    }
+
     /** Salva se valido; devolve false (sem alterar nada) se invalido. */
-    override fun save(input: String): Boolean {
+    override fun save(
+        input: String,
+        origin: UrlOrigin,
+    ): Boolean {
         val url = normalizeBaseUrl(input, allowHttp) ?: return false
-        prefs.edit().putString(KEY, url).apply()
+        prefs
+            .edit()
+            .putString(KEY, url)
+            .putString(KEY_ORIGIN, origin.name)
+            .apply()
         return true
     }
 
     fun reset() {
-        prefs.edit().remove(KEY).apply()
+        prefs
+            .edit()
+            .remove(KEY)
+            .remove(KEY_ORIGIN)
+            .apply()
     }
 
     private companion object {
         const val PREFS = "malhaviva_server"
         const val KEY = "api_base_url"
+        const val KEY_ORIGIN = "api_base_url_origin"
     }
 }

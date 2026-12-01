@@ -15,9 +15,20 @@ private const val NEW = "https://new.trycloudflare.com"
 private class FakeStore(
     var url: String,
 ) : BaseUrlSource {
+    var origin = UrlOrigin.EMBUTIDA
+
     override fun current() = url
 
-    override fun save(input: String): Boolean = normalizeBaseUrl(input, false)?.also { url = it } != null
+    override fun origin() = origin
+
+    override fun save(
+        input: String,
+        origin: UrlOrigin,
+    ): Boolean =
+        normalizeBaseUrl(input, false)?.also {
+            url = it
+            this.origin = origin
+        } != null
 }
 
 private class FakeTransport(
@@ -46,6 +57,7 @@ class ServerDiscoveryTest {
             val store = FakeStore(OLD)
             assertTrue(discovery(store, FakeTransport { json(NEW) }).refresh())
             assertEquals(NEW, store.url)
+            assertEquals("o que veio do Gist fica marcado como GIST", UrlOrigin.GIST, store.origin)
         }
 
     @Test
