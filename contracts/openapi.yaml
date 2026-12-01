@@ -357,7 +357,18 @@ paths:
       operationId: refresh
       summary: Renovar tokens
       security: []
-      description: Refresh rotativo. Reuso de um refresh antigo revoga toda a família de tokens.
+      description: >-
+        Refresh rotativo. Reuso de um refresh antigo revoga toda a família de tokens. Cada chamada gera uma linha de
+        auditoria (evento REFRESH ou RESTORE, dispositivo quando conhecido, resultado OK ou FAIL, horário), sem
+        gravar o token.
+      parameters:
+        - in: header
+          name: X-Auth-Reason
+          required: false
+          description: >-
+            Opcional. `restore` quando o app reabre e restaura a sessão a partir do refresh guardado; só alimenta a
+            auditoria. Ausente ou com outro valor conta como REFRESH; não altera a resposta.
+          schema: { type: string, enum: [restore] }
       requestBody:
         required: true
         content:

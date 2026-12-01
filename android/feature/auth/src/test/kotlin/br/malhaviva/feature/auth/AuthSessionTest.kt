@@ -195,6 +195,19 @@ class AuthSessionTest {
             assertTrue(env.session.restore())
             assertEquals("ref-new", env.secrets.get(AuthSession.REFRESH_KEY))
             assertEquals(SessionState.LoggedIn, env.session.state.value)
+            assertEquals("restore", t.requests.single().headers["X-Auth-Reason"])
+        }
+
+    @Test
+    fun `refresh after a 401 does not send the restore marker`() =
+        runTest {
+            t.on(LOGIN, json(200, tokenBody("acc-1", "ref-1")))
+            t.on(DEVICES, problem(401), json(200, DEVICE_LIST))
+            t.on(REFRESH, json(200, tokenBody("acc-2", "ref-2")))
+            env.session.login("@ana", "senha-longa-1", null).value()
+            env.session.authed { env.account.listDevices(it) }
+            val refresh = t.requests.single { it.method == "POST" && it.url.endsWith("/auth/refresh") }
+            assertFalse(refresh.headers.containsKey("X-Auth-Reason"))
         }
 
     @Test

@@ -175,6 +175,50 @@ class AuthRoutesTest {
             assertEquals(HttpStatusCode.Unauthorized, post("/auth/refresh", """{"x":1}""").status)
         }
 
+    private class AuditRow(
+        val event: SessionAuditEvent,
+        val deviceId: java.util.UUID?,
+        val ok: Boolean,
+    )
+
+    private suspend fun ApplicationTestBuilder.refreshWith(
+        token: String,
+        reason: String? = null,
+    ) = client.post("/v1/auth/refresh") {
+        header(HttpHeaders.ContentType, ContentType.Application.Json.toString())
+        reason?.let { header("X-Auth-Reason", it) }
+        setBody("""{"refresh_token":"$token"}""")
+    }
+
+    @Test
+    fun `refresh audit records REFRESH OK, RESTORE by header and FAIL for an unknown token`() {
+        val rows = mutableListOf<AuditRow>()
+        val t = TestAuth(audit = { event, device, ok, _ -> rows += AuditRow(event, device, ok) })
+        app(t) {
+            val r1 = session("@auditoria").str("refresh_token")
+            assertEquals(HttpStatusCode.OK, refreshWith(r1).status)
+            assertEquals(1, rows.size)
+            assertEquals(SessionAuditEvent.REFRESH, rows[0].event)
+            assertTrue(rows[0].ok)
+            assertNotNull(rows[0].deviceId)
+
+            val r2 = assertNotNull(t.sessionRepo.findToken(sha256Hex(r1))).let { it.familyId }
+            assertEquals(r2, rows[0].deviceId, "dispositivo da familia do refresh")
+
+            assertEquals(HttpStatusCode.Unauthorized, refreshWith("token-que-nao-existe").status)
+            assertEquals(2, rows.size)
+            assertEquals(SessionAuditEvent.REFRESH, rows[1].event)
+            assertFalse(rows[1].ok)
+            assertEquals(null, rows[1].deviceId)
+
+            val fresh = login("@auditoria").obj().str("refresh_token")
+            assertEquals(HttpStatusCode.OK, refreshWith(fresh, reason = "restore").status)
+            assertEquals(SessionAuditEvent.RESTORE, rows[2].event)
+            assertEquals(HttpStatusCode.Unauthorized, refreshWith("outro-desconhecido", reason = "qualquer").status)
+            assertEquals(SessionAuditEvent.REFRESH, rows[3].event, "valor desconhecido conta como REFRESH")
+        }
+    }
+
     @Test
     fun `logout revokes the session and always answers 204`() =
         app(TestAuth()) {

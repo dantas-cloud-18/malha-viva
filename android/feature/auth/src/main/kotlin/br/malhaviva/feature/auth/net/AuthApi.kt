@@ -12,6 +12,7 @@ class AuthApi(
     transport: HttpTransport,
 ) {
     private val client = JsonClient(transport, baseUrl)
+    private val restoreClient = JsonClient(transport, baseUrl, mapOf("X-Auth-Reason" to "restore"))
 
     suspend fun login(
         handle: String,
@@ -38,8 +39,13 @@ class AuthApi(
             backupCode?.let { put("backup_code", it) }
         }
 
-    suspend fun refresh(refreshToken: String): ApiResult<Tokens> =
-        call("/auth/refresh", obj(::tokens)) { put("refresh_token", refreshToken) }
+    /** [restore] marca (cabecalho `X-Auth-Reason`) que a renovacao e a retomada da sessao ao reabrir o app. */
+    suspend fun refresh(
+        refreshToken: String,
+        restore: Boolean = false,
+    ): ApiResult<Tokens> =
+        (if (restore) restoreClient else client)
+            .call("POST", "/auth/refresh", null, obj(::tokens)) { put("refresh_token", refreshToken) }
 
     suspend fun logout(refreshToken: String): ApiResult<Unit> =
         call("/auth/logout", { }) { put("refresh_token", refreshToken) }

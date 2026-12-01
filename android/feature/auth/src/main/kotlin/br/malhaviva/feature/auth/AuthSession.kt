@@ -47,7 +47,7 @@ class AuthSession(
     private var accessToken: String? = null
 
     /** Tenta retomar a sessao salva (app reaberto). True se ha sessao valida. */
-    suspend fun restore(): Boolean = secrets.get(REFRESH_KEY) != null && refresh(null) is ApiResult.Ok
+    suspend fun restore(): Boolean = secrets.get(REFRESH_KEY) != null && refresh(null, restore = true) is ApiResult.Ok
 
     /** Entra; se o servidor exigir CAPTCHA pede um token ao provedor e repete uma vez. */
     suspend fun login(
@@ -125,7 +125,10 @@ class AuthSession(
     }
 
     /** [stale] e o access que acabou de falhar: se outro chamador ja renovou, so reaproveita o novo. */
-    private suspend fun refresh(stale: String?): ApiResult<Tokens> =
+    private suspend fun refresh(
+        stale: String?,
+        restore: Boolean = false,
+    ): ApiResult<Tokens> =
         refreshLock.withLock {
             val current = accessToken
             val stored = secrets.get(REFRESH_KEY)
@@ -137,7 +140,7 @@ class AuthSession(
                     ApiResult.Fail(AuthError.Unauthorized)
                 }
                 else ->
-                    api.refresh(stored).also { result ->
+                    api.refresh(stored, restore).also { result ->
                         when {
                             result is ApiResult.Ok -> store(result.value)
                             // Reuso ou token vencido: a familia ja foi revogada no servidor.

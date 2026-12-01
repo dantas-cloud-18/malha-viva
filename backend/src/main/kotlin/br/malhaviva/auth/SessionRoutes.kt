@@ -2,6 +2,7 @@ package br.malhaviva.auth
 
 import br.malhaviva.platform.clientIp
 import io.ktor.http.HttpStatusCode
+import io.ktor.server.request.header
 import io.ktor.server.response.respond
 import io.ktor.server.routing.Route
 import io.ktor.server.routing.RoutingCall
@@ -14,6 +15,7 @@ import java.util.UUID
 
 private const val MAX_HANDLE_LENGTH = 64
 private const val MAX_TOKEN_LENGTH = 512
+private const val AUTH_REASON_HEADER = "X-Auth-Reason"
 
 @Serializable
 private class LoginDto(
@@ -51,9 +53,18 @@ private suspend fun refreshRoute(
     if (!c.limiters.ip.tryAcquire("ip:${call.clientIp()}", c.clock())) {
         call.throttled()
     } else {
+        // so o app marca `restore`; qualquer outro valor (ou ausencia) conta como REFRESH
+        val event =
+            if (call.request.header(AUTH_REASON_HEADER).equals("restore", ignoreCase = true)) {
+                SessionAuditEvent.RESTORE
+            } else {
+                SessionAuditEvent.REFRESH
+            }
         call.withBody<RefreshDto> { dto ->
             val pair =
-                dto?.takeIf { it.refreshToken.length <= MAX_TOKEN_LENGTH }?.let { c.sessions.refresh(it.refreshToken) }
+                dto
+                    ?.takeIf { it.refreshToken.length <= MAX_TOKEN_LENGTH }
+                    ?.let { c.sessions.refresh(it.refreshToken, event) }
             if (pair == null) call.problem(HttpStatusCode.Unauthorized, "Invalid token") else call.respond(pair)
         }
     }

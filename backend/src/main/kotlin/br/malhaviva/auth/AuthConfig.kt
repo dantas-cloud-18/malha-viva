@@ -61,7 +61,7 @@ object AuthConfig {
         val verifier = captchaFrom(env, captcha)
         val hasher = PasswordHasher(pepperFromEnv(env))
         val access = AccessTokenService(jwtSecretFromEnv(env))
-        val sessions = SessionService(JdbcSessionRepository(dataSource), access)
+        val sessions = SessionService(JdbcSessionRepository(dataSource), access, audit = JdbcSessionAudit(dataSource))
         val accounts = JdbcAccountRepository(dataSource)
         val policy = PasswordPolicy(HttpPwnedPasswordsChecker())
         val otpKey = otpKeyFromEnv(env)
