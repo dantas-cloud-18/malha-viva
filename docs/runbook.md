@@ -81,6 +81,17 @@ Se a rede estiver como "Pública", o Windows bloqueia por padrão; a regra acima
 ## 8. Parar
 `Ctrl+C` no servidor; `docker compose stop db` (mantém os dados).
 
+## 9. Menu Servidor e diagnóstico no app
+O app de **release também tem** o menu Servidor, só que oculto (não há botão). Para abrir: **pressione e segure o título** de uma destas telas: "Entrar", "Criar conta" ou, com a sessão aberta, a aba "Conta" (título "Dispositivos").
+
+Ele mostra, de cima para baixo:
+- **Versão:** `versionName` e `versionCode` do APK (ex.: `0.1.9 (código 10)`).
+- **URL em uso** e **Origem da URL**: `SALVA` (digitada neste menu), `GIST` (descoberta pelo Gist) ou `EMBUTIDA` (a do build).
+- **Último /v1/health:** código e horário; o botão "Testar agora" repete o teste direto na URL em uso.
+- Campo **Endereço da API** com "Salvar" (https obrigatório no release; http só no debug) e "Restaurar padrão" (apaga a URL salva ou do Gist e volta à embutida).
+
+Atenção: "Salvar" e "Restaurar padrão" mudam o estado do app. Quando o Gist responde, a descoberta pode trocar a URL salva por uma nova e marcar a origem como `GIST`.
+
 ## Observações
 - O servidor escuta em `0.0.0.0` por padrão (variável `HOST`).
 - Containers `oracle-*` (backend, túnel Cloudflare, banco do piloto) podem iniciar sozinhos com o Docker Desktop. Não usam a porta 8080 nem a 5432 do host, então não conflitam. Não os derrube sem combinar.

@@ -47,3 +47,7 @@ Responsável: Hefesto. Procedimento: `docs/runbook.md`.
 - [DADO AUSENTE] Não consegui comparar o certificado com o do 0.1.7: a leitura de `build/` está bloqueada, e não existe tag nem commit do 0.1.7.
 - [FATO] `ESTADO.md` já registra um "APK de campo 0.1.8 (código 8, piloto)" de 2026-11-26. Por isso o `versionCode` foi 9: precisa ser maior que o instalado para instalar por cima.
 - Checagens: `ktlintCheck` e `detekt` verdes em todos os módulos. `test` verde, exceto 4 testes de `TrackingTest` em `core:domain` (`sanitizeDropsOffCorridorAndTrimsEnds`, `shortTripSendsNothing`, `lateralLimitFollowsAccuracyWithHardCap`, `sanitizeKeepsPointsNearStationsInsideTheTrim`). [INFERÊNCIA] Falham sem relação com esta mudança: `core:domain` não foi alterado aqui e os testes cobrem o limite lateral/precisão de `ceedb93` (2026-11-26). Não corrigi.
+
+### Correção (S-017.4): o release TEM o menu Servidor
+- [FATO] O app de release tem o menu Servidor, oculto: pressionar e segurar o título das telas "Entrar", "Criar conta" ou da aba "Conta" abre o diálogo (`AppRoot.kt`, `AuthForms.kt`, `ServerDialog.kt`). Passo a passo e o que ele mostra: `docs/runbook.md`, seção 9.
+- Qualquer frase deste registro ou dos docs de sessão dizendo que o release não tem esse menu está errada e vale esta correção. A partir da 0.1.9 o diálogo também mostra versão, URL em uso, origem (SALVA, GIST ou EMBUTIDA) e o último `/v1/health`.
