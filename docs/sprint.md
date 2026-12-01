@@ -18,8 +18,8 @@
 | S-014 | Telefone sem `+`; bloquear menores também no servidor | Hefesto | PROPOSTO |
 | S-015 | Endurecer piloto (cadastro aberto, OTP em log, senha em gradle.properties) | Hefesto | PROPOSTO |
 | S-016 | Meta: Primeiro teste do servidor hoje (local + 2º computador) | Hefesto | APROVADO (Luciano, 2026-12-01) |
-| S-017 | Backup diário do Postgres (obrigatório, ver D-026) | Hefesto | PROPOSTO |
-| S-018 | Deploy 100% em Docker, para migração futura à AWS (ver D-026) | Hefesto | PROPOSTO |
+| S-021 | Backup diário do Postgres (obrigatório, ver D-026; antiga S-017 local) | Hefesto | PROPOSTO |
+| S-022 | Deploy 100% em Docker, para migração futura à AWS (ver D-026; antiga S-018 local) | Hefesto | PROPOSTO |
 
 ## Bloqueios externos
 - docs/trecho.md (lista de estações Realengo ↔ Santa Cruz) depende do Vinicius.

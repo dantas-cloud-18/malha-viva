@@ -12,6 +12,18 @@
 
 Atualizado em 2026-11-26. Branch `feat/mapa-3d-motion` (a partir de `feat/fase-1`, HEAD `ceedb93`). ~~Nada commitado~~ (desatualizado em 2026-12-01: as etapas 1 a 5 já estão commitadas, ver `git log`).
 
+## Sincronização de estado 2026-12-01 18:00 BRT (ATENA externa)
+Registro do que foi informado; nada foi implementado nem verificado além do que está marcado [FATO].
+- Sprints (externas): S-017 Observabilidade parte 1, APROVADA 17:44, com o Hefesto na branch `feat/s-017-observabilidade` (a partir da tag `v0.1.8`, `0bec954`): .1 log em `POST /v1/telemetry/*` sem coordenadas nem tokens; .2 auditoria de refresh/restore (`session_audit`, V14 aditiva, sem IP e sem token, `device_id` no cabeçalho do app, a registrar no RIPD); .3 tela de diagnóstico (0.1.9, versionCode 10); .4 correção de docs (o release TEM o menu Servidor oculto). Fora: .5, .6 e `TrackingTest` (S-018 externa). Planejadas: S-019 Segurança (3 a 4 dias; depende da S-017 e do domínio) e S-020 Telemetria "C reduzida" (2 a 4 dias; V15; `segment_stats` adiado até k ≥ 5).
+- Infra (Luciano, até 08/12): domínio `malhaviva.com.br` + Cloudflare + túnel nomeado `api.malhaviva.com.br` + 2FA (GitHub, Registro.br, Cloudflare) + alertas de DNS. Reteste Santa Cruz → Central depois de S-017, S-019, S-020 e do domínio (após 10/12); reserva: build dev com URL fixa do túnel.
+- Decisões M1 a M3 e T1 a T4: aprovadas por envio, **confirmação explícita do Luciano pendente**.
+- TÊMIS sobre `0bec954`: release REPROVADO (P0, `ServerDialog.kt:47`); teste interno APROVADO COM RESSALVAS; P1 `*.trycloudflare.com` em `ServerDiscovery.kt:60-64`; P2 refresh sem auditoria.
+- Threads: HUGIN aguardando o texto completo (segredos do Gist parcial); HEFESTO na S-017.2; TÊMIS, MÍMIR e HEIMDALL em andamento.
+- [RESOLVIDO 2026-12-01, delegado pelo Luciano] Colisão de IDs: as tarefas locais de D-026 foram renumeradas para S-021 (backup diário do Postgres) e S-022 (deploy 100% Docker). S-017 e S-018 ficam com a numeração da ATENA externa (Observabilidade e TrackingTest); S-019 e S-020 idem. Os registros anteriores neste arquivo que citam S-017/S-018 como backup/Docker referem-se a S-021/S-022.
+- [FATO] `feat/mapa-3d-motion` está em `fb939c1`, além do `76d1662` citado na regra "sem merge"; `feat/s-017-observabilidade` existe localmente (HEAD `a892af5`, S-017.1).
+- [FATO] Árvore com alterações não commitadas de terceiros: `docs/decisoes.md` (D-028, retenção de 7 dias com opt-in) e `docs/testes/2026-12-01-servidor-local.md`. Não toquei neles.
+- Regras: não mexer nos containers `oracle-backend`, `oracle-tunnel`, `oracle-db` sem aprovação; sem merge em `main` nem em `feat/mapa-3d-motion`.
+
 ## Feito
 - Etapa 1: `TrainMotion.kt` (suavização das posições), com testes.
 - Etapa 2: troca do osmdroid pelo MapLibre 13.7.1 com tiles do OpenFreeMap, vagões em extrusão e câmera que segue o trem. Conferida no emulador.
