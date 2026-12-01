@@ -2,8 +2,8 @@
 
 | ID | Tarefa | Responsável | Status (PROPOSTO/APROVADO/FEITO) |
 |---|---|---|---|
-| S-001 | Decidir hospedagem (AWS vs Oracle/túnel) e registrar | Luciano | FEITO (evidência: D-026 em `docs/decisoes.md`, commit `ca3274b`, 2026-12-01) |
-| S-002 | Criar VM Oracle ARM; IP público, portas 80/443, setup.sh. Não bloqueia o teste local de hoje (S-016) | Luciano | PROPOSTO (pendente) |
+| S-001 | Decidir hospedagem (AWS vs Oracle/túnel) e registrar | Luciano | FEITO (evidência: D-026 registrada em docs/decisoes.md, commit ca3274b) |
+| S-002 | Criar VM Oracle ARM; IP público, portas 80/443, setup.sh (pendente; não bloqueia o teste local de 2026-12-01) | Luciano | PROPOSTO |
 | S-003 | Testar APK 0.1.4 em campo; confirmar posições no banco | Luciano/Vinicius | PROPOSTO |
 | S-004 | Gravar paradas em train_events | Hefesto | PROPOSTO |
 | S-005 | Atualizar PARIDADE.md (15 s → 5 s) | Hefesto | PROPOSTO |
@@ -19,4 +19,8 @@
 | S-015 | Endurecer piloto (cadastro aberto, OTP em log, senha em gradle.properties) | Hefesto | PROPOSTO |
 | S-016 | Meta: Primeiro teste do servidor hoje (local + 2º computador) | Hefesto | APROVADO (Luciano, 2026-12-01) |
 | S-017 | Backup diário do Postgres (obrigatório, ver D-026) | Hefesto | PROPOSTO |
-| S-018 | Deploy 100% em Docker, para permitir migração futura à AWS (ver D-026) | Hefesto | PROPOSTO |
+| S-018 | Deploy 100% em Docker, para migração futura à AWS (ver D-026) | Hefesto | PROPOSTO |
+
+## Bloqueios externos
+- docs/trecho.md (lista de estações Realengo ↔ Santa Cruz) depende do Vinicius.
+- docs/testes/ receberá o primeiro registro hoje (2026-12-01), depois do teste do Hefesto (S-016).
