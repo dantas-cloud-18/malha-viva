@@ -86,3 +86,17 @@ Critérios de sucesso:
 - Nenhum envio por http (cleartext bloqueado no release).
 
 Falha que invalida o teste: app abre sem alcançar nenhum servidor (checar CONFIG_URL, `tunnel.ps1` e o servidor local), ou a assinatura não permite instalar por cima.
+
+## Intervalo de envio de posição (v0.1.8, commit `0bec954`)
+- [FATO] **Envio ao servidor: 5 s.** `LIVE_UPLOAD_INTERVAL_MS = 5_000L` em `android/core/domain/src/main/kotlin/br/malhaviva/core/domain/sampling/SamplingPolicy.kt:12`, usado no laço `delay(SamplingPolicy.LIVE_UPLOAD_INTERVAL_MS)` de `android/feature/tracking/src/main/kotlin/br/malhaviva/feature/tracking/TrackingService.kt:130`. A cada 5 s o app envia o lote acumulado (e tenta de novo um lote pendente de falha anterior).
+- [FATO] **Amostragem do GPS (separada do envio)** no mesmo `SamplingPolicy.kt`: 2 s perto de estação ou lento (`NEAR_INTERVAL_MS`, linha 13), 5 s andando (`FAST_INTERVAL_MS`, linha 14), 15 s parado ou bateria baixa (`IDLE_INTERVAL_MS`, linha 15). O intervalo é escolhido por `nextIntervalMs` (linhas 19 a 30).
+- [FATO] Esses arquivos não mudaram entre `6c1a96d` e `0bec954`: a sessão de hoje não alterou o intervalo.
+- [PENDÊNCIA] `docs/sprint.md` S-005 (atualizar `PARIDADE.md`, 15 s para 5 s) segue PROPOSTO.
+
+## Organização dos registros
+- `docs/sessoes/`: o que foi feito em cada sessão (este arquivo): objetivo, commits, arquivos, decisões, problemas, pendências e handoff.
+- `docs/testes/`: evidências de teste (resultados, medições, registros de campo), por exemplo `docs/testes/2026-12-01-servidor-local.md`.
+- Regra: o relato fica em `sessoes/`; a evidência bruta e os resultados ficam em `testes/`; um aponta para o outro.
+
+## Proibição de squash e rebase (tag `v0.1.8`)
+**Não fazer squash, rebase, amend nem force-push na branch `feat/mapa-3d-motion`, nem em qualquer branch que contenha o commit da tag `v0.1.8`.** A tag aponta para `0bec954`, que gerou o APK com o SHA-256 acima. Reescrever o histórico muda o hash, a tag deixa de apontar para o código do APK e o artefato perde a rastreabilidade. Para integrar à main, usar merge normal (merge commit) ou fast-forward, preservando `0bec954`. Correções entram em commits novos; um novo build leva nova tag.
