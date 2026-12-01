@@ -58,7 +58,9 @@ private val log = LoggerFactory.getLogger("br.malhaviva.Application")
 
 fun main() {
     val port = System.getenv("PORT")?.toInt() ?: DEFAULT_PORT
-    embeddedServer(Netty, port = port) {
+    // 0.0.0.0 aceita conexoes da rede local (2o computador); HOST=127.0.0.1 restringe ao proprio PC
+    val host = System.getenv("HOST")?.takeIf { it.isNotBlank() } ?: DEFAULT_HOST
+    embeddedServer(Netty, host = host, port = port) {
         val dataSource = Database.connect(DatabaseConfig.fromEnv())
         // falha aqui (pepper/segredo ausentes) derruba a subida antes de aceitar trafego
         module(dataSource, auth = AuthConfig.fromEnv(dataSource))
@@ -164,3 +166,4 @@ data class Problem(
 )
 
 private const val DEFAULT_PORT = 8080
+private const val DEFAULT_HOST = "0.0.0.0"
