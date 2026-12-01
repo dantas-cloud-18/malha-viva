@@ -18,6 +18,13 @@ fun normalizeBaseUrl(
     return url.takeIf { ok }
 }
 
+/** Fonte do endereco da API; separada para a descoberta dinamica ser testavel sem Android. */
+interface BaseUrlSource {
+    fun current(): String
+
+    fun save(input: String): Boolean
+}
+
 /**
  * Endereco efetivo da API: o valor salvo pelo usuario (nao secreto) ou o [default] do build. Os clientes
  * de rede chamam [current] a cada requisicao, entao uma mudanca vale sem reiniciar o app.
@@ -26,13 +33,13 @@ class ApiBaseUrlStore(
     context: Context,
     private val default: String,
     private val allowHttp: Boolean,
-) {
+) : BaseUrlSource {
     private val prefs = context.applicationContext.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
 
-    fun current(): String = prefs.getString(KEY, null)?.let { normalizeBaseUrl(it, allowHttp) } ?: default
+    override fun current(): String = prefs.getString(KEY, null)?.let { normalizeBaseUrl(it, allowHttp) } ?: default
 
     /** Salva se valido; devolve false (sem alterar nada) se invalido. */
-    fun save(input: String): Boolean {
+    override fun save(input: String): Boolean {
         val url = normalizeBaseUrl(input, allowHttp) ?: return false
         prefs.edit().putString(KEY, url).apply()
         return true

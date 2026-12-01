@@ -7,7 +7,9 @@ import br.malhaviva.app.SharingBlockStore
 import br.malhaviva.app.captchaTokenProvider
 import br.malhaviva.app.integrityTokenProvider
 import br.malhaviva.core.data.net.ApiBaseUrlStore
+import br.malhaviva.core.data.net.DiscoveringTransport
 import br.malhaviva.core.data.net.HttpTransport
+import br.malhaviva.core.data.net.ServerDiscovery
 import br.malhaviva.core.data.net.UrlConnectionTransport
 import br.malhaviva.core.data.secure.KeystoreSecretStore
 import br.malhaviva.core.data.secure.SecretStore
@@ -43,9 +45,13 @@ object AppModule {
     @Singleton
     fun scope(): CoroutineScope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
 
+    /** Toda chamada da API passa por aqui: se falhar, redescobre o servidor e repete uma vez. */
     @Provides
     @Singleton
-    fun transport(): HttpTransport = UrlConnectionTransport()
+    fun transport(
+        store: ApiBaseUrlStore,
+        discovery: ServerDiscovery,
+    ): HttpTransport = DiscoveringTransport(UrlConnectionTransport(), store, discovery)
 
     @Provides
     @Singleton
@@ -93,6 +99,16 @@ object AppModule {
         secrets: SecretStore,
         captcha: CaptchaTokenProvider,
     ): AuthSession = AuthSession(api, secrets, captcha)
+}
+
+/** Descoberta do servidor (Gist). Usa um transporte cru, sem redescoberta, so para buscar o config. */
+@Module
+@InstallIn(SingletonComponent::class)
+object DiscoveryModule {
+    @Provides
+    @Singleton
+    fun discovery(store: ApiBaseUrlStore): ServerDiscovery =
+        ServerDiscovery(store, UrlConnectionTransport(), BuildConfig.CONFIG_URL, listOf(".trycloudflare.com"))
 }
 
 /** Consentimento de localizacao e telemetria anonima (nada aqui usa a sessao da conta para enviar dados). */

@@ -12,6 +12,9 @@ plugins {
 val apiBaseUrl: String? = providers.gradleProperty("malhaviva.apiBaseUrl").orNull
 // TODO(publicacao): unico lugar do placeholder; troque pelo dominio real (ou passe -Pmalhaviva.apiBaseUrl=https://...).
 val releaseApiBaseUrl: String = apiBaseUrl ?: "https://api.malhaviva.example"
+// Descoberta dinamica do servidor: URL raw (sem hash de commit) do Gist com {"baseUrl":"https://..."}. Vazio = desligada.
+val configUrl: String = providers.gradleProperty("malhaviva.configUrl").getOrElse("")
+check(configUrl.isEmpty() || configUrl.startsWith("https://")) { "malhaviva.configUrl precisa ser https://" }
 val buildsRelease = gradle.startParameter.taskNames.any { it.contains("release", ignoreCase = true) }
 check(!buildsRelease || releaseApiBaseUrl.startsWith("https://")) {
     "malhaviva.apiBaseUrl precisa ser https:// no release (recebido: $releaseApiBaseUrl)"
@@ -134,9 +137,11 @@ android {
     buildTypes {
         debug {
             buildConfigField("String", "API_BASE_URL", "\"${apiBaseUrl ?: "http://10.0.2.2:8080"}\"")
+            buildConfigField("String", "CONFIG_URL", "\"$configUrl\"")
         }
         release {
             buildConfigField("String", "API_BASE_URL", "\"$releaseApiBaseUrl\"")
+            buildConfigField("String", "CONFIG_URL", "\"$configUrl\"")
             // Piloto (-Pmalhaviva.pilot=true): sem Play Integrity, envia o token de teste que o servidor de piloto
             // aceita com MALHAVIVA_DEV_INTEGRITY=true. Build de loja deixa false: nenhum lote sai sem atestacao real.
             buildConfigField(
