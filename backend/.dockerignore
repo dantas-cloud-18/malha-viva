@@ -1,0 +1,12 @@
+build/
+.gradle/
+.kotlin/
+*.log
+
+.env
+.env.*
+!.env.example
+CLAUDE.md
+.claude/
+.git/
+.idea/
