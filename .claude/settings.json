@@ -1,0 +1,22 @@
+{
+  "model": "sonnet",
+  "env": {
+    "MAX_THINKING_TOKENS": "4000",
+    "CLAUDE_CODE_SUBAGENT_MODEL": "haiku"
+  },
+  "permissions": {
+    "deny": [
+      "Read(./node_modules/**)",
+      "Read(./dist/**)",
+      "Read(./build/**)",
+      "Read(./.next/**)",
+      "Read(./coverage/**)",
+      "Read(./**/*.log)",
+      "Read(./package-lock.json)",
+      "Read(./yarn.lock)",
+      "Read(./**/*.min.js)",
+      "Read(./**/*.bak)",
+      "Read(./.env*)"
+    ]
+  }
+}
