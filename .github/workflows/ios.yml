@@ -12,7 +12,7 @@ jobs:
       run:
         working-directory: ios
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
       - run: brew install xcodegen swiftlint swiftformat
       - run: swiftlint --strict
       - run: swiftformat --lint .
