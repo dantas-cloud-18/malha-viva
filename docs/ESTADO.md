@@ -5,7 +5,9 @@
 - [FATO] Branch `feat/mapa-3d-motion`, HEAD `38eab29` no início desta consolidação, árvore limpa e em sincronia com `origin`.
 - [FATO] Criados `docs/decisoes.md` (D-001 a D-027) e `docs/sprint.md` (S-001 a S-016, todos PROPOSTO exceto S-016) a partir de `docs/dossies/2026-12-01-atena-consolidacao.md`.
 - [DECIDIDO 2026-12-01] D-026: Oracle Always Free (ARM) + Cloudflare Tunnel, 100% Docker, backup diário do Postgres obrigatório, revisar com tráfego real ou receita. D-027: agentes mantêm o trailer Co-Authored-By; commits manuais sem trailer.
-- Meta do dia (APROVADO, Hefesto): S-016, primeiro teste do servidor hoje, local + 2º computador. Faltam registros de campo e `docs/trecho.md` (lista de estações do Vinicius).
+- [BLOQUEIO EXTERNO] `docs/trecho.md` (lista de estações Realengo ↔ Santa Cruz) depende do Vinicius. `docs/testes/` recebe o primeiro registro hoje, depois do teste do Hefesto (S-016).
+- Sprint: S-001 FEITO (evidência: D-026, commit `ca3274b`). S-017 (backup diário do Postgres) e S-018 (deploy 100% Docker) criadas como PROPOSTO, responsável Hefesto, ligadas a D-026. S-002 (VM Oracle ARM) pendente e não bloqueia o teste local de hoje.
+- Meta do dia (APROVADO, Hefesto): S-016, primeiro teste do servidor hoje, local + 2º computador. Faltam registros de campo e `docs/trecho.md` (ver bloqueio externo acima).
 - As seções abaixo são de 2026-11-26 e não foram reverificadas hoje.
 
 Atualizado em 2026-11-26. Branch `feat/mapa-3d-motion` (a partir de `feat/fase-1`, HEAD `ceedb93`). ~~Nada commitado~~ (desatualizado em 2026-12-01: as etapas 1 a 5 já estão commitadas, ver `git log`).
