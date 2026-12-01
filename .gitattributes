@@ -3,3 +3,8 @@
 *.cmd text eol=crlf
 *.jar binary
 *.png binary
+
+# Fora dos releases (git archive / zip do GitHub)
+CLAUDE.md export-ignore
+.claude/ export-ignore
+**/CLAUDE.md export-ignore
