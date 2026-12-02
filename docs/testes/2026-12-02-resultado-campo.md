@@ -80,3 +80,26 @@ O Hefesto entrega o log completo; o Heimdall fecha C0 (se vier o INICIEI), C3-T,
 | **Relevantes sem causa externa comprovada** | , | **2 → FALHOU na meta** | **0 → PASSOU** |
 
 **O que continua aberto, nos dois critérios.** As duas lacunas de **40,1 s** (08:15:32 e 08:19:47) **continuam sem causa**: no critério novo são só "leves", mas **a causa segue desconhecida** (health do PC 200 na primeira; resta 4G, segundo plano, GPS ou app; sem relato do Vinicius). Não conseguimos dizer se estavam perto de estação, então a regra "parado por estação" **não** as cobre. Recomendação: **manter as duas na lista de investigação do HEFESTO**, mesmo com o PASSOU, e não reabrir a decisão da D-048.
+
+## Conferência do E1 do Hefesto contra C0 a C9 (09:15 BRT, 12:15Z)
+Fonte: `evidencias-2026-12-02/` do Hefesto, gerados às 12:13Z (`log-20261202-121309`, `janela-20261202-121311`, `baseline-20261202-121312`; ainda no worktree dele, não commitados). Só leitura. Sem coordenadas, IP, token ou senha.
+
+| Critério | Resultado final | Evidência do E1 |
+|---|---|---|
+| **C0** | **NÃO AVALIÁVEL como definido (sem "INICIEI hh:mm"); indicativo positivo** | 248 lotes 202, **0 rejeições por erro** (3 respostas 429 por taxa, ver anomalia); primeiro envio 07:52:43; segundo token a partir de 08:06:49 |
+| **C1** | **PASSOU (amostra única, aceita pelo Luciano, D-047)** | inalterado: T1 − T0 = 0,9 s (Hefesto) e T1 − reinício = 71,1 s |
+| **C2** | **PASSOU na visão do PC; sem pontos de 4G** | monitor do PC: 6 erros só no reinício; faltam os 2 pontos de 4G do celular |
+| **C3-T** | **Critério antigo (30 s): FALHOU na meta. Critério novo D-048 (60 s): PASSOU** | Token `01a1aacb`: 245 envios, 08:06:49 a 08:34:21. Intervalos no mesmo token: n = 246, min 0,1 s, max 80,2 s, média 6,8 s; **18 leves (10 a 30 s)** e **4 acima de 30 s: 80,2 s (início, excluída), 40,1 s (08:15:32), 40,1 s (08:19:47), 75,6 s (reinício do túnel, comprovado)**. Antigo: 2 relevantes sem causa → FALHOU; novo: 0 acima de 60 s sem causa → PASSOU. **O critério mudou depois do teste; as duas lacunas de 40,1 s seguem sem causa** |
+| **C3-E** | **NÃO AVALIÁVEL** | sem geometria validada |
+| **C4** | **PASSOU** | `session_audit` da janela: **8 `REFRESH OK` e 1 `REFRESH UNKNOWN`** (10:51:36Z, esperado: sessão antiga do servidor local); **0 `REUSE`, `REVOKED`, `EXPIRED`**; a tabela tem só `audit_id, event, device_id, result, occurred_at` (sem IP nem token); cadeia de refresh coerente (9 tokens, 10:52:28Z a 11:44:41Z) |
+| **C5** | **PASSOU, com a anomalia aberta de `policy_version`** | `consents`: 1 linha `location`, concedida 11:05:44Z (08:05:44 BRT), **não revogada**; `consent_events`: revogou e concedeu com 1 s de diferença às 11:05:43/44Z (padrão do app ao reconsentir; também em 25/11); `policy_version` `2026-11-25` ≠ termo `beta-interno-0.2` (aceita, D-045). Observação: os 3 primeiros envios (07:52:43 a 07:52:57) são **anteriores** ao reconsentimento das 08:05:44 e usaram o consentimento de 25/11 ainda vigente |
+| **C6** | **PASSOU** | 0 padrões de coordenada, 0 token/cabeçalho/senha em 253 linhas do log |
+| **C7** | **PARCIAL, com anomalias** | 15 `train_events` na janela (de 72 para 87), **todos `CENTRAL_TO_SANTA_CRUZ`** (sentido certo): `guilherme-da-silveira` 07:53:31, `campo-grande` 08:09:29, `benjamim-do-monte` PAUSE_START 08:10:57, `inhoaiba` 08:15:49, `cosmos` 08:19:49, `paciencia` 08:22:12, `tancredo-neves` 08:24:44, `santa-cruz` 08:29:55. Anomalias: **`PAUSE_START` em `benjamim-do-monte` sem `PAUSE_END`**; ARRIVAL e DEPARTURE no mesmo instante (conhecido de 26/11); **`consensus_devices` = 0 e `confidence` 0,330 em todos** (1 aparelho; **K ≥ 1 não foi atingido, a meta do reteste completo**); `train_id` mudou uma vez (`5c2fb7e7` às 07:53, `67582687` do resto); estações do trecho podem ter ficado sem evento (confrontar com `stations`, não feito aqui). O primeiro evento é em `guilherme-da-silveira`, **antes de Realengo**: o compartilhamento começou antes da estação planejada |
+| **C9** | **PASSOU** | `accounts` 2 (1 ativa, 1 excluída), **iguais à baseline de 01:38Z (0 contas novas)**; `devices` 6 (era 5): **1 novo, o do Vinicius** (`asus ASUS_A001D`, criado 10:52:28Z) |
+| **C9b** | **PASSOU** | 2 `POST /v1/telemetry/tokens` 201 e 2 `token_ref` distintos |
+| **C8** | **PENDENTE** | revogar o dispositivo novo e `purge-window` (D-046); ver aviso abaixo |
+| Parada em Santa Cruz | **PROVAVELMENTE MANUAL; automática NÃO testada** | último lote 08:34:21; 39 min sem envio até 09:13 |
+
+**Anomalia: `telemetry_points` = 0** apesar de 248 lotes aceitos. **Esperado por desenho (INFERIDO, a confirmar pelo Hefesto, que investiga em leitura):** o backend em execução não persiste `telemetry_points`; o parecer do HUGIN (01/12) comprovou isso no `0bec954` e a persistência depende da S-020. Não é falha de hoje e **não invalida nenhum critério**, porque nada foi medido por essa tabela.
+
+**Estado do app antes de purgar:** o último lote foi às **08:34:21 BRT** e **não há envio há 39 min** (log até 09:13). O celular ainda renovou a sessão às 08:42 e 08:44 (`REFRESH OK`), o que é só o app aberto, sem compartilhamento.
