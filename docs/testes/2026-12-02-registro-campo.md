@@ -90,3 +90,9 @@ Horários UTC. Marcas do Hefesto (script `oracle-tunnel-gist.ps1`) conciliadas c
 
 ## Estado às 08:33 BRT (11:33Z)
 - **Último `train_events`: 08:24:44 BRT (`tancredo-neves`), 85 no total.** O Vinicius chega a Santa Cruz e **não vai parar o compartilhamento ao descer** (pedido do Dantas): vou registrar quando os envios **cessam** depois do último `train_events`, a pedido do Hefesto (log), para comparar com o critério de parada do app que o Hefesto levantar no código.
+
+## Parada automática em Santa Cruz (decisão do Luciano, 08:35 BRT)
+- **O Vinicius NÃO toca em PARAR.** Ele desce do trem em Santa Cruz e se afasta da estação a pé; a expectativa é que o **app pare sozinho**. Não pedir PARAR manual (isto substitui o passo "Parar dentro da estação" do roteiro para este teste).
+- **Regra esperada (a confirmar pelo código, Hefesto):** 3 leituras a mais de ~150 m da linha, cerca de 2 min.
+- **Medição (Heimdall):** horário do último `batches` 2xx depois da chegada (log, pelo Hefesto) e do último `train_events`; tempo desde a descida até o último lote. **Dados do Vinicius: só a hora em que desceu e a direção em que andou, sem coordenadas.**
+- Resultado: _pendente do log_.
