@@ -10,7 +10,7 @@ Versão do roteiro: **v2, 2026-12-01 23:00 BRT** (v1 22:40; v2 incorpora o parec
 ## PARTE 1. Para o Vinicius (leia e siga na ordem)
 
 ### Antes de sair de casa (obrigatório, com print em cada item)
-1. **Termo.** Leia o termo e assine (ou aceite no app). Sem o termo assinado, **não saia e não ligue o compartilhamento**. Você precisa ser maior de 18 anos. Você pode desistir a qualquer hora (botão **Parar** no app, ou mensagem ao Luciano).
+1. **Termo.** Leia o termo e mande a mensagem **"visto hh:mm"** (basta isso; não precisa assinar papel). Sem esse registro, **não ligue o compartilhamento**. Você precisa ser maior de 18 anos. Você pode desistir a qualquer hora (botão **Parar** no app, ou mensagem ao Luciano).
 2. **Aparelho.** Use o celular que já tem o app 0.1.8 (o ASUS). Se o app pedir para atualizar, **não atualize**.
 3. **Horário automático.** Configurações > Data e hora > "Data e hora automáticas" ligado. *Print.*
 4. **Localização "sempre".** Configurações > Apps > Malha Viva > Permissões > Localização > "Permitir o tempo todo" e "Localização precisa" ligada. *Print.*
@@ -47,7 +47,7 @@ Todos precisam estar **OK com evidência**. Um só **NÃO** = **ninguém sai** (
 
 | # | Portão | Quem confirma | Evidência aceita | Fonte da exigência |
 |---|---|---|---|---|
-| G1 | Termo `beta-interno-0.1` **assinado com dados REAIS: controlador e contato reais, preenchidos (placeholders fictícios NÃO valem; termo de ensaio não autoriza a saída)**, maioridade confirmada; o termo **não afirma o corte de 300 m** (B1/`TrackingTest` aberto) | Luciano | foto/PDF do termo assinado (pode ocultar dados pessoais) + frase "maioridade confirmada" | D-036, TÊMIS |
+| G1 | **ACEITO PELO LUCIANO** (02/12 02:11Z): termo `beta-interno-0.2` **no estado atual, risco aceito, sem nova revisão** e sem exigir mais ajustes de redação ou hospedagem. O Vinicius é o único testador e cofundador. Passo simples que se mantém: o Vinicius registra **"visto hh:mm"** (mensagem no chat); sem PDF e sem dado pessoal no repositório. Maioridade confirmada | Luciano | declaração do Luciano; mensagem "visto hh:mm" do Vinicius | D-036, decisão do Luciano |
 | G2 | **2FA ligado** na conta dona do Gist e **escopo do token = só `gist`** | Luciano | print das configurações (sem mostrar o valor do token) | D-029 (a, b), TÊMIS I4 |
 | G3 | **Conta própria do Vinicius**, criada por ele, com senha exclusiva (não é conta criada pelo Luciano); maioridade confirmada. O OTP do cadastro vai para o log do `oracle-backend` e entra no expurgo (ou é aceito) | Vinicius/Luciano | declaração do Vinicius; o Heimdall confere na janela que há **uma** `accounts` nova e o login do dia (contagem) | D-036, TÊMIS B-3 |
 | G4 | **`da1558d` implantado e V14 aplicada** nos `oracle-*` | **Hefesto** (o Heimdall não toca nos `oracle-*`) | saída de `flyway_schema_history` (versão 14 com sucesso), hash da imagem/commit em execução, `SELECT to_regclass('session_audit')` não nulo, health 200 pela URL pública | TÊMIS 4, S-026 |
@@ -57,9 +57,10 @@ Todos precisam estar **OK com evidência**. Um só **NÃO** = **ninguém sai** (
 | G8 | **Relógios**: horário automático no celular (print do Vini) e PC em BRT sincronizado | Vinicius/Heimdall | print; `w32tm /query /status` | C1/C3 por horário |
 | G9 | **Expurgo combinado**, **na ordem da Parte 5** (E1 exportar → Vinicius apaga a conta → `purge-window -To` depois da exclusão), **sem dump prévio do banco inteiro** (ver E0) | Luciano/Hefesto | "OK, expurgo logo após" + decisão sobre o dump | D-036, TÊMIS B-3 |
 | G11 | **Print de teste do menu Servidor** feito antes de sair; se sair preto (telas protegidas), o plano é foto de outro aparelho ou ditado de versão e URL | Vinicius | print ou foto/mensagem | TÊMIS (SecureScreen) |
-| G10 | **Reteste de política**: o termo e o app gravam a mesma `policy_version` em `consents` (o termo diz `beta-interno-0.1`; o app 0.1.8 pode gravar outra) | Heimdall registra após o aceite | `SELECT policy_version FROM consents` | termo, notas internas |
+| G12 | **Ensaio do expurgo de `train_events`**: o Hefesto demonstra o `purge-window` (incluindo `train_events`) numa **pilha descartável/local**, nunca nos `oracle-*`, e mostra contagem antes e depois | Hefesto | saída do ensaio (só contagens) | decisão do Luciano (02:11Z) |
+| G10 | **Reteste de política**: o termo e o app gravam a mesma `policy_version` em `consents` (o termo diz `beta-interno-0.2`; o app 0.1.8 pode gravar outra) | Heimdall registra após o aceite | `SELECT policy_version FROM consents` | termo, notas internas |
 
-**Observação (G10).** A divergência de `policy_version` (`2026-11-25` no app × `beta-interno-0.1` no termo) foi **aceita pela TÊMIS como anomalia aberta**. Não bloqueia; vai no relatório, e o termo leva a linha explicativa.
+**Observação (G10).** A divergência de `policy_version` (`2026-11-25` no app × `beta-interno-0.2` no termo) foi **aceita pela TÊMIS como anomalia aberta**. Não bloqueia; vai no relatório, e o termo leva a linha explicativa.
 
 **Acesso aos `oracle-*`.** Eu não toco neles. Para G4, G5, G7 e para as consultas da Parte 3, o **Hefesto executa** (ou o Luciano autoriza por escrito um acesso **só de leitura** ao `oracle-db`/logs do `oracle-backend`, nomeando o comando). Sem isso, os critérios C0 a C4 são NÃO AVALIÁVEIS e o teste é adiado.
 
@@ -123,13 +124,13 @@ Cada critério termina em **PASSOU / FALHOU / INCONCLUSIVO (causa) / NÃO AVALI�
 | **C3-T** | Lacunas (temporal) | Excluir os primeiros e últimos 2 min de cada viagem; lacunas relevantes sem causa externa comprovada = **0**; lacuna com falha de 4G comprovada fica como "4G" e não reprova | log |
 | **C3-E** | Lacunas (espacial) | **NÃO AVALIÁVEL** por padrão (sem geometria validada e `telemetry_points` sem uso). Só entra se o Luciano/Hefesto validarem as 3 condições do CRITERIOS v2 antes | CRITERIOS v2 |
 | **C4** | Sessão | Em `session_audit`: `RESTORE`/`REFRESH` com `OK`; **nenhum** `REUSE`, `UNKNOWN`, `REVOKED`, `EXPIRED` não explicado; contagem coerente com `refresh_tokens`; **a tabela não tem IP nem token** (conferir colunas: `audit_id, event, device_id, result, occurred_at`) | `session_audit`, `refresh_tokens` |
-| **C5** | Consentimento | 1 linha em `consents` (purpose `location`, não revogada durante a viagem), `consent_events` coerente, `policy_version` registrada (comparar com `beta-interno-0.1`, G10) | `consents` |
+| **C5** | Consentimento | 1 linha em `consents` (purpose `location`, não revogada durante a viagem), `consent_events` coerente, `policy_version` registrada (comparar com `beta-interno-0.2`, G10) | `consents` |
 | **C6** | Privacidade do log | Amostra do log da janela **sem coordenadas, sem token, sem corpo**; só `token_ref` (8 hex) | log |
 | **C7** | Eventos de trem | `train_events` seguem a ordem das estações do trajeto, no sentido certo, com tempos compatíveis com as paradas anotadas; registrar anomalias conhecidas (ARRIVAL e DEPARTURE no mesmo instante, `train_id` trocando, cluster no sentido oposto, estação sem evento) sem reprovar o teste | `train_events` |
 | **C9** | Isolamento | Na janela, `accounts` e `devices` **só do Vinicius** (contagem = 1 conta nova, 1 dispositivo novo). Se aparecer outra conta/dispositivo (o `oracle-backend` roda com `MALHAVIVA_DEV_CAPTCHA=true` e o Gist é público, então qualquer um pode se cadastrar), o resultado é **INCONCLUSIVO**, não passa nem falha | `accounts`, `devices` (contagens) |
 | **C8** | Expurgo (abaixo) | Contagens pós-expurgo = linha de base; Gist reapontado/esvaziado; conta de teste, dispositivo e linhas de `session_audit` da janela removidos; evidência em arquivo | consultas pós |
 
-**Abortar o teste se:** G1 a G11 não estiverem todos OK; C0 falhar (sem dado em 10 min após "INICIEI") sem causa externa comprovada; health falhar > 10 min ou túnel não voltar em 10 min após reinício; qualquer pedido para mexer em `oracle-backend`/`oracle-db` fora do que o Luciano autorizou; o Vinicius pedir para parar (**revogação vale na hora**). Não improvisar correções: registrar a causa e encerrar.
+**Abortar o teste se:** G1 a G12 não estiverem todos OK; C0 falhar (sem dado em 10 min após "INICIEI") sem causa externa comprovada; health falhar > 10 min ou túnel não voltar em 10 min após reinício; qualquer pedido para mexer em `oracle-backend`/`oracle-db` fora do que o Luciano autorizou; o Vinicius pedir para parar (**revogação vale na hora**). Não improvisar correções: registrar a causa e encerrar.
 
 ---
 
@@ -165,7 +166,7 @@ O arquivo de evidências só guarda **tempos e contagens**. Nenhum IP, nenhuma c
 ## ESTADO DOS PORTÕES (atualizado 02/12 01:50 UTC = 22:50 BRT, a partir das respostas do Hefesto, commit `d1b0242`)
 | Portão | Estado | Observação do Heimdall |
 |---|---|---|
-| G1 termo | **NÃO ATENDIDO** | **Maioridade do Vinicius: CONFIRMADA** (Luciano). **Controlador e contato: hoje FICTÍCIOS** (rascunho de ensaio, decisão do Dantas/Luciano de 02:03Z). **Termo fictício não vale como termo assinado:** para sair, é preciso o termo **com dados reais** (controlador e contato), com a linha da `policy_version`, assinado pelo Vinicius. Sem isso, **ninguém sai** |
+| G1 termo | **ACEITO PELO LUCIANO** | termo `beta-interno-0.2` como está, risco aceito, sem nova revisão (02:11Z). Maioridade confirmada. Falta só o "visto hh:mm" do Vinicius (passo simples). O texto ainda traz placeholders; **registrado como risco aceito, não como termo revisado** |
 | G2 2FA e escopo do token do Gist | **ATENDIDO COM RISCO ACEITO** | **2FA: CONFIRMADO** (declaração do Luciano, sem print). **Escopo do token: é AMPLO (não só `gist`)**; a D-029(b) exigia só `gist`, e o Luciano **aceitou o risco por escrito** (02/12 02:03Z, repassado pelo coordenador). Registro: o risco é o Gist público poder ser reescrito por quem tenha o token (redirecionamento de dados); mitigação: expurgo do Gist (E6) e o host fixo do app (`*.trycloudflare.com`) |
 | G3 conta própria do Vinicius, senha exclusiva | NÃO VERIFICADO | o Vinicius cria no app (TÊMIS B-3); ver nota "login" abaixo |
 | G4 `da1558d` + V14 nos `oracle-*` | **OK** (Hefesto) | imagem do commit `b770f23` com `backend/` idêntico ao `da1558d`; Flyway 14 sem falhas; `session_audit` existe; health 200 pela URL pública |
@@ -174,7 +175,7 @@ O arquivo de evidências só guarda **tempos e contagens**. Nenhum IP, nenhuma c
 | G7 linha de base | **FEITA 01:38Z, REFAZER na hora** | contagens: `accounts` 2 (1 ativa, 1 excluída), `devices` 5 (1 revogado), `consents` 1, `consent_events` 3, `refresh_tokens` 23, `session_audit` 3, `train_events` 72, `telemetry_points` 0, `telemetry_nonces` 0, `access_logs` 8, Flyway 14. **O Hefesto refaz imediatamente antes do LIBERADO** (`campo-consultas.ps1 -Modo baseline`) |
 | G8 relógios | NÃO VERIFICADO | Vinicius (print) e PC |
 | G9 expurgo combinado | PARCIAL | S-027 pronta para `telemetry_points`, `train_events` e `session_audit`; conta: o Vinicius apaga pelo app; **ordem corrigida (Parte 5) e dump prévio proibido (E0)**; falta o Hefesto confirmar `-NoDump` |
-| G10 `policy_version` | **DIVERGÊNCIA CONFIRMADA** | o app 0.1.8 grava e envia `2026-11-25`; o termo diz `beta-interno-0.1`. Mudar só o servidor dá 409 e o Vini não consegue consentir; só um novo APK alinha (fora do escopo). **O consentimento ficará registrado com a versão `2026-11-25`, não com a do termo assinado.** **Aceita pela TÊMIS como anomalia aberta** |
+| G10 `policy_version` | **DIVERGÊNCIA CONFIRMADA** | o app 0.1.8 grava e envia `2026-11-25`; o termo diz `beta-interno-0.2`. Mudar só o servidor dá 409 e o Vini não consegue consentir; só um novo APK alinha (fora do escopo). **O consentimento ficará registrado com a versão `2026-11-25`, não com a do termo assinado.** **Aceita pela TÊMIS como anomalia aberta** |
 
 **Notas.**
 - **Login.** O app do Vinicius guarda a sessão do servidor local de 01/12 (refresh que o `oracle-backend` não conhece). Ao falar com o `oracle-backend`, o esperado é o **primeiro refresh dar `UNKNOWN` em `session_audit` e o app pedir login**. Isso **não é falha**: o Vinicius entra com a conta de teste (passo 8 da Parte 1). O `oracle-db` já tem dados do piloto de 25 e 26/11 (1 conta ativa, 72 `train_events`): o relatório deve **separar** o que é da janela do teste.
@@ -193,7 +194,7 @@ O arquivo de evidências só guarda **tempos e contagens**. Nenhum IP, nenhuma c
 1. **Conta de teste: NOVA e própria do Vinicius** (ele cria, com a senha dele; não é conta criada pelo Luciano), distinta da do piloto de 25/26/11, para o expurgo não apagar histórico do piloto. (TÊMIS B-3)
 2. **Expurgo da conta: o Vinicius apaga pelo app** (E5), **depois do E1 e antes do `purge-window`** (DELETE /me exige refresh ativo; a cascata leva dispositivo e refresh). Não há E4 manual. Motivo: a senha não sai da mão dele, usa função que o app 0.1.8 já tem e que é o direito do titular; evita SQL novo em produção.
 3. **`train_events` da janela: apagar** (E3), depois de exportados os agregados (E1). Linha de base e de saída mostram a diferença.
-4. **`policy_version`: seguir com a divergência (aceita pela TÊMIS como anomalia aberta), com mitigação documental:** o termo assinado ganha uma linha ("o aplicativo registra internamente a versão `2026-11-25`; este termo é a versão `beta-interno-0.1`") e o relatório registra a divergência como anomalia aberta. Sem a linha no termo, **G1 não fecha**. A TÊMIS/Luciano podem vetar.
+4. **`policy_version`: seguir com a divergência (aceita pela TÊMIS como anomalia aberta), com mitigação documental:** o termo assinado ganha uma linha ("o aplicativo registra internamente a versão `2026-11-25`; este termo é a versão `beta-interno-0.2`") e o relatório registra a divergência como anomalia aberta. Sem a linha no termo, **G1 não fecha**. A TÊMIS/Luciano podem vetar.
 5. **Trajeto:** Realengo → Santa Cruz (decisão do Luciano, item acima). Tolerância: se o Vinicius não completar, vale até onde for.
 
 ## DECISÕES PENDENTES
