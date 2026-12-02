@@ -38,6 +38,7 @@ import br.malhaviva.core.designsystem.CheckInButton
 import br.malhaviva.core.designsystem.ConfidenceRing
 import br.malhaviva.core.designsystem.EmptyState
 import br.malhaviva.core.designsystem.LineTimeline
+import br.malhaviva.core.designsystem.MARKER_SIZE_DP
 import br.malhaviva.core.designsystem.MalhaVivaSpacing
 import br.malhaviva.core.designsystem.MalhaVivaTheme
 import br.malhaviva.core.designsystem.RefreshIndicator
@@ -49,7 +50,7 @@ import br.malhaviva.core.designsystem.TrainStatus
 
 /** Altura de cada linha do [LineTimeline] (fixa no design system); os trens sao posicionados sobre ela. */
 private val ROW_HEIGHT = 48.dp
-private val MARKER_SIZE = 28.dp
+private val MARKER_SIZE = MARKER_SIZE_DP.dp
 
 /** Aba Trens: liga o ciclo de vida da tela ao ViewModel (so conecta com a tela visivel). */
 @Composable
