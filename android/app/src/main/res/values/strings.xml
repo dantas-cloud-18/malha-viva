@@ -1,4 +1,89 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="app_name">Malha Viva</string>
+
+    <!-- Diagnostico (E8, S-037) -->
+    <string name="diag_title">Diagnóstico</string>
+    <string name="diag_back">Voltar</string>
+    <string name="diag_entry">Diagnóstico</string>
+
+    <string name="diag_card_verdict">Veredito</string>
+    <string name="diag_card_uploads">Envios desta sessão</string>
+    <string name="diag_card_queue">Fila de reenvio</string>
+    <string name="diag_card_trip">Viagem</string>
+    <string name="diag_card_server">Servidor</string>
+    <string name="diag_card_device">Aparelho</string>
+    <string name="diag_card_version">Versão</string>
+
+    <string name="diag_verdict_unauthorized">Sessão recusada. Entre de novo.</string>
+    <string name="diag_verdict_offline">Sem conexão com o servidor</string>
+    <string name="diag_verdict_rate_limited">Servidor pediu pausa; reenviando devagar</string>
+    <plurals name="diag_verdict_queue">
+        <item quantity="one">%d lote aguardando reenvio</item>
+        <item quantity="other">%d lotes aguardando reenvio</item>
+    </plurals>
+    <string name="diag_verdict_ok">Enviando normalmente</string>
+    <string name="diag_verdict_no_attempt">Ainda sem tentativa de envio</string>
+    <string name="diag_verdict_none_accepted">Houve tentativas, mas nenhum envio foi aceito ainda</string>
+    <string name="diag_verdict_stale">Sem envio aceito há %d s</string>
+
+    <string name="diag_accepted">Lotes aceitos (202): %d</string>
+    <string name="diag_rate_limited">Recusados por limite (429): %d</string>
+    <string name="diag_unauthorized">Sessão recusada (401): %d</string>
+    <string name="diag_server_error">Erro do servidor (5xx): %d</string>
+    <string name="diag_rejected_other">Outras recusas: %d</string>
+    <string name="diag_network">Falhas de rede: %d</string>
+    <string name="diag_no_session">Sem sessão de envio: %d</string>
+    <string name="diag_last_accepted">Último envio aceito: há %d s</string>
+    <string name="diag_last_accepted_none">Último envio aceito: nenhum nesta sessão</string>
+    <string name="diag_last_outcome">Último resultado: %s</string>
+    <string name="diag_last_outcome_none">Último resultado: nenhum</string>
+
+    <string name="diag_queue_now">Fila agora: %d</string>
+    <string name="diag_queue_max">Fila máxima: %d</string>
+    <string name="diag_queue_burst">Última rajada: %d</string>
+    <string name="diag_queue_expired">Lotes descartados por idade: %d</string>
+
+    <string name="diag_trip_good">Último ponto bom: há %d s</string>
+    <string name="diag_trip_good_none">Último ponto bom: nenhum</string>
+    <string name="diag_trip_accuracy">Precisão: %d m</string>
+    <string name="diag_trip_accuracy_none">Precisão: sem leitura</string>
+
+    <string name="diag_server_url">Endereço em uso: %s</string>
+    <string name="diag_server_address">Endereço da API: %s</string>
+    <string name="diag_server_origin">Origem do endereço: %s</string>
+    <string name="diag_server_health">Último /v1/health: %s</string>
+
+    <string name="diag_device_android">Android %1$s, %2$s</string>
+    <string name="diag_device_battery_free">Economia de bateria: sem restrição para o app</string>
+    <string name="diag_device_battery_limited">Economia de bateria: o app pode ser limitado</string>
+    <string name="diag_device_background_yes">Localização em segundo plano: permitida</string>
+    <string name="diag_device_background_no">Localização em segundo plano: não permitida</string>
+
+    <string name="diag_version">Versão %1$s (código %2$d)</string>
+
+    <string name="diag_action_test">Testar agora</string>
+    <string name="diag_action_copy">Copiar diagnóstico</string>
+    <string name="diag_action_share">Compartilhar</string>
+    <string name="diag_copied">Diagnóstico copiado</string>
+    <string name="diag_share_title">Compartilhar diagnóstico</string>
+
+    <string name="diag_advanced">Avançado</string>
+    <string name="diag_api_label">Endereço da API</string>
+    <string name="diag_api_invalid">Endereço inválido: use %s.</string>
+    <string name="diag_api_save">Salvar</string>
+    <string name="diag_api_reset">Restaurar padrão</string>
+    <string name="diag_counters_reset">Zerar contadores</string>
+    <string name="diag_counters_reset_title">Zerar os contadores?</string>
+    <string name="diag_counters_reset_message">Só os números desta sessão voltam a zero. Nada é enviado nem apagado no servidor.</string>
+    <string name="diag_confirm">Zerar</string>
+    <string name="diag_cancel">Cancelar</string>
+
+    <string name="outcome_accepted">aceito (202)</string>
+    <string name="outcome_rate_limited">limite do servidor (429)</string>
+    <string name="outcome_unauthorized">sessão recusada (401)</string>
+    <string name="outcome_server_error">erro do servidor (5xx)</string>
+    <string name="outcome_rejected_other">outra recusa</string>
+    <string name="outcome_network">falha de rede</string>
+    <string name="outcome_no_session">sem sessão de envio</string>
 </resources>

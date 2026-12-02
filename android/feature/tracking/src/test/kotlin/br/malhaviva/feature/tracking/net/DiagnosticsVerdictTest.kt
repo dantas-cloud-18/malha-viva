@@ -48,6 +48,17 @@ class DiagnosticsVerdictTest {
     }
 
     @Test
+    fun `offline expires when there are no new attempts`() {
+        val edge = snap(lastAttempt = now - OFFLINE_WINDOW_MS, lastOutcome = UploadOutcome.NETWORK)
+        assertEquals(VerdictKind.OFFLINE, kind(edge))
+        // sem tentativa nova, o veredito deixa de afirmar "sem conexao" e cai nas regras seguintes
+        val old = edge.copy(lastAttemptAtMs = now - OFFLINE_WINDOW_MS - 1, network = 3)
+        assertEquals(VerdictKind.NONE_ACCEPTED, kind(old))
+        val oldWithAccept = old.copy(lastAcceptedAtMs = now - 120_000)
+        assertEquals(Verdict(VerdictKind.STALE, 120), verdictOf(oldWithAccept, now))
+    }
+
+    @Test
     fun `rule 3 recent rate limit asks for a pause, an old one does not`() {
         val recent =
             snap(queueSize = 2, lastAttempt = now - RATE_LIMIT_WINDOW_MS, lastOutcome = UploadOutcome.RATE_LIMITED)

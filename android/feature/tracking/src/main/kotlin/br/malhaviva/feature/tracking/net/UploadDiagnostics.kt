@@ -66,6 +66,9 @@ private const val MS_PER_S = 1_000L
 /** Limite em que um 429 recente ainda vale como "servidor pediu pausa" (PRESSUPOSTO; o Heimdall ajusta). */
 const val RATE_LIMIT_WINDOW_MS = 60_000L
 
+/** Limite em que uma falha de rede ou 5xx ainda vale como "sem conexao" (PRESSUPOSTO; o Heimdall ajusta). */
+const val OFFLINE_WINDOW_MS = 60_000L
+
 /** Limite em que o ultimo envio aceito ainda vale como "enviando normalmente" (PRESSUPOSTO; o Heimdall ajusta). */
 const val FRESH_ACCEPT_MS = 15_000L
 
@@ -93,7 +96,7 @@ fun verdictOf(
 ): Verdict =
     when {
         s.lastOutcome == UploadOutcome.UNAUTHORIZED -> Verdict(VerdictKind.UNAUTHORIZED)
-        s.isOffline() -> Verdict(VerdictKind.OFFLINE)
+        s.isOffline(nowMs) -> Verdict(VerdictKind.OFFLINE)
         s.isRecentlyThrottled(nowMs) -> Verdict(VerdictKind.RATE_LIMITED)
         s.queueSize > 0 -> Verdict(VerdictKind.QUEUE_WAITING, s.queueSize.toLong())
         s.acceptedWithin(FRESH_ACCEPT_MS, nowMs) -> Verdict(VerdictKind.SENDING_OK)
@@ -102,8 +105,10 @@ fun verdictOf(
         else -> Verdict(VerdictKind.STALE, secondsSince(s.lastAcceptedAtMs, nowMs))
     }
 
-private fun UploadDiagnosticsSnapshot.isOffline() =
-    lastOutcome == UploadOutcome.NETWORK || lastOutcome == UploadOutcome.SERVER_ERROR
+/** Falha de rede ou 5xx so vale como "sem conexao" enquanto a tentativa e recente (sem novas tentativas, caduca). */
+private fun UploadDiagnosticsSnapshot.isOffline(nowMs: Long) =
+    (lastOutcome == UploadOutcome.NETWORK || lastOutcome == UploadOutcome.SERVER_ERROR) &&
+        lastAttemptAtMs?.let { nowMs - it <= OFFLINE_WINDOW_MS } == true
 
 private fun UploadDiagnosticsSnapshot.isRecentlyThrottled(nowMs: Long) =
     lastOutcome == UploadOutcome.RATE_LIMITED && lastAttemptAtMs?.let { nowMs - it <= RATE_LIMIT_WINDOW_MS } == true
