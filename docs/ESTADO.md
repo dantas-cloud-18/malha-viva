@@ -5,11 +5,11 @@ Conferido em 2026-12-02 12:35 UTC. Só fatos gravados no repo; [INFERÊNCIA] vem
 
 **1. Estado.** Campo de 02/12 concluído (Vinicius, 07:52 a 08:34 BRT). Fechamento: `docs/dossies/2026-12-02-fechamento-campo.md`; critérios: `docs/testes/2026-12-02-resultado-campo.md`. Causa da parada em Santa Cruz (manual ou automática): NÃO confirmada.
 
-**2. Branches e worktrees** (nenhum foi mergeado na `main`, origin `51a54c3`).
+**2. Branches e worktrees** (a `main` está em `a08ec07`, origin: o PR 3 de `feat/s-017-observabilidade` foi mesclado em 02/12 às 14:46 BRT e trouxe S-017, S-018 (`TrackingTest`), S-034, S-035, S-037 (contadores), S-039, S-040 e S-041; as demais branches não foram mescladas).
 - `feat/mapa-3d-motion` (origin `e8a5f00`): docs, sprint, decisões, estado. Só commitar por worktree separado.
 - `feat/s-017-observabilidade` (origin `5e5484d`): backend e app da S-017, S-025, S-026, S-027 e S-035 (Hefesto).
 - `feat/s-025-backup` (origin `8058227`): `scripts/backup` e teste de restauração (D-034, D-040).
-- Sem push (só local): `docs/lgpd-retencao-d044` (`71ef9e7`, Mímir, aguarda a Têmis), `docs/iris-design-ui` (`0cb72d5`, análise e pacote da Íris), `docs/argos-compactacao` (`5164545`).
+- `docs/iris-design-ui` (origin `f5f0903`): análise, pacote, plano visual e specs da onda 1 da Íris. Sem push (só local): `docs/lgpd-retencao-d044` (`71ef9e7`, Mímir, aguarda a Têmis) e `docs/argos-compactacao` (`5164545`).
 - **A pasta principal `C:\dev\malha-viva` está em `docs/iris-design-ui`** (a coordenação disse `docs/lgpd-retencao-d044`; o `git branch` mostrou `docs/iris-design-ui`). **NUNCA `git switch`/`checkout` nela: usar `git worktree`.** Worktrees: `.worktrees/atena-docs` (detached), `s-017`, `s025-backup`.
 
 **3. Decisões D-046 a D-051.**
@@ -22,7 +22,7 @@ Conferido em 2026-12-02 12:35 UTC. Só fatos gravados no repo; [INFERÊNCIA] vem
 
 **4. Sprint aberta (ordem da D-051).** S-018 (Portão 0, `TrackingTest` verde) primeiro; depois S-041, S-039, S-040, S-034, S-035, S-036, S-038; S-037 junto com o E8. S-028 a S-033 (UI) ficam PROPOSTO para a etapa da Íris; só o Luciano as aprova.
 
-**5. Pendências só do Luciano.** Merge na `main`; parada automática (o Vini tocou em Parar?); Bloco 3 (gravar posição bruta, S-020); domínio (não); 4 notas do Graphify para revisar; rotação do log do `oracle` e qualquer mudança em `oracle-*`; aprovar S-028 a S-033.
+**5. Pendências só do Luciano.** Merge das demais branches na `main` (o PR 3 já foi mesclado); parada automática (o Vini tocou em Parar?); Bloco 3 (gravar posição bruta, S-020); domínio (não); 4 notas do Graphify para revisar; rotação do log do `oracle` e qualquer mudança em `oracle-*`; aprovar S-028 a S-033.
 
 **6. O que cada papel faz a seguir.**
 - Hefesto: seguir a ordem da D-051 a partir da S-018; sem tocar em `oracle-*` sem ordem.
