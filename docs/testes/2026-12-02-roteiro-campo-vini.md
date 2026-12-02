@@ -1,7 +1,7 @@
 # Roteiro do teste de campo de 02/12 (celular do Vinicius, 4G)
 
 PAPEL: HEIMDALL. Só testa: não implementa, não gera APK, não toca nos `oracle-*`, não faz merge.
-Versão do roteiro: **v1, 2026-12-01 22:40 BRT** (rascunho para revisão da TÊMIS). Base: APK `malhaviva-0.1.8.apk` (tag `v0.1.8` = `0bec954`), backend `da1558d` (S-017) nos `oracle-*` (S-026), D-036, `docs/testes/CRITERIOS-ACEITE-v2.md` (aprovado), `docs/lgpd/TERMO-CONSENTIMENTO-TESTADORES.md`.
+Versão do roteiro: **v2, 2026-12-01 23:00 BRT** (v1 22:40; v2 incorpora o parecer da TÊMIS de 01:55Z: ordem do expurgo, conta própria do Vinicius, print seguro, isolamento, dump). Base: APK `malhaviva-0.1.8.apk` (tag `v0.1.8` = `0bec954`), backend `da1558d` (S-017) nos `oracle-*` (S-026), D-036, `docs/testes/CRITERIOS-ACEITE-v2.md` (aprovado), `docs/lgpd/TERMO-CONSENTIMENTO-TESTADORES.md`.
 
 **Regra de medição (lição de 01/12).** Medir SOMENTE por: `train_events`, `consents`, `refresh_tokens`, `session_audit` e pelo log `br.malhaviva.telemetry.access` (`POST /v1/telemetry/batches` e `/v1/telemetry/tokens`). **Nunca** por `telemetry_points`: o `0bec954` não grava nele, e "0 linhas" não prova nada. Relatório: só tempos e agregados, sem coordenadas e sem IP.
 
@@ -16,13 +16,14 @@ Versão do roteiro: **v1, 2026-12-01 22:40 BRT** (rascunho para revisão da TÊM
 4. **Localização "sempre".** Configurações > Apps > Malha Viva > Permissões > Localização > "Permitir o tempo todo" e "Localização precisa" ligada. *Print.*
 5. **Bateria.** Configurações > Apps > Malha Viva > Bateria > "Sem restrições" (fora da otimização). *Print.* Carregue o celular a mais de 80%.
 6. **Dados móveis.** Desligue o Wi-Fi e use só o 4G. *Print da barra de status mostrando 4G e sem Wi-Fi.*
-7. **Versão.** No app, segure o dedo no título da tela "Entrar" (ou da aba "Conta") até abrir o menu "Servidor". Tire um *print inteiro* (mostra versão, URL em uso, origem e último health). **Não toque em "Salvar" nem em "Restaurar padrão".** Feche o menu. Esperado: versão **0.1.8 (código 9)**.
-8. **Conta de teste.** Entre com a **conta de teste que o Luciano criou para você**, com senha que você não usa em nenhum outro lugar. Se o app pedir para criar a conta, crie com essa senha exclusiva.
-9. **Aviso ao Heimdall (mensagem no chat do projeto):** "Terminei os passos 1 a 8" com os prints. Só saia depois que o Heimdall responder **"LIBERADO"**.
+7. **Versão e endereço.** No app, segure o dedo no título da tela "Entrar" (ou da aba "Conta") até abrir o menu "Servidor". Ele mostra versão, URL em uso, origem e último health. **Não toque em "Salvar" nem em "Restaurar padrão".** Esperado: versão **0.1.8 (código 9)** e origem **GIST**. **Atenção: as telas de login são protegidas e o print pode sair preto.** Faça um **print de teste agora, antes de sair.** Se sair preto, **não insista**: tire uma **foto do celular com outro aparelho** ou **dite a versão e a URL** por mensagem. Feche o menu.
+8. **Conta de teste (a sua própria).** Crie **a sua conta** no app, com **uma senha que você não usa em nenhum outro lugar** (anote só no seu gerenciador; **não mande a senha a ninguém**). O código (OTP) do cadastro **vai para o log do servidor** (é assim neste teste) e será apagado no expurgo. Se já existir sessão de antes, saia dela antes de criar a conta. Você precisa ser maior de 18 anos.
+9. **Consentimento.** Na tela de consentimento de localização, **leia e aceite** e tire um **print da tela de consentimento** (é evidência do aceite).
+10. **Aviso ao Heimdall (mensagem no chat do projeto):** "Terminei os passos 1 a 9" com os prints. Só saia depois que o Heimdall responder **"LIBERADO"**.
 
 ### Durante o teste
 1. Anote a **hora (relógio do celular) de cada coisa** na tabela da Parte 3 ou mande por mensagem na hora.
-2. Na estação de embarque, **abra o app**, toque em **Compartilhar / "Estou no trem"** e **anote a hora**. *Print da tela já compartilhando.*
+2. **Dentro da estação de embarque** (Realengo, antes de o trem partir), **abra o app**, toque em **Compartilhar / "Estou no trem"** e **anote a hora**. *Print da tela já compartilhando.* Inicie e pare **sempre dentro da estação**, para não gravar trecho fora do trem.
 3. Mande a mensagem **"INICIEI hh:mm, estação X"**. O Heimdall confirma se chegou dado em até 1 minuto (se não chegar, ele avisa; **não tente consertar**: não reinstale, não mexa em configuração).
 4. Viaje normalmente. Em **cada estação onde o trem parar**, anote a hora (ou mande "ESTAÇÃO nome hh:mm" se der).
 5. Se o celular **ficar sem sinal** (barra sem 4G, "sem serviço", túnel): anote "SEM SINAL das hh:mm às hh:mm, onde" e, se der, *print da barra de sinal*. Isso evita culpar o app por falha da operadora.
@@ -32,11 +33,11 @@ Versão do roteiro: **v1, 2026-12-01 22:40 BRT** (rascunho para revisão da TÊM
 9. Pode haver um **reinício do túnel** (se o Luciano autorizar, ver Parte 2, item G6). Se acontecer, o Heimdall avisa "reiniciei". **Não faça nada**; só anote se o app mostrou erro ou travou, e a hora.
 
 ### Ao chegar
-1. Toque em **Parar** e **anote a hora**. *Print da tela parada.*
+1. **Dentro da estação de chegada** (Santa Cruz), toque em **Parar** e **anote a hora**. *Print da tela parada.*
 2. Mande **"TERMINEI hh:mm, estação Y"**.
 3. Tire *print* do menu "Servidor" de novo (mesmo procedimento do passo 7, sem tocar em "Salvar"/"Restaurar").
 4. Responda: houve queda de sinal? A tela apagou? O app fechou sozinho? Bateria no início e no fim (%).
-5. **Aguarde o expurgo** (Parte 5). O Hefesto exporta os números e apaga os dados da viagem. **Só quando o Heimdall disser "pode apagar a conta"**, você mesmo apaga a conta de teste no app (Conta/Privacidade > Excluir conta, com a sua senha). Não apague antes: os números do teste ainda são necessários. Depois mande "CONTA APAGADA hh:mm" e um print.
+5. **Aguarde o expurgo** (Parte 5), que tem **ordem**: (1) o Hefesto **exporta** os números; (2) **só quando o Heimdall disser "pode apagar a conta"**, você mesmo apaga a conta de teste no app (Conta/Privacidade > Excluir conta, com a sua senha: **o app precisa estar logado**, então não saia da conta antes); a exclusão leva junto dispositivo e sessões; (3) depois o Hefesto apaga o que sobrou da janela. Não apague a conta antes do aviso: os números ainda são necessários. Depois mande "CONTA APAGADA hh:mm" e um print.
 
 ---
 
@@ -48,16 +49,17 @@ Todos precisam estar **OK com evidência**. Um só **NÃO** = **ninguém sai** (
 |---|---|---|---|---|
 | G1 | Termo `beta-interno-0.1` assinado, **controlador e contato preenchidos**, maioridade confirmada; o termo **não afirma o corte de 300 m** (B1/`TrackingTest` aberto) | Luciano | foto/PDF do termo assinado (pode ocultar dados pessoais) + frase "maioridade confirmada" | D-036, TÊMIS |
 | G2 | **2FA ligado** na conta dona do Gist e **escopo do token = só `gist`** | Luciano | print das configurações (sem mostrar o valor do token) | D-029 (a, b), TÊMIS I4 |
-| G3 | **Conta de teste do Vini** com senha exclusiva | Luciano/Vinicius | declaração; o Heimdall confere só que existe `accounts` nova e que o login do dia aparece | D-036 |
+| G3 | **Conta própria do Vinicius**, criada por ele, com senha exclusiva (não é conta criada pelo Luciano); maioridade confirmada. O OTP do cadastro vai para o log do `oracle-backend` e entra no expurgo (ou é aceito) | Vinicius/Luciano | declaração do Vinicius; o Heimdall confere na janela que há **uma** `accounts` nova e o login do dia (contagem) | D-036, TÊMIS B-3 |
 | G4 | **`da1558d` implantado e V14 aplicada** nos `oracle-*` | **Hefesto** (o Heimdall não toca nos `oracle-*`) | saída de `flyway_schema_history` (versão 14 com sucesso), hash da imagem/commit em execução, `SELECT to_regclass('session_audit')` não nulo, health 200 pela URL pública | TÊMIS 4, S-026 |
 | G5 | **Log de telemetria ativo**: uma requisição de teste a `POST /v1/telemetry/tokens` aparece em `br.malhaviva.telemetry.access`, sem coordenadas nem token | Hefesto + Heimdall (leitura do trecho do log) | linha `ts=… endpoint=… status=… latency_ms=… token_ref=…` | S-017.1 |
 | G6 | **Túnel e Gist**: a URL no Gist é a do túnel que serve o `oracle-backend`; `tunnel.ps1`/`mv-tunnel` do PC desligados ou publicando a mesma URL; `GET {url}/v1/health` = 200 | Hefesto/Luciano; Heimdall mede | resposta do Gist + health 200 pela URL pública (PC) e do celular (print) | 01/12: o Gist apontava para o `mv-tunnel` local, **não** para o `oracle-tunnel-1` |
 | G7 | **Linha de base** registrada (contagens antes do teste, para provar o expurgo depois) | Hefesto (consulta), Heimdall registra | contagens de `accounts`, `devices`, `consents`, `refresh_tokens`, `session_audit`, `train_events`, `telemetry_points` | Parte 4 |
 | G8 | **Relógios**: horário automático no celular (print do Vini) e PC em BRT sincronizado | Vinicius/Heimdall | print; `w32tm /query /status` | C1/C3 por horário |
-| G9 | **Expurgo combinado**: Hefesto e Luciano sabem quando e como (Parte 4) e S-027 está pronto | Luciano | "OK, expurgo logo após" | D-036 ("não aceita sair sem expurgo") |
+| G9 | **Expurgo combinado**, **na ordem da Parte 5** (E1 exportar → Vinicius apaga a conta → `purge-window -To` depois da exclusão), **sem dump prévio do banco inteiro** (ver E0) | Luciano/Hefesto | "OK, expurgo logo após" + decisão sobre o dump | D-036, TÊMIS B-3 |
+| G11 | **Print de teste do menu Servidor** feito antes de sair; se sair preto (telas protegidas), o plano é foto de outro aparelho ou ditado de versão e URL | Vinicius | print ou foto/mensagem | TÊMIS (SecureScreen) |
 | G10 | **Reteste de política**: o termo e o app gravam a mesma `policy_version` em `consents` (o termo diz `beta-interno-0.1`; o app 0.1.8 pode gravar outra) | Heimdall registra após o aceite | `SELECT policy_version FROM consents` | termo, notas internas |
 
-**Observação (G10).** Se a `policy_version` gravada pelo app 0.1.8 for diferente da do termo, registrar a divergência como anomalia (não bloqueia, mas a ATENA/TÊMIS precisam saber).
+**Observação (G10).** A divergência de `policy_version` (`2026-11-25` no app × `beta-interno-0.1` no termo) foi **aceita pela TÊMIS como anomalia aberta**. Não bloqueia; vai no relatório, e o termo leva a linha explicativa.
 
 **Acesso aos `oracle-*`.** Eu não toco neles. Para G4, G5, G7 e para as consultas da Parte 3, o **Hefesto executa** (ou o Luciano autoriza por escrito um acesso **só de leitura** ao `oracle-db`/logs do `oracle-backend`, nomeando o comando). Sem isso, os critérios C0 a C4 são NÃO AVALIÁVEIS e o teste é adiado.
 
@@ -124,9 +126,10 @@ Cada critério termina em **PASSOU / FALHOU / INCONCLUSIVO (causa) / NÃO AVALI�
 | **C5** | Consentimento | 1 linha em `consents` (purpose `location`, não revogada durante a viagem), `consent_events` coerente, `policy_version` registrada (comparar com `beta-interno-0.1`, G10) | `consents` |
 | **C6** | Privacidade do log | Amostra do log da janela **sem coordenadas, sem token, sem corpo**; só `token_ref` (8 hex) | log |
 | **C7** | Eventos de trem | `train_events` seguem a ordem das estações do trajeto, no sentido certo, com tempos compatíveis com as paradas anotadas; registrar anomalias conhecidas (ARRIVAL e DEPARTURE no mesmo instante, `train_id` trocando, cluster no sentido oposto, estação sem evento) sem reprovar o teste | `train_events` |
+| **C9** | Isolamento | Na janela, `accounts` e `devices` **só do Vinicius** (contagem = 1 conta nova, 1 dispositivo novo). Se aparecer outra conta/dispositivo (o `oracle-backend` roda com `MALHAVIVA_DEV_CAPTCHA=true` e o Gist é público, então qualquer um pode se cadastrar), o resultado é **INCONCLUSIVO**, não passa nem falha | `accounts`, `devices` (contagens) |
 | **C8** | Expurgo (abaixo) | Contagens pós-expurgo = linha de base; Gist reapontado/esvaziado; conta de teste, dispositivo e linhas de `session_audit` da janela removidos; evidência em arquivo | consultas pós |
 
-**Abortar o teste se:** G1 a G10 não estiverem todos OK; C0 falhar (sem dado em 10 min após "INICIEI") sem causa externa comprovada; health falhar > 10 min ou túnel não voltar em 10 min após reinício; qualquer pedido para mexer em `oracle-backend`/`oracle-db` fora do que o Luciano autorizou; o Vinicius pedir para parar (**revogação vale na hora**). Não improvisar correções: registrar a causa e encerrar.
+**Abortar o teste se:** G1 a G11 não estiverem todos OK; C0 falhar (sem dado em 10 min após "INICIEI") sem causa externa comprovada; health falhar > 10 min ou túnel não voltar em 10 min após reinício; qualquer pedido para mexer em `oracle-backend`/`oracle-db` fora do que o Luciano autorizou; o Vinicius pedir para parar (**revogação vale na hora**). Não improvisar correções: registrar a causa e encerrar.
 
 ---
 
@@ -136,11 +139,12 @@ Cada critério termina em **PASSOU / FALHOU / INCONCLUSIVO (causa) / NÃO AVALI�
 
 | Passo | O que | Quem | Evidência |
 |---|---|---|---|
-| E1 | Exportar o que o relatório precisa (consultas 3.2 e log da janela, sem coordenadas, sem IP) para `docs/testes/evidencias-2026-12-02/` **antes** de apagar | Hefesto entrega, Heimdall guarda | arquivos |
-| E2 | Apagar `session_audit` da janela; `telemetry_points`, `telemetry_nonces` e outros dados de posição da janela (se existirem) | Hefesto | contagem antes/depois |
-| E3 | Apagar `train_events` da janela **somente se** o Luciano decidir (eles são derivados, sem identidade; decisão pendente) | Luciano | decisão registrada |
-| E4 | Revogar/apagar o **dispositivo** do Vinicius (`devices`) e seus `refresh_tokens` | Hefesto | contagem |
-| E5 | **Conta de teste: o próprio Vinicius a apaga pelo app** (Conta/Privacidade > Excluir conta, com a senha dele; o app 0.1.8 tem a função, `DELETE /v1/me`). **Só depois de E1 a E4.** Ninguém mais precisa saber a senha. O Hefesto confere por contagem que `devices`, `refresh_tokens`, `consents`/`consent_events` da conta saíram junto (ou apaga o que sobrar, só dessa conta) | Vinicius + Hefesto | contagem antes × depois |
+| **E0** | **Dump prévio**: **não** fazer `pg_dump` do banco inteiro antes do expurgo (contradiz o termo: retém dado pessoal). Usar `purge-window` com **`-NoDump` depois do E1**; se um dump for inevitável, **apagá-lo em até 24 h** e registrar a hora de criação e de exclusão | Hefesto/Luciano | decisão + registro |
+| E1 | **(1º)** Exportar o que o relatório precisa (consultas 3.2 e log da janela, sem coordenadas, sem IP) para `docs/testes/evidencias-2026-12-02/` **antes** de apagar qualquer coisa | Hefesto entrega, Heimdall guarda | arquivos |
+| E5 | **(2º) Conta de teste: o próprio Vinicius a apaga pelo app** (Conta/Privacidade > Excluir conta, com a senha dele; `DELETE /v1/me`). **Exige sessão (refresh) ativa**, por isso vem **antes** de qualquer revogação de dispositivo ou sessão. A **cascata** leva `devices`, `refresh_tokens`, `consents`/`consent_events` da conta; o Hefesto confere por contagem e apaga só o que sobrar dessa conta. Ninguém mais precisa saber a senha | Vinicius + Hefesto | contagem antes × depois |
+| E2/E3 | **(3º)** `purge-window` com **`-To` depois da exclusão da conta**: apagar `session_audit`, `telemetry_points`, `telemetry_nonces` e outros dados de posição da janela, e **`train_events` da janela** (decidido apagar; são derivados, sem identidade), com log (só contagens) | Hefesto | contagem antes/depois |
+| E4 | ~~Revogar/apagar o dispositivo manualmente~~ **REMOVIDO** (a exclusão da conta já leva o dispositivo e as sessões; revogar antes quebraria o `DELETE /v1/me`) | , | , |
+| E4b | **OTP do cadastro** no log do `oracle-backend`: o código vai para o log na criação da conta. **Entra no expurgo** (limpar/rotacionar o trecho do log da janela) **ou é aceito e registrado** com a data em que o log é descartado | Hefesto/Luciano | decisão + registro |
 | E6 | **Gist**: reapontar para a URL definitiva ou **esvaziar** (D-029 d); confirmar com `GET` do raw | Luciano | resposta do raw |
 | E7 | Confirmar a **retenção de 7 dias** nas variáveis do backend onde existirem (S-027) e **registrar a data limite** de quem sobrou | Hefesto | variável/valor, sem segredo |
 | E8 | Conferir que **backups** e **logs do túnel** não retêm dado da janela além do prazo, ou registrar o prazo | Hefesto/TÊMIS | registro |
@@ -151,7 +155,7 @@ O arquivo de evidências só guarda **tempos e contagens**. Nenhum IP, nenhuma c
 ---
 
 ## Relatório final (modelo)
-1. Resultado por critério (C0 a C8) com PASSOU/FALHOU/INCONCLUSIVO/NÃO AVALIÁVEL e a causa.
+1. Resultado por critério (C0 a C9) com PASSOU/FALHOU/INCONCLUSIVO/NÃO AVALIÁVEL e a causa.
 2. Linha do tempo preenchida (3.1) e lista de **todos** os intervalos entre envios aceitos (dados brutos, só tempos).
 3. Lacunas com causa provável (rotulada).
 4. Anomalias, divergência de `policy_version`, achados de segurança/privacidade.
@@ -163,13 +167,13 @@ O arquivo de evidências só guarda **tempos e contagens**. Nenhum IP, nenhuma c
 |---|---|---|
 | G1 termo | NÃO VERIFICADO | Luciano |
 | G2 2FA e escopo do token do Gist | NÃO VERIFICADO | Luciano; **sem G2 não há teste** (D-029) |
-| G3 conta de teste, senha exclusiva | NÃO VERIFICADO | ver nota "login" abaixo |
+| G3 conta própria do Vinicius, senha exclusiva | NÃO VERIFICADO | o Vinicius cria no app (TÊMIS B-3); ver nota "login" abaixo |
 | G4 `da1558d` + V14 nos `oracle-*` | **OK** (Hefesto) | imagem do commit `b770f23` com `backend/` idêntico ao `da1558d`; Flyway 14 sem falhas; `session_audit` existe; health 200 pela URL pública |
 | G5 log de telemetria | **OK** (Hefesto) | linha de teste de `POST /v1/telemetry/tokens`, 201, sem coordenada nem token |
 | G6 túnel e Gist | **OK no PC; falta o print do health no celular** | Gist repontado às 01:41:08Z para o `oracle-tunnel-1` (`pharmaceutical-scale-stylish-class.trycloudflare.com`), health 200; `tunnel.ps1` e `mv-tunnel` parados; URL antiga responde 530. O print do Vinicius deve ser da **URL atual do Gist** (o Heimdall manda o endereço na hora) |
 | G7 linha de base | **FEITA 01:38Z, REFAZER na hora** | contagens: `accounts` 2 (1 ativa, 1 excluída), `devices` 5 (1 revogado), `consents` 1, `consent_events` 3, `refresh_tokens` 23, `session_audit` 3, `train_events` 72, `telemetry_points` 0, `telemetry_nonces` 0, `access_logs` 8, Flyway 14. **O Hefesto refaz imediatamente antes do LIBERADO** (`campo-consultas.ps1 -Modo baseline`) |
 | G8 relógios | NÃO VERIFICADO | Vinicius (print) e PC |
-| G9 expurgo combinado | PARCIAL | S-027 pronta para `telemetry_points`, `train_events` e `session_audit`; **falta cobrir a conta de teste** (ver Parte 5) |
+| G9 expurgo combinado | PARCIAL | S-027 pronta para `telemetry_points`, `train_events` e `session_audit`; conta: o Vinicius apaga pelo app; **ordem corrigida (Parte 5) e dump prévio proibido (E0)**; falta o Hefesto confirmar `-NoDump` |
 | G10 `policy_version` | **DIVERGÊNCIA CONFIRMADA** | o app 0.1.8 grava e envia `2026-11-25`; o termo diz `beta-interno-0.1`. Mudar só o servidor dá 409 e o Vini não consegue consentir; só um novo APK alinha (fora do escopo). **O consentimento ficará registrado com a versão `2026-11-25`, não com a do termo assinado.** Decisão de aceitar é da TÊMIS/Luciano |
 
 **Notas.**
@@ -186,10 +190,10 @@ O arquivo de evidências só guarda **tempos e contagens**. Nenhum IP, nenhuma c
 **G6b (novo portão, alerta do Heimdall).** O `oracle-tunnel-1` é túnel rápido: a URL **muda a cada reinício**, e o `tunnel.ps1` só vigia o `mv-tunnel` do PC. Se o Hefesto reiniciar o `oracle-tunnel-1`, **ninguém republica o Gist** e o app não tem como achar a URL nova, e o C1 falharia **por desenho**, não por culpa do app. Antes de autorizar o reinício, o Hefesto/Luciano precisam dizer **como o Gist será atualizado** (script ou passo manual) e em quanto tempo; esse tempo entra em T0 ("o Gist já tem a URL nova"). Sem esse mecanismo, o C1 fica NÃO AVALIÁVEL (adiado, não reprova).
 
 ## DECIDIDO PELO HEIMDALL (delegação do Dantas, 02/12 01:48 UTC; revogável pelo Luciano/TÊMIS)
-1. **Conta de teste: NOVA**, criada só para o teste (não a do piloto de 25/26/11), para o expurgo não apagar histórico do piloto.
-2. **Expurgo da conta: o Vinicius apaga pelo app** (E5), depois de E1 a E4. Motivo: a senha não sai da mão dele, usa função que o app 0.1.8 já tem e que é o direito do titular; evita SQL novo em produção.
+1. **Conta de teste: NOVA e própria do Vinicius** (ele cria, com a senha dele; não é conta criada pelo Luciano), distinta da do piloto de 25/26/11, para o expurgo não apagar histórico do piloto. (TÊMIS B-3)
+2. **Expurgo da conta: o Vinicius apaga pelo app** (E5), **depois do E1 e antes do `purge-window`** (DELETE /me exige refresh ativo; a cascata leva dispositivo e refresh). Não há E4 manual. Motivo: a senha não sai da mão dele, usa função que o app 0.1.8 já tem e que é o direito do titular; evita SQL novo em produção.
 3. **`train_events` da janela: apagar** (E3), depois de exportados os agregados (E1). Linha de base e de saída mostram a diferença.
-4. **`policy_version`: seguir com a divergência, com mitigação documental:** o termo assinado ganha uma linha ("o aplicativo registra internamente a versão `2026-11-25`; este termo é a versão `beta-interno-0.1`") e o relatório registra a divergência como anomalia aberta. Sem a linha no termo, **G1 não fecha**. A TÊMIS/Luciano podem vetar.
+4. **`policy_version`: seguir com a divergência (aceita pela TÊMIS como anomalia aberta), com mitigação documental:** o termo assinado ganha uma linha ("o aplicativo registra internamente a versão `2026-11-25`; este termo é a versão `beta-interno-0.1`") e o relatório registra a divergência como anomalia aberta. Sem a linha no termo, **G1 não fecha**. A TÊMIS/Luciano podem vetar.
 5. **Trajeto:** Realengo → Santa Cruz (decisão do Luciano, item acima). Tolerância: se o Vinicius não completar, vale até onde for.
 
 ## DECISÕES PENDENTES
