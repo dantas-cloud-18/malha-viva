@@ -34,6 +34,10 @@ services:
       MALHAVIVA_MESSAGE_SENDER: ${MALHAVIVA_MESSAGE_SENDER}
       # S-027 / D-028 (beta interno): telemetria bruta por 7 dias (o padrao do codigo e 24 h)
       MALHAVIVA_POSITION_TTL_HOURS: "168"
+      # D-061: o texto de consentimento do 0.1.9 mudou de substancia, entao a versao da politica sobe. Sem
+      # MALHAVIVA_POLICY_VERSIONS_ACCEPTED de proposito: consentimento antigo (2026-11-25) pede novo aceite, e o
+      # app 0.1.8 recebe 409 policy_version_mismatch ate atualizar.
+      MALHAVIVA_POLICY_VERSION: "beta-interno-0.2"
     # sem "ports": so o Caddy alcanca o backend
 
   caddy:
