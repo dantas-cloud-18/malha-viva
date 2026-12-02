@@ -11,9 +11,13 @@ internal const val RETRY_MIN_GAP_MS = 3_000L
 
 private const val MS_PER_S = 1_000L
 
-/** Faixa de status acima da lista e do mapa; [staleSeconds] e nulo se nunca chegou posicao. */
+/**
+ * Faixa de status acima da lista e do mapa. [staleSeconds] e nulo se nunca chegou posicao. [reconnecting] separa
+ * "Sem conexao" (link reconectando) de "Sem posicao nova ha N s" (link vivo, mas sem atualizacao recente).
+ */
 internal data class StripState(
     val staleSeconds: Int?,
+    val reconnecting: Boolean,
 )
 
 /**
@@ -24,8 +28,9 @@ internal fun stripState(state: TrainsState): StripState? {
     val age = state.lastUpdateMs?.let { (state.nowMs - it).coerceAtLeast(0L) }
     val stale = age != null && age > STALE_AFTER_MS
     val relevant = state.line != null && state.link != Link.Idle
-    return if (relevant && (state.link == Link.Reconnecting || stale)) {
-        StripState(age?.let { (it / MS_PER_S).toInt() })
+    val reconnecting = state.link == Link.Reconnecting
+    return if (relevant && (reconnecting || stale)) {
+        StripState(age?.let { (it / MS_PER_S).toInt() }, reconnecting)
     } else {
         null
     }

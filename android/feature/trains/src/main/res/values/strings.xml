@@ -35,6 +35,7 @@
     <string name="trains_map_offline_action">Ver lista</string>
     <string name="trains_map_offline_retry">Tentar agora</string>
     <string name="trains_status_strip_stale">Sem conexão. Posições de há %1$d s.</string>
+    <string name="trains_status_strip_quiet">Sem posição nova há %1$d s.</string>
     <string name="trains_status_strip_no_data">Sem conexão. Ainda sem posições recebidas.</string>
     <string name="trains_status_strip_retry">Tentar agora</string>
     <string name="trains_map_follow">Seguir trem</string>

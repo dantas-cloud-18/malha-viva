@@ -137,9 +137,15 @@ private fun TrainsStatusStrip(
     onRetry: () -> Unit,
 ) {
     val strip = stripState(state) ?: return
+    val seconds = strip.staleSeconds
     val text =
-        strip.staleSeconds?.let { stringResource(R.string.trains_status_strip_stale, it) }
-            ?: stringResource(R.string.trains_status_strip_no_data)
+        when {
+            strip.reconnecting && seconds != null -> stringResource(R.string.trains_status_strip_stale, seconds)
+            strip.reconnecting -> stringResource(R.string.trains_status_strip_no_data)
+            // link vivo, sem atualizacao recente: nao afirma que a conexao caiu
+            seconds != null -> stringResource(R.string.trains_status_strip_quiet, seconds)
+            else -> stringResource(R.string.trains_status_strip_no_data)
+        }
     StatusStrip(text, stringResource(R.string.trains_status_strip_retry), onRetry)
 }
 
