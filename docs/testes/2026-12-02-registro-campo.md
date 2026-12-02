@@ -64,3 +64,29 @@ Horários BRT. Só tempos e contagens.
 ## Decisão do Luciano (08:20 BRT, 11:20Z): conta do piloto preservada
 - **G3 registrado como NÃO ATENDIDO** (não há conta nova; o Vinicius usou a conta do piloto de 25/11).
 - **Expurgo:** o Vinicius **não apaga a conta**. Só se **revoga o dispositivo novo** e se **apaga a janela do teste**. Roteiro (Parte 5, E5) e checklist (§5) atualizados. E4b (OTP) não se aplica.
+
+## C1, reinício único do `oracle-tunnel-1` (11:27Z, D-047): PASSOU (amostra única)
+Horários UTC. Marcas do Hefesto (script `oracle-tunnel-gist.ps1`) conciliadas com as do monitor do Heimdall (PC, pela URL pública).
+| Marca | Hefesto | Heimdall (monitor) |
+|---|---|---|
+| VAI do Heimdall | , | 11:27:30 |
+| Reinício solicitado | **11:27:57,2** | , |
+| Última leitura 200 na URL antiga / 1º erro | , | 11:27:53 / 11:28:03 |
+| URL nova achada no log do túnel | 11:28:05,4 | , |
+| Health 200 pela URL nova (script) | 11:28:12,2 | , |
+| Gist publicado (revisão `69aa7e7`, dono) | 11:28:13,3 (API do Gist: 11:28:12Z) | , |
+| 1ª leitura do raw com a URL nova | 11:28:27,1 | **11:29:05** (leitura a cada 30 s + consistência eventual do raw) |
+| **Raw estável, 3 leituras seguidas = T0** | **11:29:07,3** | **11:30:06** |
+| **T1: 1º envio aceito depois do reinício** | **11:29:08,3** | (log do Hefesto) |
+| Cadência normal de 5 s de volta | 11:29:22 | , |
+
+**Cálculo.** **T0 final pela regra "o mais tardio dos dois" = 11:30:06Z** (marca do Heimdall). Pelo T0 do Hefesto: **T1 − T0 = 0,9 s**; **T1 − reinício = 71,1 s**. Com o T0 mais tardio, o primeiro envio **depois** de 11:30:06Z foi (INFERIDO, cadência de 5 s normal desde 11:29:22, a confirmar com o log) em **até ~5 s**. T4G: **nenhuma queda de 4G relatada**, sem desconto. **Resultado: T1 − máx(T0, T4G) ≤ 3 min nas duas contagens: PASSOU.** Sem relato de erro no app. Tempo total do pedido de reinício até o app voltar a enviar: **71,1 s**.
+
+**Ressalvas.** Amostra única (a regra v2 pede 2 de 3): **indicativo, não aprovação definitiva**. O app voltou a enviar (11:29:08,3) **antes** do raw estabilizar na leitura do Heimdall (11:30:06), o que mostra que o app leu a URL nova assim que ela apareceu no raw.
+
+**Anomalia: 429.** Depois da volta vieram **10 envios em ~1 s e 3 respostas 429** (11:29:09,3; 11:29:13,0; 11:29:17,9): o app reenviou o acúmulo de lotes do intervalo do reinício de uma vez e bateu no limite de taxa. A cadência normal voltou às 11:29:22. Para o HEFESTO: limitação já conhecida (reenvio após falha, lote duplicável) e agora com 429 observado; não bloqueia o C1.
+
+**Gist.** 6 revisões, **1 nova** (`69aa7e7`, 11:28:12Z, `dantas-cloud-18`), esperada (republicação do reinício). Nenhuma revisão de terceiro até 11:33Z.
+
+## Estado às 08:33 BRT (11:33Z)
+- **Último `train_events`: 08:24:44 BRT (`tancredo-neves`), 85 no total.** O Vinicius chega a Santa Cruz e **não vai parar o compartilhamento ao descer** (pedido do Dantas): vou registrar quando os envios **cessam** depois do último `train_events`, a pedido do Hefesto (log), para comparar com o critério de parada do app que o Hefesto levantar no código.
