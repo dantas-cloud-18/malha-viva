@@ -33,6 +33,12 @@ powershell -ExecutionPolicy Bypass -File C:\dev\malha-viva\.worktrees\s-017\scri
 | OK | Relógio do PC em BRT | fuso `E. South America Standard Time`; fonte `Local CMOS Clock` |
 | AVISO | Credencial para republicar o Gist (C1) | sem `GH_TOKEN`; há login do `gh`: o reinício do túnel usa `-AceitarTokenAmplo` (risco aceito, D-041) |
 
+## Antes do reinício do túnel (parecer da TÊMIS, corrigido em 02/12 00:00 BRT)
+O `oracle-tunnel-gist.ps1 -Restart` reiniciava o túnel **antes** de checar a credencial do Gist: sem credencial, o túnel reiniciava, a URL mudava e a publicação abortava, deixando o Gist com a URL velha. **Corrigido:** a credencial agora é resolvida e **validada antes de qualquer reinício** (e o `-DryRun` faz a mesma checagem). A validação é só leitura: `gh auth status` (no caso do login do `gh`), `GET /gists/{id}` e `GET /user`, conferindo que a credencial é do usuário dono do Gist e que o arquivo `config.json` existe. Se falhar, sai com "Nada foi reiniciado".
+- **Conferência de manhã, antes de liberar o reinício:** `scripts\pilot\oracle-tunnel-gist.ps1 -DryRun -AceitarTokenAmplo` (ou só `-DryRun` se houver `GH_TOKEN`). Deve terminar em "DRY-RUN: credencial validada".
+- Se mesmo assim o reinício acontecer e a publicação falhar (rede, GitHub fora), o script avisa em letras claras que o Gist pode estar com a URL velha e manda rodar `.\oracle-tunnel-gist.ps1 -AceitarTokenAmplo`.
+- **Testes** (a ordem foi provada com um container descartável, `mv-s025-cache-1`, nunca o `oracle-tunnel-1`): `-Restart` sem credencial abortou sem reiniciar; `-Restart` com `GH_TOKEN` inválido (HTTP 401) abortou sem reiniciar; `-DryRun` sem credencial falhou; `-DryRun -AceitarTokenAmplo` validou o login do `gh`, não gravou no Gist e não escreveu o log de risco. O `oracle-tunnel-1` seguiu com 0 reinícios.
+
 ## O que ele NÃO prova (para ninguém tomar "PRONTO" por mais do que é)
 - **Celular do Vinicius:** health em 4G, horário automático, permissões, bateria, versão do app (prints do roteiro, com o Heimdall).
 - **Termo, maioridade, 2FA e escopo do token do Gist** (G1, G2): não verificados por mim.
