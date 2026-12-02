@@ -37,6 +37,9 @@
 | S-033 | UI E5: `ThumbBar` (sentido, seguir/visão geral e Lista/Mapa na faixa inferior) e cabeçalho compacto; maior mudança de fluxo, mexe na tela principal; sentido, seguir e Lista/Mapa continuam acessíveis com fonte 130% (Bloco 3 liberado (D-039); depende do Portão 0 e do aceite mapa ≥ 45% em 360×640; build separado, APK 0.1.8 congelado) | Hefesto | PROPOSTO |
 | S-034 | Passo de retenção de train_events no RetentionJob (hoje não existe). Prazo DECIDIDO pelo Luciano: 30 dias (D-044). No campo de 02/12 o purge manual apaga train_events da janela após o teste. Configurável por variável de ambiente, com teste que apaga fora do prazo e mantém dentro | Hefesto | APROVADO (Luciano, "agora", 2026-12-02 02:35 UTC, cmsg_01Xq4q2sVdNcLy6xvVzArHroNZ78k4nwBYfjse2999TRcH) |
 | S-035 | Corrigir o LgpdRoutesTest, que falha entre 21h e 23h59 BRT por diferença UTC × BRT | Hefesto | APROVADO (Luciano, "agora", 2026-12-02 02:35 UTC, cmsg_01Xq4q2sVdNcLy6xvVzArHroNZ78k4nwBYfjse2999TRcH) |
+| S-036 | Campo de 02/12: confrontar a lacuna de 40,1 s (08:14:52 a 08:15:32 BRT) e as demais com `train_events` (chegada e pausa em estação) e, se coincidirem, ajustar o C3-T para classificá-las como "parado por estação" (corte de 300 m do `TripPipeline`: nada sai até o trem andar 300 m) | Heimdall (dados do Hefesto) | PROPOSTO |
+| S-037 | Diagnóstico do app: contagem de envios aceitos e de falhas e hora do último aceito, para separar "não enviou" de "não havia o que enviar"; build separado, não vai ao campo de 02/12 (APK 0.1.8 congelado, D-037) | Hefesto | PROPOSTO |
+| S-038 | Travar o processo do campo: nenhum início sem o LIBERADO do Heimdall; "INICIEI hh:mm" registrado; conta nova do Vinicius (G3) antes de sair. O `TrackingTest` (4 falhas) segue na S-018 | Heimdall | PROPOSTO |
 
 ## Bloqueios externos
 - Reteste Santa Cruz → Central: depois de S-017, S-019, S-020 e do domínio (previsto após 10/12). Plano reserva: build dev com URL fixa do túnel.
