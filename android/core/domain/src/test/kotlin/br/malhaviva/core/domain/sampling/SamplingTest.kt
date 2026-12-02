@@ -29,10 +29,12 @@ class SamplingTest {
     @Test
     fun intervalDependsOnSpeedStateAndBattery() {
         assertEquals(5_000L, nextIntervalMs(10.1, stationary = false, batteryLow = false))
-        assertEquals(10_000L, nextIntervalMs(10.0, stationary = false, batteryLow = false))
-        assertEquals(10_000L, nextIntervalMs(0.0, stationary = false, batteryLow = false))
-        assertEquals(15_000L, nextIntervalMs(20.0, stationary = true, batteryLow = false))
-        assertEquals(15_000L, nextIntervalMs(20.0, stationary = false, batteryLow = true))
+        assertEquals(5_000L, nextIntervalMs(4.3, stationary = false, batteryLow = false))
+        assertEquals(2_000L, nextIntervalMs(4.2, stationary = false, batteryLow = false))
+        assertEquals(2_000L, nextIntervalMs(20.0, stationary = false, batteryLow = false, nearStation = true))
+        assertEquals(2_000L, nextIntervalMs(0.0, stationary = true, batteryLow = false, nearStation = true))
+        assertEquals(15_000L, nextIntervalMs(0.0, stationary = true, batteryLow = false))
+        assertEquals(15_000L, nextIntervalMs(20.0, stationary = false, batteryLow = true, nearStation = true))
     }
 
     @Test

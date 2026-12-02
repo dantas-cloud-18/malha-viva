@@ -19,7 +19,7 @@ private const val TOO_MANY = 429
 /** O IP vem do helper unico [clientIp] (XForwardedHeaders atras do ALB). */
 private fun RoutingCall.toIngestRequest(body: ByteArray) =
     IngestRequest(
-        bearer = request.header(HttpHeaders.Authorization)?.removePrefix(BEARER_PREFIX)?.takeIf { it.isNotBlank() },
+        bearer = bearer(),
         clientIp = clientIp(),
         timestamp = request.header("X-Timestamp"),
         nonce = request.header("X-Nonce"),
@@ -27,16 +27,28 @@ private fun RoutingCall.toIngestRequest(body: ByteArray) =
         body = body,
     )
 
-fun Route.ingestRoutes(ingestor: BatchIngestor) {
+private fun RoutingCall.bearer() =
+    request.header(HttpHeaders.Authorization)?.removePrefix(BEARER_PREFIX)?.takeIf { it.isNotBlank() }
+
+fun Route.ingestRoutes(
+    ingestor: BatchIngestor,
+    accessLog: TelemetryAccessLog = Slf4jTelemetryAccessLog,
+) {
     post("/telemetry/batches") {
+        val trace = AccessTrace(accessLog, "POST /v1/telemetry/batches", call.bearer())
         try {
             // limite por IP antes de ler o corpo; a leitura para em MAX_BODY_BYTES + 1 (excesso nao e carregado)
             ingestor.admitIp(call.clientIp())
             val body = call.readCapped(MAX_BODY_BYTES)
-            call.respond(HttpStatusCode.Accepted, ingestor.ingest(call.toIngestRequest(body)))
+            val (result, stats) = ingestor.ingestWithStats(call.toIngestRequest(body))
+            trace.done(HttpStatusCode.Accepted.value, batch = stats)
+            call.respond(HttpStatusCode.Accepted, result)
         } catch (e: IngestRejected) {
+            trace.done(e.status, e.title)
             if (e.status == TOO_MANY) call.response.header(HttpHeaders.RetryAfter, RETRY_AFTER_S)
             call.respond(HttpStatusCode.fromValue(e.status), Problem("about:blank", e.title, e.status))
+        } finally {
+            trace.failed()
         }
     }
 }

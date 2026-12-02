@@ -22,7 +22,9 @@ import br.malhaviva.tracking.ingest.integrityVerifierFromEnv
 import br.malhaviva.tracking.ingest.tokenRoutes
 import br.malhaviva.tracking.live.ClusterPolicy
 import br.malhaviva.tracking.live.CrowdingPolicy
+import br.malhaviva.tracking.live.JdbcTrainEventSink
 import br.malhaviva.tracking.live.LiveHub
+import br.malhaviva.tracking.live.SegmentTimes
 import br.malhaviva.tracking.live.StationCheckins
 import br.malhaviva.tracking.live.StationCrowdingEstimator
 import br.malhaviva.tracking.live.StationCrowdingSmoother
@@ -56,7 +58,9 @@ private val log = LoggerFactory.getLogger("br.malhaviva.Application")
 
 fun main() {
     val port = System.getenv("PORT")?.toInt() ?: DEFAULT_PORT
-    embeddedServer(Netty, port = port) {
+    // 0.0.0.0 aceita conexoes da rede local (2o computador); HOST=127.0.0.1 restringe ao proprio PC
+    val host = System.getenv("HOST")?.takeIf { it.isNotBlank() } ?: DEFAULT_HOST
+    embeddedServer(Netty, host = host, port = port) {
         val dataSource = Database.connect(DatabaseConfig.fromEnv())
         // falha aqui (pepper/segredo ausentes) derruba a subida antes de aceitar trafego
         module(dataSource, auth = AuthConfig.fromEnv(dataSource))
@@ -67,7 +71,14 @@ fun main() {
 @Suppress("LongParameterList")
 fun Application.module(
     dataSource: DataSource,
-    liveHub: LiveHub = LiveHub(clusterer = trainClusterer(NetworkRepository(dataSource))),
+    liveHub: LiveHub =
+        NetworkRepository(dataSource).let { network ->
+            LiveHub(
+                clusterer = trainClusterer(network),
+                events = JdbcTrainEventSink(dataSource),
+                stations = trainStations(network),
+            )
+        },
     tokens: InMemoryTelemetryTokenStore = InMemoryTelemetryTokenStore(),
     geometry: CorridorGeometry = JdbcCorridorGeometry(dataSource),
     integrity: IntegrityVerifier = integrityVerifierFromEnv(),
@@ -122,16 +133,20 @@ fun Application.module(
 }
 
 /** Estacoes do corredor para ETA e situacao (o repositorio ja guarda o resultado; vazio ate o corredor existir). */
+private fun trainStations(network: NetworkRepository): () -> List<StationRef> =
+    {
+        network
+            .find(TRAIN_CORRIDOR)
+            ?.stations
+            ?.map { StationRef(it.stationId, it.km * METERS_PER_KM) }
+            .orEmpty()
+    }
+
 private fun trainClusterer(network: NetworkRepository) =
     TrainClusterer(
         ClusterPolicy.minContributorsFromEnv(System::getenv),
-        stations = {
-            network
-                .find(TRAIN_CORRIDOR)
-                ?.stations
-                ?.map { StationRef(it.stationId, it.km * METERS_PER_KM) }
-                .orEmpty()
-        },
+        segmentTimes = SegmentTimes.fromEnv(),
+        stations = trainStations(network),
     )
 
 /**
@@ -151,3 +166,4 @@ data class Problem(
 )
 
 private const val DEFAULT_PORT = 8080
+private const val DEFAULT_HOST = "0.0.0.0"

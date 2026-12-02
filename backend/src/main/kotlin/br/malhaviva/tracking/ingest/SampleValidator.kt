@@ -20,7 +20,7 @@ data class ValidationResult(
 )
 
 object SamplePolicy {
-    const val MAX_ACCURACY_M = 50.0
+    const val MAX_ACCURACY_M = 200.0
     const val MAX_SPEED_MPS = 40.0
     const val MAX_AGE_MS = 10 * 60 * 1000L
     const val MAX_FUTURE_MS = 60_000L

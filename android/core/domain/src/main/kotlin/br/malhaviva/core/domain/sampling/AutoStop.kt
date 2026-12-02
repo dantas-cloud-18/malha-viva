@@ -4,7 +4,7 @@ import br.malhaviva.core.domain.checkin.CheckInPolicy
 import br.malhaviva.core.domain.checkin.Reading
 import br.malhaviva.core.domain.checkin.distanceM
 import br.malhaviva.core.domain.tracking.Route
-import br.malhaviva.core.domain.tracking.TrackPolicy
+import br.malhaviva.core.domain.tracking.isLateralUsable
 
 enum class StopReason { LeftCorridor, StoppedOutsideStation, MaxDuration }
 
@@ -38,7 +38,7 @@ private fun leftCorridor(
 ): Boolean {
     val last = recent.takeLast(AutoStopPolicy.OFF_ROUTE_READINGS)
     return last.size == AutoStopPolicy.OFF_ROUTE_READINGS &&
-        last.all { route.project(it.point).lateralM > TrackPolicy.MAX_LATERAL_M }
+        last.all { !isLateralUsable(route.project(it.point).lateralM, it.accuracyM) }
 }
 
 private fun stoppedOutsideStation(

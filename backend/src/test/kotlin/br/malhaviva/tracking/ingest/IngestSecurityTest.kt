@@ -89,7 +89,7 @@ class IngestSecurityTest {
 
     @Test
     fun `precisao ruim rejeitada`() {
-        assertEquals(mapOf("ACCURACY" to 1), validate(sample(1).copy(accuracyM = 80.0)).rejected)
+        assertEquals(mapOf("ACCURACY" to 1), validate(sample(1).copy(accuracyM = 250.0)).rejected)
     }
 
     @Test

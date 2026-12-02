@@ -10,6 +10,7 @@ import androidx.lifecycle.lifecycleScope
 import androidx.lifecycle.viewmodel.initializer
 import androidx.lifecycle.viewmodel.viewModelFactory
 import br.malhaviva.core.data.net.ApiBaseUrlStore
+import br.malhaviva.core.data.net.HealthProbe
 import br.malhaviva.core.designsystem.MalhaVivaTheme
 import br.malhaviva.feature.auth.AccountRecovery
 import br.malhaviva.feature.auth.AuthFlows
@@ -50,6 +51,8 @@ class MainActivity : ComponentActivity() {
 
     @Inject lateinit var apiBaseUrl: ApiBaseUrlStore
 
+    @Inject lateinit var healthProbe: HealthProbe
+
     // Cada ViewModel e criado sob demanda pela fabrica (os modulos de feature nao usam Hilt).
     private val auth by viewModels<AuthViewModel> {
         factory { AuthViewModel(session, account, "${Build.MANUFACTURER} ${Build.MODEL}") }
@@ -70,7 +73,7 @@ class MainActivity : ComponentActivity() {
         super.onCreate(savedInstanceState)
         val flows = AuthFlows(recoveryVm, totpVm, contactsVm, parentalVm, privacyVm)
         setContent {
-            MalhaVivaTheme { AppRoot(session.state, auth, flows, tracking, trains, apiBaseUrl) }
+            MalhaVivaTheme { AppRoot(session.state, auth, flows, tracking, trains, apiBaseUrl, healthProbe) }
         }
     }
 

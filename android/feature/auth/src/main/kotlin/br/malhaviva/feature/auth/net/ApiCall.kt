@@ -23,6 +23,8 @@ private const val STATUS_TOO_MANY = 429
 internal class JsonClient(
     private val transport: HttpTransport,
     private val baseUrl: () -> String,
+    /** Cabecalhos fixos de toda chamada deste cliente (ex.: `X-Auth-Reason` na retomada da sessao). */
+    private val defaultHeaders: Map<String, String> = emptyMap(),
 ) {
     suspend fun <T> call(
         method: String,
@@ -31,7 +33,7 @@ internal class JsonClient(
         parse: (String) -> T,
         body: (JSONObject.() -> Unit)? = null,
     ): ApiResult<T> {
-        val headers = mutableMapOf<String, String>()
+        val headers = defaultHeaders.toMutableMap()
         accessToken?.let { headers["Authorization"] = "Bearer $it" }
         val payload =
             body?.let {

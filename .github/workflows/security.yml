@@ -18,7 +18,7 @@ jobs:
   gitleaks:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v5
+      - uses: actions/checkout@v4
         with:
           fetch-depth: 0 # historico completo: segredo removido depois do commit continua vazado
       # CLI oficial em imagem com versao fixa (a action gitleaks-action tem EULA/licenca propria).
@@ -33,7 +33,7 @@ jobs:
     container:
       image: semgrep/semgrep:1.186.0
     steps:
-      - uses: actions/checkout@v5
+      - uses: actions/checkout@v4
       - run: git config --global --add safe.directory "$GITHUB_WORKSPACE"
       # Falha somente em severidade ERROR; WARNING/INFO aparecem no log sem bloquear.
       - run: >
@@ -44,7 +44,7 @@ jobs:
   osv-scanner:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v5
+      - uses: actions/checkout@v4
       # Escaneia os gradle.lockfile de backend/ e android/ (dependencyLocking; atualizar com --write-locks).
       # Sem lockfile o job falha: gate silencioso nao protege. Vulnerabilidade encontrada = exit 1.
       - name: osv-scanner (lockfiles Gradle)
@@ -62,7 +62,7 @@ jobs:
   trivy-fs:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v5
+      - uses: actions/checkout@v4
       - uses: aquasecurity/trivy-action@v0.36.0
         with:
           scan-type: fs
@@ -75,7 +75,7 @@ jobs:
   trivy-config:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v5
+      - uses: actions/checkout@v4
       - uses: aquasecurity/trivy-action@v0.36.0
         with:
           scan-type: config

@@ -28,6 +28,13 @@
     <string name="tracking_status_waiting">Aguardando o primeiro sinal de localização.</string>
     <string name="tracking_status_sending">Coletando posições da viagem.</string>
     <string name="tracking_status_paused">Pausado porque você está parado.</string>
+    <string name="tracking_diag_good_age">Último ponto bom há %1$d s</string>
+    <string name="tracking_diag_no_good">Ainda sem ponto bom</string>
+    <string name="tracking_diag_accuracy">Precisão do último sinal: %1$d m</string>
+    <string name="tracking_diag_no_accuracy">Nenhum sinal recebido ainda</string>
+    <string name="tracking_diag_queue">Lotes na fila de reenvio: %1$d</string>
+    <string name="tracking_battery_message">Para o rastreio não ser interrompido com a tela apagada, tire o app da economia de bateria.</string>
+    <string name="tracking_battery_action">Ajustar bateria</string>
     <string name="tracking_active_stop">Parar</string>
 
     <string name="tracking_stopped_title">Compartilhamento encerrado</string>

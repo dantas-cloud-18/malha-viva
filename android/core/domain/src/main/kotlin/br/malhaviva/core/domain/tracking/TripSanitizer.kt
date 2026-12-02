@@ -6,6 +6,9 @@ import kotlin.math.abs
 object PrivacyPolicy {
     /** Metros cortados no inicio e no fim da viagem (protege casa e trabalho). */
     const val TRIM_M = 300.0
+
+    /** Pontos a ate este raio de uma estacao (local publico) ficam fora do corte (trem parado nao some 300 m atras). */
+    const val STATION_EXEMPT_M = 250.0
 }
 
 /**
@@ -17,14 +20,22 @@ fun sanitizeTrip(
     route: Route,
     trimM: Double = PrivacyPolicy.TRIM_M,
 ): List<Reading> {
-    val inCorridor =
-        readings
-            .map { it to route.project(it.point) }
-            .filter { it.second.lateralM <= TrackPolicy.MAX_LATERAL_M }
+    // cada ponto procura o km perto do anterior; o ultimo km bom e a memoria (leitura fora do corredor nao a move)
+    var lastAlong: Double? = null
+    val inCorridor = mutableListOf<Pair<Reading, Projection>>()
+    for (r in readings) {
+        val proj = route.project(r.point, lastAlong)
+        if (isLateralUsable(proj.lateralM, r.accuracyM)) {
+            lastAlong = proj.alongM
+            inCorridor += r to proj
+        }
+    }
     if (inCorridor.isEmpty()) return emptyList()
     val start = inCorridor.first().second.alongM
     val end = inCorridor.last().second.alongM
     return inCorridor
-        .filter { (_, p) -> abs(p.alongM - start) >= trimM && abs(p.alongM - end) >= trimM }
-        .map { it.first }
+        .filter { (r, p) ->
+            (abs(p.alongM - start) >= trimM && abs(p.alongM - end) >= trimM) ||
+                route.isNearStation(r.point, PrivacyPolicy.STATION_EXEMPT_M)
+        }.map { it.first }
 }

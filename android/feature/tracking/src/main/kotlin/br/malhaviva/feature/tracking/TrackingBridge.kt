@@ -2,6 +2,7 @@ package br.malhaviva.feature.tracking
 
 import br.malhaviva.core.domain.sampling.SampleBatch
 import br.malhaviva.core.domain.tracking.Route
+import br.malhaviva.feature.tracking.net.UploadDiagnostics
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -36,7 +37,13 @@ object TrackingBridge {
     private val mutableActive = MutableStateFlow<TrackingState.Active?>(null)
     val active: StateFlow<TrackingState.Active?> = mutableActive.asStateFlow()
 
+    private val mutableDiagnostics = MutableStateFlow(TripDiagnostics())
+    val diagnostics: StateFlow<TripDiagnostics> = mutableDiagnostics.asStateFlow()
+
+    fun updateDiagnostics(transform: (TripDiagnostics) -> TripDiagnostics) = mutableDiagnostics.update(transform)
+
     fun publish(event: ServiceEvent) {
+        if (event !is ServiceEvent.Status) mutableDiagnostics.value = TripDiagnostics()
         mutableActive.update { current ->
             when (event) {
                 is ServiceEvent.Started -> TrackingState.Active(event.sinceMs, TripStatus.Waiting)
@@ -64,6 +71,9 @@ fun interface RouteProvider {
 /** Envio do lote; false significa falha. A implementacao real e `net.HttpBatchUploader`. */
 interface BatchUploader {
     suspend fun upload(batch: SampleBatch): Boolean
+
+    /** Espera pedida pelo servidor (`Retry-After`) na ultima falha, em ms; nulo se nao houve pedido. */
+    fun retryAfterMs(): Long? = null
 }
 
 object NoopBatchUploader : BatchUploader {
@@ -93,4 +103,7 @@ object TrackingEnvironment {
     @Volatile var routeProvider: RouteProvider = RouteProvider { null }
 
     @Volatile var consent: LocationConsent = DeniedLocationConsent
+
+    /** Contadores de envio da sessao do app (so numeros, em memoria); a tela de diagnostico le daqui. */
+    val diagnostics: UploadDiagnostics = UploadDiagnostics()
 }

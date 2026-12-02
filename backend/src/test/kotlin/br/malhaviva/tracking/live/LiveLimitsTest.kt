@@ -103,10 +103,12 @@ class LiveLimitsTest {
         clock = t0 + 500
         assertEquals(1, hub.snapshot(key).size, "dentro de 1 s o agrupamento nao e refeito")
         clock = t0 + 1_100
-        assertEquals(0, hub.snapshot(key).size, "passado 1 s recalcula e as posicoes velhas saem")
+        // sem amostra fresca o trem continua no mapa, agora estimado (ate 20 min)
+        assertEquals(Situation.ESTIMATED, hub.snapshot(key).single().situation, "passado 1 s recalcula")
         listOf(2000.0, 2050.0, 2100.0).forEachIndexed { i, along ->
             hub.update(key, "novo$i", PassengerPosition(along, 10.0, clock))
         }
-        assertEquals(1, hub.snapshot(key).size, "atualizacao nova aparece na hora")
+        // o trem novo (a mais de 1,5 km do estimado) aparece na hora, ao lado do estimado
+        assertTrue(hub.snapshot(key).any { it.situation == Situation.MOVING }, "atualizacao nova aparece na hora")
     }
 }

@@ -25,6 +25,10 @@ data class RetentionConfig(
     val pendingParentalDays: Long = 7,
     /** Trocas de contato encerradas, dispositivos revogados e refresh vencidos. */
     val closedRecordDays: Long = 30,
+    /** Auditoria de renovacao de sessao (sem IP nem token): minimizacao, apaga cedo (D-028). */
+    val sessionAuditDays: Long = 30,
+    /** Eventos de trem (estacao e horario, sem posicao nem pessoa): apaga com 30 dias (S-034). */
+    val trainEventDays: Long = 30,
     val intervalMinutes: Long = 60,
 ) {
     companion object {
@@ -43,6 +47,8 @@ data class RetentionConfig(
                 deletedAccountDays = long("MALHAVIVA_RETENTION_DELETED_ACCOUNT_DAYS", d.deletedAccountDays, 1),
                 pendingParentalDays = long("MALHAVIVA_RETENTION_PENDING_PARENTAL_DAYS", d.pendingParentalDays, 1),
                 closedRecordDays = long("MALHAVIVA_RETENTION_CLOSED_RECORD_DAYS", d.closedRecordDays, 1),
+                sessionAuditDays = long("MALHAVIVA_RETENTION_SESSION_AUDIT_DAYS", d.sessionAuditDays, 1),
+                trainEventDays = long("MALHAVIVA_RETENTION_TRAIN_EVENT_DAYS", d.trainEventDays, 1),
                 intervalMinutes = long("MALHAVIVA_RETENTION_INTERVAL_MINUTES", d.intervalMinutes, 1),
             )
         }
@@ -89,6 +95,16 @@ class RetentionJob(
                     (
                         "DELETE FROM access_logs WHERE occurred_at < ?" to
                             now.minus(Duration.ofDays(config.accessLogDays))
+                    ),
+                "session_audit" to
+                    (
+                        "DELETE FROM session_audit WHERE occurred_at < ?" to
+                            now.minus(Duration.ofDays(config.sessionAuditDays))
+                    ),
+                "train_events" to
+                    (
+                        "DELETE FROM train_events WHERE occurred_at < ?" to
+                            now.minus(Duration.ofDays(config.trainEventDays))
                     ),
             )
         return steps.mapValues { (name, step) ->

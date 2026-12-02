@@ -48,20 +48,31 @@ fun Route.tokenRoutes(
     verifier: IntegrityVerifier,
     limiter: RateLimiter = tokenIssueLimiter(),
     clock: () -> Long = System::currentTimeMillis,
+    accessLog: TelemetryAccessLog = Slf4jTelemetryAccessLog,
 ) {
     post("/telemetry/tokens") {
+        val trace = AccessTrace(accessLog, "POST /v1/telemetry/tokens", null)
         // limite por IP antes de ler o corpo; nunca registra corpo, token de integridade ou chave
         if (!limiter.tryAcquire("ip:${call.clientIp()}", clock())) {
+            trace.done(HttpStatusCode.TooManyRequests.value, "Too many requests")
             call.response.header(HttpHeaders.RetryAfter, RETRY_AFTER_TOKEN_S)
             call.problem(HttpStatusCode.TooManyRequests, "Too many requests")
         } else {
             // le no maximo limite + 1 byte
             val req = parseRequest(call.readCapped(MAX_TOKEN_BODY_BYTES))
             when {
-                req == null -> call.problem(HttpStatusCode.BadRequest, "Malformed request")
-                !verifier.verify(req.platform, req.integrityToken) ->
+                req == null -> {
+                    trace.done(HttpStatusCode.BadRequest.value, "Malformed request")
+                    call.problem(HttpStatusCode.BadRequest, "Malformed request")
+                }
+                !verifier.verify(req.platform, req.integrityToken) -> {
+                    trace.done(HttpStatusCode.Unauthorized.value, "Not attested")
                     call.problem(HttpStatusCode.Unauthorized, "Not attested")
-                else -> call.respond(HttpStatusCode.Created, issuer.issue())
+                }
+                else -> {
+                    trace.done(HttpStatusCode.Created.value)
+                    call.respond(HttpStatusCode.Created, issuer.issue())
+                }
             }
         }
     }

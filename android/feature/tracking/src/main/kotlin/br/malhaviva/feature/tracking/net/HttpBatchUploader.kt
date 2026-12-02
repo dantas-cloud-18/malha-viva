@@ -26,6 +26,7 @@ fun interface IntegrityTokenProvider {
  * Envio assinado dos lotes. Token anonimo so em memoria, renovado quando faltam menos de 5 minutos.
  * Nunca registra coordenadas nem tokens em log. Lotes sao enviados em ordem (um por vez).
  */
+@Suppress("LongParameterList")
 class HttpBatchUploader(
     private val baseUrl: () -> String,
     private val transport: HttpTransport,
@@ -33,10 +34,16 @@ class HttpBatchUploader(
     private val corridor: String = CORRIDOR,
     private val clock: () -> Long = System::currentTimeMillis,
     private val newNonce: () -> String = BatchSigner::newNonce,
+    private val diagnostics: UploadDiagnostics? = null,
 ) : BatchUploader {
     private val base get() = baseUrl().trimEnd('/')
     private val lock = Mutex()
     private var session: Session? = null
+
+    @Volatile
+    private var retryAfter: Long? = null
+
+    override fun retryAfterMs(): Long? = retryAfter
 
     private class Session(
         val token: String,
@@ -48,7 +55,11 @@ class HttpBatchUploader(
     override suspend fun upload(batch: SampleBatch): Boolean =
         lock.withLock {
             orNull {
-                val current = validSession() ?: return@orNull false
+                val current =
+                    validSession() ?: run {
+                        diagnostics?.record(UploadOutcome.NO_SESSION)
+                        return@orNull false
+                    }
                 val body = batch.toJson(current.anonEpochId, corridor).toByteArray(Charsets.UTF_8)
                 val timestamp = clock()
                 val nonce = newNonce()
@@ -60,10 +71,21 @@ class HttpBatchUploader(
                         "X-Nonce" to nonce,
                         "X-Signature" to BatchSigner.signature(current.signingKey, timestamp, nonce, body),
                     )
-                val status = transport.execute(HttpRequest("POST", "$base/v1/telemetry/batches", headers, body)).status
+                val response = transport.execute(HttpRequest("POST", "$base/v1/telemetry/batches", headers, body))
+                val status = response.status
+                diagnostics?.record(statusOutcome(status))
                 if (status == HttpURLConnection.HTTP_UNAUTHORIZED) session = null
+                retryAfter =
+                    if (status == TOO_MANY_REQUESTS) {
+                        response.headers["retry-after"]
+                            ?.trim()
+                            ?.toLongOrNull()
+                            ?.times(MS_PER_S)
+                    } else {
+                        null
+                    }
                 status == HttpURLConnection.HTTP_ACCEPTED
-            } ?: false
+            } ?: false.also { diagnostics?.record(UploadOutcome.NETWORK) }
         }
 
     private suspend fun validSession(): Session? {
@@ -112,6 +134,8 @@ class HttpBatchUploader(
     companion object {
         const val CORRIDOR = "RAMAL_SANTA_CRUZ"
         const val REFRESH_MARGIN_MS = 5 * 60_000L
+        private const val TOO_MANY_REQUESTS = 429
+        private const val MS_PER_S = 1_000L
     }
 }
 

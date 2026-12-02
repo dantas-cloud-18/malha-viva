@@ -1,0 +1,20 @@
+# campo-consultas modo=baseline gerado em 2026-12-02T01:38:26Z (UTC) container-db=oracle-db-1
+## Linha de base (G7): so contagens
+item,valor
+access_logs,8
+accounts_status_active,1
+accounts_status_deleted,1
+accounts_total,2
+consent_events,3
+consents,1
+devices_revogados,1
+devices_total,5
+flyway_falhas,0
+flyway_ultima_versao,14
+refresh_tokens,23
+session_audit,3
+session_audit_existe,true
+telemetry_nonces,0
+telemetry_points,0
+train_events,72
+(16 rows)

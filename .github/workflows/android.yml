@@ -12,10 +12,19 @@ jobs:
       run:
         working-directory: android
     steps:
-      - uses: actions/checkout@v5
-      - uses: actions/setup-java@v5
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
         with:
           distribution: temurin
           java-version: '21'
-      - uses: gradle/actions/setup-gradle@v5
+      - uses: gradle/actions/setup-gradle@v4
       - run: ./gradlew assembleDebug ktlintCheck detekt lint testDebugUnitTest
+      # Cobertura informativa: nao bloqueia o job e ainda nao ha meta minima.
+      - run: ./gradlew koverXmlReport koverHtmlReport
+        continue-on-error: true
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: cobertura-android
+          path: android/build/reports/kover
+          if-no-files-found: ignore

@@ -53,4 +53,7 @@ ios/*.xcodeproj/
 *.tfstate*
 *.tfvars
 !.terraform.lock.hcl
-*.bak
+
+# Pilha local do teste tecnico (S-025): segredos gerados e backups
+infra/local/.runtime/
+infra/local/backups/

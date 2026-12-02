@@ -1,5 +1,6 @@
 import com.android.build.api.dsl.LibraryExtension
 import io.gitlab.arturbosch.detekt.extensions.DetektExtension
+import kotlinx.kover.gradle.plugin.dsl.KoverProjectExtension
 
 plugins {
     alias(libs.plugins.android.application) apply false
@@ -10,6 +11,12 @@ plugins {
     alias(libs.plugins.hilt) apply false
     alias(libs.plugins.ktlint) apply false
     alias(libs.plugins.detekt) apply false
+    alias(libs.plugins.kover)
+}
+
+// Cobertura agregada de todos os modulos: .\gradlew.bat koverXmlReportDebug
+dependencies {
+    subprojects.forEach { kover(it) }
 }
 
 subprojects {
@@ -30,6 +37,15 @@ subprojects {
 
     apply(plugin = "org.jlleitschuh.gradle.ktlint")
     apply(plugin = "io.gitlab.arturbosch.detekt")
+    apply(plugin = "org.jetbrains.kotlinx.kover")
+
+    // Fora da medicao: codigo gerado (Hilt/Dagger, BuildConfig, R) e telas Compose. Ver docs/relatorios/COBERTURA.md.
+    extensions.configure<KoverProjectExtension> {
+        reports.filters.excludes {
+            classes("*.BuildConfig", "*.R", "*.R$*", "*_Factory", "*_Factory$*", "*_MembersInjector", "*Hilt_*", "*_HiltModules*", "*_GeneratedInjector", "hilt_aggregated_deps.*", "dagger.hilt.internal.*", "*ComposableSingletons*")
+            annotatedBy("androidx.compose.runtime.Composable")
+        }
+    }
 
     extensions.configure<DetektExtension> {
         buildUponDefaultConfig = true

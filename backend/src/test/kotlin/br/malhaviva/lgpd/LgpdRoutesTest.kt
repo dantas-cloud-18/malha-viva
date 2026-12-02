@@ -24,6 +24,7 @@ import kotlinx.serialization.json.jsonArray
 import kotlinx.serialization.json.jsonObject
 import kotlinx.serialization.json.jsonPrimitive
 import java.time.LocalDate
+import java.time.ZoneOffset
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
@@ -31,9 +32,9 @@ import kotlin.test.assertNotNull
 import kotlin.test.assertNull
 import kotlin.test.assertTrue
 
-private val ADULT_BIRTH = LocalDate.now().minusYears(30).toString()
-private val TEEN_BIRTH = LocalDate.now().minusYears(15).toString()
-private val CHILD_BIRTH = LocalDate.now().minusYears(8).toString()
+private val ADULT_BIRTH = LocalDate.now(ZoneOffset.UTC).minusYears(30).toString()
+private val TEEN_BIRTH = LocalDate.now(ZoneOffset.UTC).minusYears(15).toString()
+private val CHILD_BIRTH = LocalDate.now(ZoneOffset.UTC).minusYears(8).toString()
 private const val GUARDIAN_PHONE = "+5521988880000"
 
 private suspend fun ApplicationTestBuilder.send(
@@ -75,7 +76,7 @@ class LgpdRoutesTest : PostgresIntegrationTest() {
     fun `signup requires a valid birth date and derives the bracket without storing the date`() =
         authApp(LgpdEnv(ds).components) {
             assertEquals("birth_date_required", signup("@sem_data", null).json().text("detail"))
-            val future = LocalDate.now().plusDays(1).toString()
+            val future = LocalDate.now(ZoneOffset.UTC).plusDays(1).toString()
             assertEquals("invalid_birth_date", signup("@futuro_1", future).json().text("detail"))
             assertEquals("invalid_birth_date", signup("@lixo_001", "ontem").json().text("detail"))
             assertEquals("invalid_birth_date", signup("@velho_01", "1850-01-01").json().text("detail"))
@@ -135,6 +136,49 @@ class LgpdRoutesTest : PostgresIntegrationTest() {
             )
             assertTrue(history.all { it.jsonObject.text("policy_version") == TEST_POLICY })
         }
+
+    @Test
+    fun `an older policy version is accepted only while listed, and is recorded as the client sent it`() {
+        val legacy = "legada-0.1.8"
+
+        suspend fun ApplicationTestBuilder.locationItem(token: String) =
+            httpGet("/me/consents", token)
+                .json()
+                .getValue("consents")
+                .jsonArray
+                .map { it.jsonObject }
+                .first { it.text("purpose") == "location" }
+
+        authApp(LgpdEnv(ds, acceptedPolicyVersions = setOf(legacy)).components) {
+            val token = adultToken("@transicao1")
+            assertEquals(
+                HttpStatusCode.OK,
+                send(HttpMethod.Put, "/me/consents/location", token, """{"policy_version":"$legacy"}""").status,
+            )
+            val item = locationItem(token)
+            assertEquals(legacy, item.text("policy_version"), "grava a versao que o cliente enviou")
+            assertEquals(TEST_POLICY, item.text("current_policy_version"))
+            val needsReconsent =
+                item
+                    .getValue("needs_reconsent")
+                    .jsonPrimitive.content
+                    .toBoolean()
+            assertFalse(needsReconsent, "versao aceita nao pede novo aceite")
+            assertEquals(
+                HttpStatusCode.Conflict,
+                send(HttpMethod.Put, "/me/consents/location", token, """{"policy_version":"velha"}""").status,
+                "versao fora da lista continua recusada",
+            )
+        }
+        authApp(LgpdEnv(ds).components) {
+            val token = adultToken("@transicao2")
+            assertEquals(
+                HttpStatusCode.Conflict,
+                send(HttpMethod.Put, "/me/consents/location", token, """{"policy_version":"$legacy"}""").status,
+                "sem a lista, so a versao vigente vale",
+            )
+        }
+    }
 
     @Test
     fun `revoking location keeps the account working and ingest never depends on identity`() =

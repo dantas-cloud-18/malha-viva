@@ -16,8 +16,18 @@ data class TrackState(
 
 /** Limites PROPOSTOS; calibrar com viagens reais. */
 object TrackPolicy {
-    const val MAX_ACCURACY_M = 50f
-    const val MAX_LATERAL_M = 60.0
+    const val MAX_ACCURACY_M = 200f
+
+    /** Descarte duro: acima disso o ponto nunca vale, qualquer que seja a precisao. */
+    const val MAX_LATERAL_M = 500.0
+
+    /** Lateral aceita com sinal bom; com sinal ruim vale a propria precisao (ate [MAX_LATERAL_M]). */
+    const val LATERAL_BASE_M = 150.0
+
+    /** Acima desta precisao a velocidade do GPS e ignorada (PWA: VEL_GPS_PREC_MAX_M). */
+    const val GPS_SPEED_MAX_ACCURACY_M = 50f
+    const val SPEED_WINDOW_MS = 12_000L
+    const val SPEED_MIN_SPAN_MS = 2_000L
     const val MAX_SPEED_MS = 40.0
     const val RESYNC_AFTER = 3
     const val JITTER_M = 30.0
@@ -30,6 +40,12 @@ object TrackPolicy {
     const val MS_PER_S = 1000.0
 }
 
+/** Ponto util no corredor: lateral ate max(150 m, precisao), nunca acima de [TrackPolicy.MAX_LATERAL_M]. */
+fun isLateralUsable(
+    lateralM: Double,
+    accuracyM: Float,
+): Boolean = lateralM <= minOf(TrackPolicy.MAX_LATERAL_M, maxOf(TrackPolicy.LATERAL_BASE_M, accuracyM.toDouble()))
+
 /**
  * Corrige erros de rastreamento sobre o tracado: descarta imprecisos e fora do corredor,
  * rejeita saltos, suaviza, impede recuo por ruido, encaixa na estacao quando parado
@@ -41,23 +57,50 @@ class TrackFilter(
     private var last: TrackState? = null
     private var lastTimeMs = 0L
     private var outliers = 0
+    private val history = ArrayDeque<Pair<Long, Double>>()
 
     fun update(r: Reading): TrackState? {
-        val proj = route.project(r.point)
-        val usable = r.accuracyM <= TrackPolicy.MAX_ACCURACY_M && proj.lateralM <= TrackPolicy.MAX_LATERAL_M
+        val proj = route.project(r.point, last?.alongM)
+        val usable = r.accuracyM <= TrackPolicy.MAX_ACCURACY_M && isLateralUsable(proj.lateralM, r.accuracyM)
         val prev = last
+        val speedMs = speedOf(r, proj.alongM)
         val along =
             when {
                 !usable || r.timeMs <= lastTimeMs -> null
                 prev == null -> proj.alongM
-                else -> accept(prev, proj.alongM, r.timeMs, r.speedKmh / TrackPolicy.KMH_TO_MS)
+                else -> accept(prev, proj.alongM, r.timeMs, speedMs)
             }
         if (along != null) {
             outliers = 0
-            last = snapToStation(along, r.speedKmh / TrackPolicy.KMH_TO_MS)
+            last = snapToStation(along, speedMs)
             lastTimeMs = r.timeMs
+            history.addLast(r.timeMs to along)
         }
         return last
+    }
+
+    /**
+     * Velocidade do GPS se a leitura e precisa; senao o avanco ao longo da linha na janela de ~12 s
+     * (sem base suficiente, mantem a do GPS).
+     */
+    private fun speedOf(
+        r: Reading,
+        alongM: Double,
+    ): Double {
+        val gps = r.speedKmh / TrackPolicy.KMH_TO_MS
+        while (history.isNotEmpty() && r.timeMs - history.first().first > TrackPolicy.SPEED_WINDOW_MS) {
+            history.removeFirst()
+        }
+        val base = history.firstOrNull()
+        val spanMs = if (base == null) 0L else r.timeMs - base.first
+        return if (base == null ||
+            r.accuracyM <= TrackPolicy.GPS_SPEED_MAX_ACCURACY_M ||
+            spanMs < TrackPolicy.SPEED_MIN_SPAN_MS
+        ) {
+            gps
+        } else {
+            maxOf(0.0, (alongM - base.second) / (spanMs / TrackPolicy.MS_PER_S))
+        }
     }
 
     /** Estado em [nowMs]: ao vivo, estimado ou sem sinal. */

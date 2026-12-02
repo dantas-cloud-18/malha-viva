@@ -113,9 +113,29 @@ class JdbcTrackingIntegrationTest : PostgresIntegrationTest() {
     }
 
     @Test
-    fun `all migrations V1 to V12 applied cleanly and the backup code table exists`() {
+    fun `partition maintenance survives a plan that scans all of pg_class and drops expired hours`() {
+        ds.connection.use { c ->
+            c.autoCommit = false
+            c.createStatement().use { st ->
+                st.execute(
+                    "CREATE TABLE telemetry_points_2000010100 PARTITION OF telemetry_points " +
+                        "FOR VALUES FROM ('2000-01-01 00:00+00') TO ('2000-01-01 01:00+00')",
+                )
+                // hash join faz o filtro do nome passar pelo pg_class inteiro; antes: invalid value "metr" for "YYYY"
+                st.execute("SET LOCAL enable_nestloop = off")
+                st.execute("SET LOCAL enable_mergejoin = off")
+                st.execute("SELECT telemetry_maintain_partitions(interval '24 hours')")
+            }
+            c.commit()
+        }
+        val expired = scalars("SELECT count(*) FROM pg_class WHERE relname = 'telemetry_points_2000010100'")
+        assertEquals(0L, expired.single())
+    }
+
+    @Test
+    fun `all migrations V1 to V14 applied cleanly and the backup code table exists`() {
         val versions = scalars("SELECT version FROM flyway_schema_history WHERE success ORDER BY installed_rank")
-        assertEquals((1..12).map { it.toString() }, versions.filterNotNull().map { it.toString() })
+        assertEquals((1..14).map { it.toString() }, versions.filterNotNull().map { it.toString() })
         assertEquals(0L, scalars("SELECT count(*) FROM flyway_schema_history WHERE NOT success").single())
         val columns =
             scalars("SELECT column_name FROM information_schema.columns WHERE table_name = 'totp_backup_codes'")

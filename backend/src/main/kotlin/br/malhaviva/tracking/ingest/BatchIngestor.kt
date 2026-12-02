@@ -95,7 +95,10 @@ class BatchIngestor(
         reject(limiters.perIp.tryAcquire("ip:$ip", clock()), TOO_MANY, "Too many requests")
     }
 
-    fun ingest(req: IngestRequest): BatchResult {
+    fun ingest(req: IngestRequest): BatchResult = ingestWithStats(req).first
+
+    /** Igual a [ingest], mais as contagens do lote para o log de acesso (S-040): sem posicao nem tempo individual. */
+    fun ingestWithStats(req: IngestRequest): Pair<BatchResult, BatchStats> {
         val now = clock()
         val token = lookupToken(req.bearer, now)
         reject(limiters.perToken.tryAcquire("tk:${token.tokenId}", now), TOO_MANY, "Too many requests")
@@ -156,7 +159,7 @@ class BatchIngestor(
         epochId: String,
         samples: List<IngestSample>,
         now: Long,
-    ): BatchResult {
+    ): Pair<BatchResult, BatchStats> {
         lateinit var result: ValidationResult
         val state =
             epochs.compute(epochId) { _, prev ->
@@ -167,7 +170,9 @@ class BatchIngestor(
                 )
             }
         publish(epochId, result.accepted.lastOrNull(), state?.direction)
-        return BatchResult(result.accepted.size, result.rejected)
+        val delayMs = result.accepted.maxOfOrNull { it.tsMs }?.let { now - it }
+        val stats = BatchStats(samples.size, result.accepted.size, delayMs)
+        return BatchResult(result.accepted.size, result.rejected) to stats
     }
 
     /**

@@ -30,13 +30,41 @@ class Route(
     val stationsAlong: List<Pair<Station, Double>> =
         stations.map { it to project(it.point).alongM }.sortedBy { it.second }
 
-    fun project(p: GeoPoint): Projection {
+    /** Alguma estacao a [radiusM] ou menos de [p]. */
+    fun isNearStation(
+        p: GeoPoint,
+        radiusM: Double,
+    ): Boolean = stationsAlong.any { distanceM(p, it.first.point) <= radiusM }
+
+    /**
+     * Projeta [p] no tracado. Com [nearAlongM] (km anterior) so olha os trechos a [windowM] dele: perto de curvas
+     * fechadas (volta de Deodoro) o ponto mais perto da linha toda pode estar do outro lado da volta. Se a busca
+     * local nao achar nada a menos de [MEMORY_MAX_LATERAL_M], cai na busca completa (sinal que sumiu, pulo real).
+     */
+    fun project(
+        p: GeoPoint,
+        nearAlongM: Double? = null,
+        windowM: Double = MEMORY_WINDOW_M,
+    ): Projection {
         require(path.size >= 2) { "tracado precisa de 2 pontos" }
+        if (nearAlongM != null) {
+            val local = search(p, nearAlongM - windowM, nearAlongM + windowM)
+            if (local.lateralM <= MEMORY_MAX_LATERAL_M) return local
+        }
+        return search(p, -Double.MAX_VALUE, Double.MAX_VALUE)
+    }
+
+    private fun search(
+        p: GeoPoint,
+        fromM: Double,
+        toM: Double,
+    ): Projection {
         val k = cos(p.lat * PI / HALF_TURN)
 
         fun xy(g: GeoPoint) = (g.lon - p.lon) * EARTH_M * k to (g.lat - p.lat) * EARTH_M
         var best = Projection(0.0, Double.MAX_VALUE)
         for (i in 0 until path.size - 1) {
+            if (cumulative[i + 1] < fromM || cumulative[i] > toM) continue
             val (ax, ay) = xy(path[i])
             val (bx, by) = xy(path[i + 1])
             val dx = bx - ax
@@ -51,8 +79,11 @@ class Route(
         return best
     }
 
-    private companion object {
-        const val EARTH_M = 111_320.0
-        const val HALF_TURN = 180.0
+    companion object {
+        /** Janela de busca em torno do km anterior (+-2 km, como o PWA) e lateral que ainda vale a busca local. */
+        const val MEMORY_WINDOW_M = 2_000.0
+        const val MEMORY_MAX_LATERAL_M = 150.0
+        private const val EARTH_M = 111_320.0
+        private const val HALF_TURN = 180.0
     }
 }
