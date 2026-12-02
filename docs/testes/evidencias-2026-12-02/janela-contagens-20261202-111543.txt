@@ -1,0 +1,10 @@
+# contagens da janela (somente numeros), gerado em 2026-12-02T11:15:43Z UTC
+janela_desde_utc,2026-12-02T10:00:00Z
+accounts_criadas_na_janela,0
+devices_criados_na_janela,1
+consents_concedidos_na_janela,1
+consent_events_na_janela,2
+train_events_na_janela,5
+session_audit_REFRESH_OK_na_janela,5
+session_audit_REFRESH_UNKNOWN_na_janela,1
+telemetry_points_total,0

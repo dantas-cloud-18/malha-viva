@@ -78,6 +78,48 @@ class RetentionJobTest : PostgresIntegrationTest() {
     }
 
     @Test
+    fun `session audit rows are kept for 30 days by default`() {
+        assertEquals(30L, config.sessionAuditDays)
+        assertEquals(30L, RetentionConfig.fromEnv { null }.sessionAuditDays)
+
+        fun row(at: Instant) =
+            scalars(
+                "INSERT INTO session_audit (event, device_id, result, occurred_at) VALUES ('REFRESH', NULL, 'OK', ?)",
+                java.sql.Timestamp.from(at),
+            )
+        row(ago(Duration.ofDays(31)))
+        row(ago(Duration.ofDays(5)))
+
+        val report = RetentionJob(ds, config) { now }.runOnce()
+
+        assertEquals(1, report["session_audit"])
+        assertEquals(1L, count("SELECT count(*) FROM session_audit"))
+    }
+
+    @Test
+    fun `train events are kept for 30 days by default`() {
+        assertEquals(30L, config.trainEventDays)
+        assertEquals(30L, RetentionConfig.fromEnv { null }.trainEventDays)
+        val env = mapOf("MALHAVIVA_RETENTION_TRAIN_EVENT_DAYS" to "7")
+        assertEquals(7L, RetentionConfig.fromEnv { env[it] }.trainEventDays)
+
+        fun row(at: Instant) =
+            scalars(
+                "INSERT INTO train_events (train_id, corridor_id, direction, event_type, occurred_at, " +
+                    "consensus_devices, confidence) VALUES ('t1', 'santa-cruz', 'CENTRAL_TO_SANTA_CRUZ', " +
+                    "'STATION_ARRIVAL', ?, 0, 0.5)",
+                java.sql.Timestamp.from(at),
+            )
+        row(ago(Duration.ofDays(31)))
+        row(ago(Duration.ofDays(5)))
+
+        val report = RetentionJob(ds, config) { now }.runOnce()
+
+        assertEquals(1, report["train_events"])
+        assertEquals(1L, count("SELECT count(*) FROM train_events"))
+    }
+
+    @Test
     fun `closed contact changes, revoked devices and expired refresh tokens go after the grace period`() {
         val acc = account("@limpa_001")
         val old = java.sql.Timestamp.from(ago(Duration.ofDays(40)))

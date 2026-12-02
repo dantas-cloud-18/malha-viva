@@ -117,8 +117,8 @@ android {
         minSdk = 26
         targetSdk = 37
         // Cada envio ao Play exige versionCode maior: -Pmalhaviva.versionCode=N no CI.
-        versionCode = providers.gradleProperty("malhaviva.versionCode").map { it.toInt() }.getOrElse(1)
-        versionName = providers.gradleProperty("malhaviva.versionName").getOrElse("0.1.0")
+        versionCode = providers.gradleProperty("malhaviva.versionCode").map { it.toInt() }.getOrElse(10)
+        versionName = providers.gradleProperty("malhaviva.versionName").getOrElse("0.1.9")
     }
 
     signingConfigs {

@@ -82,15 +82,21 @@ private fun passEvents(
             prev.stationId.takeIf { prev.situation in inStation },
             t.stationId.takeIf { t.situation in inStation },
         )
+    // o terminal do sentido nao tem saida: so chegada (igual ao caminho normal de transition())
+    val terminalId = stations.maxByOrNull { sign * it.alongM }?.id
     return stations
         .filter { it.id !in covered && sign * (it.alongM - prev.alongM) > 0 && sign * (it.alongM - t.alongM) <= 0 }
         .sortedBy { sign * it.alongM }
         .flatMap { st ->
             val at = prevMs + ((nowMs - prevMs) * ((st.alongM - prev.alongM) / (t.alongM - prev.alongM))).toLong()
-            listOf(
-                TrainEvent(key, t.id, TrainEventType.STATION_ARRIVAL, st.id, at, t.confidence),
-                TrainEvent(key, t.id, TrainEventType.STATION_DEPARTURE, st.id, at + PASS_GAP_MS, t.confidence),
-            )
+            val arrival = TrainEvent(key, t.id, TrainEventType.STATION_ARRIVAL, st.id, at, t.confidence)
+            if (st.id == terminalId) {
+                listOf(arrival)
+            } else {
+                val departure =
+                    TrainEvent(key, t.id, TrainEventType.STATION_DEPARTURE, st.id, at + PASS_GAP_MS, t.confidence)
+                listOf(arrival, departure)
+            }
         }
 }
 

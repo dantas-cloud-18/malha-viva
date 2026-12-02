@@ -24,12 +24,31 @@ private val log = LoggerFactory.getLogger("br.malhaviva.auth.AuthConfig")
 
 /** Versao vigente da politica de privacidade/termos que o titular aceita (consentimento versionado). */
 const val POLICY_VERSION_ENV = "MALHAVIVA_POLICY_VERSION"
+
+/** Lista (separada por virgula) de versoes anteriores da politica aceitas na transicao; vazia por padrao. */
+const val POLICY_VERSIONS_ACCEPTED_ENV = "MALHAVIVA_POLICY_VERSIONS_ACCEPTED"
 private const val DEFAULT_POLICY_VERSION = "2026-11-25"
 
 /** Genero opcional em stand-by: so com `true` o servidor aceita o campo. */
 const val GENDER_ENABLED_ENV = "MALHAVIVA_GENDER_ENABLED"
 
 private fun genderOn(env: (String) -> String?) = env(GENDER_ENABLED_ENV) == "true"
+
+private fun consentService(
+    dataSource: DataSource,
+    accounts: AccountRepository,
+    policyVersion: String,
+    env: (String) -> String?,
+): ConsentService {
+    val accepted =
+        env(POLICY_VERSIONS_ACCEPTED_ENV)
+            .orEmpty()
+            .split(',')
+            .map { it.trim() }
+            .filter { it.isNotEmpty() }
+            .toSet()
+    return ConsentService(JdbcConsentRepository(dataSource), accounts, policyVersion, acceptedVersions = accepted)
+}
 
 /** `true` libera o [NoopCaptchaVerifier] (aceita qualquer token). Somente desenvolvimento. */
 const val DEV_CAPTCHA_ENV = "MALHAVIVA_DEV_CAPTCHA"
@@ -61,7 +80,7 @@ object AuthConfig {
         val verifier = captchaFrom(env, captcha)
         val hasher = PasswordHasher(pepperFromEnv(env))
         val access = AccessTokenService(jwtSecretFromEnv(env))
-        val sessions = SessionService(JdbcSessionRepository(dataSource), access)
+        val sessions = SessionService(JdbcSessionRepository(dataSource), access, audit = JdbcSessionAudit(dataSource))
         val accounts = JdbcAccountRepository(dataSource)
         val policy = PasswordPolicy(HttpPwnedPasswordsChecker())
         val otpKey = otpKeyFromEnv(env)
@@ -96,7 +115,7 @@ object AuthConfig {
                 verifier,
             )
         val policyVersion = env(POLICY_VERSION_ENV)?.takeIf { it.isNotBlank() } ?: DEFAULT_POLICY_VERSION
-        val consents = ConsentService(JdbcConsentRepository(dataSource), accounts, policyVersion)
+        val consents = consentService(dataSource, accounts, policyVersion, env)
         val lgpd =
             LgpdComponents(
                 consents,

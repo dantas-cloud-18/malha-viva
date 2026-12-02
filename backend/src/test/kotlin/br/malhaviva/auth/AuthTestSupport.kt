@@ -176,6 +176,7 @@ class InMemorySessionRepository : SessionRepository {
 }
 
 /** Monta o plano de conta inteiro em memoria, com relogio controlavel. */
+@Suppress("LongParameterList")
 class TestAuth(
     var now: Long = 1_800_000_000_000L,
     val hasher: CountingHasher = CountingHasher(),
@@ -183,9 +184,10 @@ class TestAuth(
     val sessionRepo: InMemorySessionRepository = InMemorySessionRepository(),
     captcha: CaptchaVerifier = NoopCaptchaVerifier,
     limiters: AuthLimiters = AuthLimiters(),
+    audit: SessionAudit = SessionAudit.None,
 ) {
     val access = AccessTokenService(TEST_JWT_SECRET)
-    val sessions = SessionService(sessionRepo, access, { now })
+    val sessions = SessionService(sessionRepo, access, { now }, audit = audit)
     val guard = LoginGuard { now }
     val totpRepo = InMemoryTotpRepository()
     val totp = TotpService(totpRepo, TEST_OTP_KEY, { now })

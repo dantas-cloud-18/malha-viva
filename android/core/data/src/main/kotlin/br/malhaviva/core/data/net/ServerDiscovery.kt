@@ -46,7 +46,7 @@ class ServerDiscovery(
                 ) {
                     null
                 }
-            val accepted = candidate != null && hostAllowed(candidate) && store.save(candidate)
+            val accepted = candidate != null && hostAllowed(candidate) && store.save(candidate, UrlOrigin.GIST)
             accepted && store.current() != before
         }
 

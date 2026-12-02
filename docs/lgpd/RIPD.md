@@ -24,6 +24,7 @@ Dois planos separados por desenho:
 | Verificação de contato | Identidade | `phone_verified_at`, `email_verified_at` | Segurança | Contrato | Vida da conta |
 | Tokens de refresh (hash SHA-256) | Identidade | `refresh_tokens` (V3) | Sessão | Contrato | Até 30 dias ou revogação |
 | Dispositivos conectados (rótulo, datas) | Identidade | `devices` (V4) | Sessão e segurança | Contrato | Vida da conta |
+| Auditoria de renovação de sessão (evento REFRESH/RESTORE, `device_id`, resultado, horário) | Identidade | `session_audit` (V14). **Guarda `device_id`; sem IP e sem token** (nem hash). O app só envia `X-Auth-Reason: restore`; o `device_id` vem do servidor | Segurança: ver reuso, vencimento e revogação de sessão; diagnóstico de campo | [A PREENCHER: base legal, a confirmar com o Encarregado] | 30 dias (D-028), por `RetentionJob` |
 | OTP (só HMAC) | Identidade | `otp_codes` (V5) | Recuperação e verificação | Contrato | Expira em até 10 min |
 | Troca de contato pendente | Identidade | `contact_changes` (V5), guarda o novo valor | Segurança | Contrato | Até aplicação ou cancelamento |
 | Segredo TOTP (cifrado) e códigos de backup (HMAC) | Identidade | `totp_secrets`, `totp_backup_codes` (V5, V9) | 2FA opcional | Contrato | Até desligar o 2FA |

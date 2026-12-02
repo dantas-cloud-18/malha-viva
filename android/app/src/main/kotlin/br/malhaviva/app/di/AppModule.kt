@@ -8,6 +8,7 @@ import br.malhaviva.app.captchaTokenProvider
 import br.malhaviva.app.integrityTokenProvider
 import br.malhaviva.core.data.net.ApiBaseUrlStore
 import br.malhaviva.core.data.net.DiscoveringTransport
+import br.malhaviva.core.data.net.HealthProbe
 import br.malhaviva.core.data.net.HttpTransport
 import br.malhaviva.core.data.net.ServerDiscovery
 import br.malhaviva.core.data.net.UrlConnectionTransport
@@ -22,6 +23,7 @@ import br.malhaviva.feature.auth.net.AccountApi
 import br.malhaviva.feature.auth.net.ApiResult
 import br.malhaviva.feature.auth.net.AuthApi
 import br.malhaviva.feature.auth.net.PrivacyApi
+import br.malhaviva.feature.tracking.TrackingEnvironment
 import br.malhaviva.feature.tracking.net.HttpBatchUploader
 import br.malhaviva.feature.tracking.net.IntegrityTokenProvider
 import br.malhaviva.feature.tracking.net.NetworkRouteProvider
@@ -109,6 +111,11 @@ object DiscoveryModule {
     @Singleton
     fun discovery(store: ApiBaseUrlStore): ServerDiscovery =
         ServerDiscovery(store, UrlConnectionTransport(), BuildConfig.CONFIG_URL, listOf(".trycloudflare.com"))
+
+    /** Diagnostico: testa o endereco em uso direto, sem a redescoberta, e guarda o ultimo resultado. */
+    @Provides
+    @Singleton
+    fun healthProbe(store: ApiBaseUrlStore): HealthProbe = HealthProbe(UrlConnectionTransport(), store::current)
 }
 
 /** Consentimento de localizacao e telemetria anonima (nada aqui usa a sessao da conta para enviar dados). */
@@ -149,7 +156,8 @@ object TrackingModule {
         baseUrl: ApiBaseUrlStore,
         transport: HttpTransport,
         integrity: IntegrityTokenProvider,
-    ): HttpBatchUploader = HttpBatchUploader(baseUrl::current, transport, integrity)
+    ): HttpBatchUploader =
+        HttpBatchUploader(baseUrl::current, transport, integrity, diagnostics = TrackingEnvironment.diagnostics)
 
     @Provides
     @Singleton

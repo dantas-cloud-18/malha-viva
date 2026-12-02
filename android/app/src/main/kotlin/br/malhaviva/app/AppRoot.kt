@@ -19,6 +19,7 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import br.malhaviva.core.data.net.ApiBaseUrlStore
+import br.malhaviva.core.data.net.HealthProbe
 import br.malhaviva.feature.auth.AuthEntry
 import br.malhaviva.feature.auth.AuthFlows
 import br.malhaviva.feature.auth.AuthIntent
@@ -58,10 +59,11 @@ fun AppRoot(
     tracking: TrackingViewModel,
     trains: TrainsViewModel,
     server: ApiBaseUrlStore,
+    health: HealthProbe,
 ) {
     val session by sessionState.collectAsState()
     var showServer by rememberSaveable { mutableStateOf(false) }
-    if (showServer) ServerDialog(server) { showServer = false }
+    if (showServer) ServerDialog(server, health) { showServer = false }
     LaunchedEffect(session) {
         if (session == SessionState.LoggedOut && auth.state.value.screen in SESSION_SCREENS) {
             auth.act(AuthIntent.SessionLost)

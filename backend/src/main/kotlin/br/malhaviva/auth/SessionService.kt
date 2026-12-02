@@ -54,6 +54,7 @@ class SessionService(
     private val access: AccessTokenService,
     private val clock: () -> Long = System::currentTimeMillis,
     private val random: SecureRandom = SecureRandom(),
+    private val audit: SessionAudit = SessionAudit.None,
 ) {
     private fun now(): Instant = Instant.ofEpochMilli(clock())
 
@@ -77,15 +78,27 @@ class SessionService(
     }
 
     /** Devolve novo par ou null (401) se o token e desconhecido, vencido, revogado ou reusado. */
-    fun refresh(rawToken: String): TokenPair? {
+    fun refresh(
+        rawToken: String,
+        event: SessionAuditEvent = SessionAuditEvent.REFRESH,
+    ): TokenPair? {
         val now = now()
         val hash = sha256Hex(rawToken)
         val current = sessions.findToken(hash)
-        return when {
-            current == null || current.revokedAt != null || !current.expiresAt.isAfter(now) -> null
-            current.replacedAt != null -> reuseDetected(current)
-            else -> rotate(current, hash, now)
-        }
+        // a regra (o que renova e o que revoga) e a de sempre; so se distingue o motivo para a auditoria
+        val (pair, result) =
+            when {
+                current == null -> null to SessionAuditResult.UNKNOWN
+                current.revokedAt != null -> null to SessionAuditResult.REVOKED
+                !current.expiresAt.isAfter(now) -> null to SessionAuditResult.EXPIRED
+                current.replacedAt != null -> reuseDetected(current) to SessionAuditResult.REUSE
+                else -> {
+                    val rotated = rotate(current, hash, now)
+                    rotated to (if (rotated != null) SessionAuditResult.OK else SessionAuditResult.REUSE)
+                }
+            }
+        audit.record(event, current?.familyId, result, now)
+        return pair
     }
 
     private fun rotate(

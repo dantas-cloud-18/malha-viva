@@ -1,0 +1,85 @@
+# campo-consultas modo=log gerado em 2026-12-02T11:15:43Z (UTC) container-db=oracle-db-1
+## Log br.malhaviva.telemetry.access de oracle-backend-1, 2026-12-02T10:00:00Z .. 2026-12-02T11:15:52Z (UTC)
+linhas de acesso na janela: 75
+  POST /v1/telemetry/tokens, 201: 2
+  POST /v1/telemetry/batches, 202: 73
+envios aceitos (POST batches 2xx): 73
+### tokens (token_ref: envios aceitos, primeiro e ultimo, hora BRT)
+54fb6b64|3|07:52:43|07:52:57
+01a1aacb|70|08:06:49|08:15:42
+troca de token 54fb6b64 -> 01a1aacb: 831.3 s entre o ultimo envio de um e o primeiro do outro (NAO conta como lacuna)
+intervalos dentro do mesmo token (s): n=71 min=3.6 max=80.2 media=7.7
+lacunas leves (10 a 30 s): 5 ; relevantes (>30 s): 2
+### intervalos (dados brutos: hora BRT do envio, intervalo em s desde o anterior do mesmo token, token_ref)
+07:52:47|4,6|54fb6b64
+07:52:57|10,1|54fb6b64
+08:08:09|80,2|01a1aacb
+08:08:19|10|01a1aacb
+08:08:24|5|01a1aacb
+08:08:29|5,1|01a1aacb
+08:08:34|5,2|01a1aacb
+08:08:39|4,8|01a1aacb
+08:08:49|9,9|01a1aacb
+08:08:59|10|01a1aacb
+08:09:09|10|01a1aacb
+08:09:19|10|01a1aacb
+08:09:24|5|01a1aacb
+08:09:34|10|01a1aacb
+08:09:39|5|01a1aacb
+08:09:44|5|01a1aacb
+08:09:49|5|01a1aacb
+08:09:54|5|01a1aacb
+08:09:59|5|01a1aacb
+08:10:04|5|01a1aacb
+08:10:09|5|01a1aacb
+08:10:12|3,6|01a1aacb
+08:10:32|19,5|01a1aacb
+08:10:37|5|01a1aacb
+08:10:42|5|01a1aacb
+08:10:47|5|01a1aacb
+08:10:52|5,1|01a1aacb
+08:11:12|19,9|01a1aacb
+08:11:17|4,9|01a1aacb
+08:11:22|5|01a1aacb
+08:11:27|5|01a1aacb
+08:11:37|10,5|01a1aacb
+08:11:42|4,7|01a1aacb
+08:11:47|5|01a1aacb
+08:11:52|5|01a1aacb
+08:11:57|5|01a1aacb
+08:12:02|5|01a1aacb
+08:12:07|5|01a1aacb
+08:12:12|5|01a1aacb
+08:12:17|5,1|01a1aacb
+08:12:27|10|01a1aacb
+08:12:37|10,3|01a1aacb
+08:12:43|5,1|01a1aacb
+08:12:52|9,5|01a1aacb
+08:12:57|5|01a1aacb
+08:13:02|5|01a1aacb
+08:13:07|5|01a1aacb
+08:13:12|5|01a1aacb
+08:13:17|5|01a1aacb
+08:13:22|5,1|01a1aacb
+08:13:27|5|01a1aacb
+08:13:32|5|01a1aacb
+08:13:37|5|01a1aacb
+08:13:42|5|01a1aacb
+08:13:47|5|01a1aacb
+08:13:52|4,9|01a1aacb
+08:13:57|5|01a1aacb
+08:14:02|5|01a1aacb
+08:14:07|5|01a1aacb
+08:14:12|5|01a1aacb
+08:14:17|5|01a1aacb
+08:14:22|5|01a1aacb
+08:14:27|5|01a1aacb
+08:14:32|5|01a1aacb
+08:14:37|5|01a1aacb
+08:14:42|5|01a1aacb
+08:14:47|5|01a1aacb
+08:14:52|5|01a1aacb
+08:15:32|40,1|01a1aacb
+08:15:37|4,9|01a1aacb
+08:15:42|5|01a1aacb
+verificacao de privacidade: linhas com padrao de coordenada=0 ; com token/cabecalho/senha=0 (esperado 0 e 0)

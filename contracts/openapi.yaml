@@ -357,7 +357,18 @@ paths:
       operationId: refresh
       summary: Renovar tokens
       security: []
-      description: Refresh rotativo. Reuso de um refresh antigo revoga toda a família de tokens.
+      description: >-
+        Refresh rotativo. Reuso de um refresh antigo revoga toda a família de tokens. Cada chamada gera uma linha de
+        auditoria (evento REFRESH ou RESTORE, dispositivo quando conhecido, resultado OK, UNKNOWN, EXPIRED, REVOKED
+        ou REUSE, horário), sem IP e sem gravar o token. A resposta continua a mesma (200 ou 401).
+      parameters:
+        - in: header
+          name: X-Auth-Reason
+          required: false
+          description: >-
+            Opcional. `restore` quando o app reabre e restaura a sessão a partir do refresh guardado; só alimenta a
+            auditoria. Ausente ou com outro valor conta como REFRESH; não altera a resposta.
+          schema: { type: string, enum: [restore] }
       requestBody:
         required: true
         content:
@@ -976,7 +987,9 @@ paths:
       summary: Conceder (ou renovar) um consentimento
       description: >
         Idempotente: repetir com a mesma versão não gera novo evento. `policy_version` deve ser a vigente
-        (409 `policy_version_mismatch` se o app mostrou texto antigo). `marketing` é consentimento separado e
+        ou, durante uma transição, uma das versões anteriores que o servidor aceita
+        (`MALHAVIVA_POLICY_VERSIONS_ACCEPTED`); a versão gravada é a que o cliente enviou. Qualquer outra
+        responde 409 `policy_version_mismatch` (o app mostrou texto antigo). `marketing` é consentimento separado e
         é proibido para menores de 18 anos (403 `marketing_forbidden_for_minors`). Sem perfilamento de
         adolescentes: nenhuma finalidade os inclui.
       security:
