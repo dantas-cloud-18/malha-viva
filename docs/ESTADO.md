@@ -44,6 +44,7 @@ Conferido em 2026-12-02 12:35 UTC. Só fatos gravados no repo; [INFERÊNCIA] vem
 - 4 notas técnicas do Graphify, sem dados pessoais, aguardam revisão do Luciano.
 - [FATO, `gh api`, só leitura] PR 3 mesclado às 17:46:43Z (aberto às 17:46:16Z, head `dc8f2db`). No PR: 6 checks de segurança (5 success, zap skipped), sem Android nem backend; na `main` (`a08ec07`), depois do merge: 10 checks, todos success exceto zap (skipped), com dois `check` (17:49:49Z e 17:51:57Z; qual é Android e qual backend: [DADO AUSENTE]).
 - S-018, S-034, S-035, S-039, S-040 e S-041 FEITO por commit na `main`; S-037 parcial (contadores). CI/testes não verificados pela Atena; ressalva do Hefesto na D-053.
+- [FATO, `gh api`] PR 4 (E8 dados, `f917bfc`, 18:02:30Z) e PR 5 (E1, `cb04925`, 18:40:42Z) mesclados na `main`. `gitleaks` falhou no merge commit do PR 4 (exit 125, [INFERÊNCIA] falha de container) e passou nos commits seguintes. S-028 e S-037: FEITO PARCIAL (D-054, D-055).
 
 ## Atualização 2026-12-01 (Atena)
 - [FATO] Repo oficial: `C:\dev\malha-viva`, privado, remoto `dantas-cloud-18/malha-viva`. `C:\Projetos\malha-viva` está arquivado: não usar.
