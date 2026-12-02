@@ -20,7 +20,7 @@ Luciano autorizou seguir com o ASUS (19:29Z / 16:29 BRT), **ciente de que o rele
 ## Resultados por item
 | Item | Resultado | Medidas e observações |
 |---|---|---|
-| 1 FLAG_SECURE | **PASSOU pela rota Entrar; rota Conta pendente (precisa de login)** | Ver seção "Item 1, execução" |
+| 1 FLAG_SECURE | **PASSOU nas duas rotas: Entrar e Conta** | Entrar: bloqueado, Diagnóstico liberado, volta bloqueada. Conta: bloqueada nos dois temas (0 byte), Diagnóstico aberto pela linha da Conta liberado (207 KB), **volta à Conta bloqueada (0 byte, 17:03)**. Ver "Item 1, execução" e "Fechamento" |
 | 5 Capturas claro/escuro | **PARCIAL: Trens e Viagem capturados; chip selecionado FALHOU a regra da spec; Conta e 5 estados pendentes** | Ver seção "Item 5, execução" |
 | 6 Só em debug | **PASSOU: debug no aparelho; release por código** (decisão do Luciano, 16:32 BRT) | debug: Avançado com Endereço da API, Salvar, Restaurar padrão e Zerar contadores com confirmação (16:44). Release: ver "Item 6, validação por código" |
 | 4 fps ANTES `8287c02` | pendente | |
@@ -101,3 +101,37 @@ Método: `adb screencap`; imagens ficam **fora do repositório** (`scratchpad\it
 
 ## Item 4, preparo (16:57 BRT)
 Build **ANTES `8287c02`** sendo gerado em segundo plano no clone `C:\dev\malha-viva-validacao-antes`; o **DEPOIS `aa102d4`** já está instalado.
+
+## Item 1, rota Conta fechada (17:03 BRT)
+Com o login feito (Luciano), a rota **Conta** foi verificada pelo mesmo método (`screencap`, tamanho do arquivo):
+1. **Conta** (tela sensível): **0 byte** nos dois temas (itens 5, 16:56) = **BLOQUEADO**.
+2. **Diagnóstico**, aberto pela linha "Diagnóstico" no fim da Conta (debug): **228.534 / 195.449 / 206.456 / 207.628 bytes** nas capturas = **LIBERADO**.
+3. **Voltar à Conta** (`Dispositivos conectados`, `Desconectar`, `Contatos de recuperação`, `Privacidade e meus dados` visíveis): **0 byte** = **BLOQUEADO de novo**. A flag voltou.
+**Item 1 PASSOU nas duas rotas.** As linhas "rota Conta pendente" acima (seção "Item 1, execução" e o resumo do passo 4) ficam **superadas por este fechamento**: a observação de que a captura da Conta tem 0 byte nos dois temas cobre o passo 1 da rota Conta, e o passo 3 foi confirmado aqui.
+
+## Fechamento (17:05 BRT), por pedido da coordenação, sem iniciar mais itens
+**Validado no aparelho (build DEPOIS `aa102d4`, debug 0.1.9 código 10):**
+| Item | Resultado |
+|---|---|
+| 1 FLAG_SECURE (Entrar e Conta) | **PASSOU** |
+| 6 só em debug, no debug | **PASSOU**; release **por código** (decisão do Luciano; aceite de risco registrado como D-057) |
+| 5 parcial: Trens e Viagem claro e escuro, sem roxo, bordas dos chips não selecionados, fonte 130% no Diagnóstico | **PASSOU** |
+| 5, chip selecionado (borda 1,5 dp e marca) | **FALHOU** a regra da spec: seleção só por preenchimento |
+
+**Sem validar (pendente):**
+| Pendência | Por quê |
+|---|---|
+| **Item 4, fps ANTES e DEPOIS** | Builds prontos (ANTES `8287c02` sha256 `01611BC4…91DAB7`, DEPOIS instalado); falta o **trem simulado** (emulador `Medium_Phone_API_37.0` com `gps_trajeto.py`, que exige login e compartilhamento no emulador). Iniciei o emulador e **encerrei** sem concluir |
+| **Item 3, modo avião (erro ≤ 8 s, "Ver lista", faixa) e TalkBack** | não executado; usa modo avião, que derruba o adb (agora há adb por Wi‑Fi, que também cai) |
+| **Item 2a, estilo do mapa em 4G real, 5 medições, limite de 8 s** | não executado; exige 4G sem Wi‑Fi |
+| **Item 2b, "Tentar agora" com o `MapView` atrás do erro e limite de 1 clique por 3 s** | não executado |
+| **Item 5, Conta claro e escuro (foto por outro aparelho)** | print da Conta sai bloqueado; depende do Luciano |
+| **Item 5, os 5 estados da pílula e o anel de compartilhamento a 100%** | só apareceu "Ao vivo"; faltam trem e compartilhamento ativo |
+| **Item 6, release em tela** | só por código; não há release com a onda 1 |
+| **Item 1, fonte 130% no Diagnóstico** | feito (item 5); rodapé alcançável |
+
+**Achados para correção ou decisão:** (1) chip selecionado sem borda e sem marca; (2) botão "Visão geral" ilegível sobre o rótulo do mapa; (3) "Copiar diagnóstico" quebra em 2 linhas alinhado à esquerda; (4) glifo "…" do Veredito sem tentativa; (5) spec do Servidor no release alinhada ao código (D-056).
+
+**Estado do aparelho e do ambiente ao fechar:**
+- **ASUS `ASUS_A001D`:** com o **debug DEPOIS 0.1.9 (código 10) instalado e logado** (conta do Luciano). **O release 0.1.8 do campo continua DESINSTALADO**; reinstalar com `malhaviva-0.1.8.apk` (SHA-256 `ED7FC8E5…501F73`) **apaga** a sessão do debug (assinaturas diferentes). Tema claro e fonte 1,0 restaurados. **`adb tcpip 5555` ficou ativo** (`192.168.0.105:5555`).
+- **PC:** backend local (`mv-verifica`, clone `C:\dev\malha-viva-validacao`) **ainda no ar** na 8080; clones `C:\dev\malha-viva-validacao` e `C:\dev\malha-viva-validacao-antes` (o IP da LAN desfeito no código) e APKs em `apks\`. Emulador encerrado.
