@@ -3,8 +3,8 @@ on:
   pull_request:
     paths: ['backend/**', '.github/workflows/backend.yml']
   push:
-    branches: [main]
-    paths: ['backend/**']
+    branches: [main, 'feat/**']
+    paths: ['backend/**', '.github/workflows/backend.yml']
 jobs:
   check:
     runs-on: ubuntu-latest

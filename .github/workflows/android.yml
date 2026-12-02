@@ -3,8 +3,8 @@ on:
   pull_request:
     paths: ['android/**', '.github/workflows/android.yml']
   push:
-    branches: [main]
-    paths: ['android/**']
+    branches: [main, 'feat/**']
+    paths: ['android/**', '.github/workflows/android.yml']
 jobs:
   check:
     runs-on: ubuntu-latest
