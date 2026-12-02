@@ -42,6 +42,14 @@
 | S-038 | Travar o processo do campo: nenhum início sem o LIBERADO do Heimdall; "INICIEI hh:mm" registrado; conta nova do Vinicius (G3) antes de sair. O `TrackingTest` (4 falhas) segue na S-018 | Heimdall | APROVADO (Luciano, "Estão todas aprovadas", 2026-12-02 12:06 UTC, cmsg_01Xq4q2sVdNcLy6xvVzArHro8dVDeABzT3vK9LQbdGZXUW) |
 | S-039 | App: respeitar o `Retry-After` do 429 e reenviar o acúmulo de lotes em ritmo controlado, com jitter (campo de 02/12: 10 envios em ~1 s e 3 respostas 429 depois do reinício do túnel); `HttpBatchUploader.upload` passa a devolver resultado tipado (aceito, limite de taxa com espera, não autorizado, erro transitório) em vez de `true`/`false`; confirmar se o lote que falha é reenfileirado. Build separado, não vai ao campo com o APK 0.1.8 congelado (D-037) | Hefesto | APROVADO (Luciano, resposta "Aprovadas", 2026-12-02 12:11 UTC; mensagem do Luciano cmsg_01Xq4q2sVdNcLy6xvVzArHroBkud3c3ZqCsTfhXn2vhxAh (2026-12-02 12:11 UTC), texto literal: "1. No mesmo horário 08:33 2. Aprovadas 3. 60s 4. Não"; a numeração não coincide com as perguntas e o mapeamento foi feito pela coordenação) |
 | S-040 | Backend: acrescentar ao log de acesso da telemetria as contagens por lote (`accepted`, `rejected`, número de amostras), sem coordenadas, token nem IP, para identificar reenvios e duplicados | Hefesto | APROVADO (Luciano, resposta "Aprovadas", 2026-12-02 12:11 UTC; mensagem do Luciano cmsg_01Xq4q2sVdNcLy6xvVzArHroBkud3c3ZqCsTfhXn2vhxAh (2026-12-02 12:11 UTC), texto literal: "1. No mesmo horário 08:33 2. Aprovadas 3. 60s 4. Não"; a numeração não coincide com as perguntas e o mapeamento foi feito pela coordenação) |
+| S-041 | Backend: não emitir `STATION_DEPARTURE` no terminal em `passEvents`, com teste (correção (b) do Hefesto, achada no campo de 02/12: `ARRIVAL` e `DEPARTURE` no mesmo instante em `santa-cruz`) | Hefesto | APROVADO (Luciano, mensagem do Luciano cmsg_01Xq4q2sVdNcLy6xvVzArHroXhNcNncWrTtdChtiXtDLnt (2026-12-02 12:20 UTC), texto literal: "Corrija tudo e acerte a situação do graphify para todo o app, código e informações. Precisamos finalizar e seguir com Íris depois."; o mapeamento (vale como aprovação dos itens propostos pela análise do campo) foi feito pela coordenação) |
+
+## Ordem de execução (D-051)
+1. **S-018 (Portão 0):** `TrackingTest` verde primeiro; sem isso nenhum PR faz merge (D-035).
+2. Depois, nesta ordem: **S-041**, **S-039**, **S-040**, **S-034**, **S-035**, **S-036**, **S-038**.
+3. **S-037** (APROVADA, escopo fundido no E8, D-049) executa junto com o E8, depois do Portão 0.
+4. **S-028 a S-033 (UI)** seguem PROPOSTO e ficam para a etapa da ÍRIS; só o Luciano as aprova.
+5. Rotação do log do `oracle` e qualquer mudança em `oracle-*` seguem exigindo ordem do Luciano.
 
 ## Bloqueios externos
 - Reteste Santa Cruz → Central: depois de S-017, S-019, S-020 e do domínio (previsto após 10/12). Plano reserva: build dev com URL fixa do túnel.

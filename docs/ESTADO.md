@@ -4,6 +4,8 @@
 - [FATO, relatório do Hefesto, repassado pela Mímir às 12:16 UTC] `telemetry_points` = 0 foi desenho: a posição só existe em memória e o backend não grava telemetria bruta.
 - Gravar posição bruta ou não é decisão futura do Luciano (Bloco 3, S-020). Até lá, o expurgo do campo exclui `train_events` e sessões da janela (S-027), sem TTL de posição.
 - `train_events` no banco: 30 dias (D-044); o backup exclui os dados (D-040).
+- Graphify (informado pela coordenação, 12:21 UTC; a ATENA não verificou o índice): o índice cobre só a `main` (commit `51a54c3`, 3.797 nós); os branches `feat/` e `docs/` ficam fora até o merge.
+- 4 notas técnicas do Graphify, sem dados pessoais, aguardam revisão do Luciano.
 
 ## Atualização 2026-12-01 (Atena)
 - [FATO] Repo oficial: `C:\dev\malha-viva`, privado, remoto `dantas-cloud-18/malha-viva`. `C:\Projetos\malha-viva` está arquivado: não usar.
