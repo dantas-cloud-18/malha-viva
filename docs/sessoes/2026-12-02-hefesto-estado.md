@@ -43,3 +43,6 @@ PAPEL: HEFESTO. Escrito antes de um `/compact`. Quem retomar não precisa do his
 
 ## Como me achar de novo
 `C:\dev\malha-viva\.worktrees\s-017` (branch `feat/s-017-observabilidade`); `git worktree list` mostra os três checkouts. Registros em `docs/testes/2026-12-02-*.md` e `docs/sessoes/`. Antes de editar após um compact: `git status --short --branch` no worktree e conferir a cabeça (`937d731` ou mais nova).
+
+## Registro: parada do compartilhamento no campo de 02/12 (confirmado pelo Luciano)
+- O Vinicius tocou em Parar às 08:33 BRT. O último lote aceito foi 08:34:21 BRT (envio de encerramento, intervalo final de 3,3 s). Logo a parada foi **manual** e coincide com o fim do teste: não houve evidência de AutoStop (LeftCorridor) no campo. A pergunta (c) da análise fica respondida; a distância de parada automática continua sem medição de campo.
