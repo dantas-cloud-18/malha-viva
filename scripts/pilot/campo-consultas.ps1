@@ -95,15 +95,36 @@ ORDER BY 1;
         foreach ($r in $reasons) { Out-Report "  motivo '$($r.Name)': $($r.Count)" }
         $ok = @($rows | Where-Object { $_.Endpoint -like '*batches' -and $_.Status -ge 200 -and $_.Status -lt 300 } | Sort-Object Ts)
         Out-Report "envios aceitos (POST batches 2xx): $($ok.Count)"
-        if ($ok.Count -ge 2) {
-            $gaps = @(for ($i = 1; $i -lt $ok.Count; $i++) { [math]::Round(($ok[$i].Ts - $ok[$i - 1].Ts).TotalSeconds, 1) })
-            $leve = @($gaps | Where-Object { $_ -gt 10 -and $_ -le 30 }).Count
-            $relev = @($gaps | Where-Object { $_ -gt 30 }).Count
-            Out-Report "intervalos entre envios aceitos (s): n=$($gaps.Count) min=$(($gaps | Measure-Object -Minimum).Minimum) max=$(($gaps | Measure-Object -Maximum).Maximum) media=$([math]::Round(($gaps | Measure-Object -Average).Average,1))"
-            Out-Report "lacunas leves (10 a 30 s): $leve ; relevantes (>30 s): $relev"
-            Out-Report '### intervalos (dados brutos: hora BRT do envio, intervalo em s desde o anterior, token_ref)'
-            for ($i = 1; $i -lt $ok.Count; $i++) {
-                Out-Report ("{0}|{1}|{2}" -f $ok[$i].Ts.ToOffset([TimeSpan]::FromHours(-3)).ToString('HH:mm:ss'), $gaps[$i - 1], $ok[$i].Ref)
+        if ($ok.Count -ge 1) {
+            # Intervalos SO dentro do mesmo token_ref (mesmo token efemero = mesma viagem/sessao de envio).
+            # A passagem de um token para outro NAO e lacuna: aparece a parte, como "troca de token".
+            $det = New-Object System.Collections.ArrayList
+            $tokens = @($ok | Group-Object Ref | ForEach-Object { [pscustomobject]@{ Ref = $_.Name; N = $_.Count; Ini = ($_.Group | Sort-Object Ts | Select-Object -First 1).Ts; Fim = ($_.Group | Sort-Object Ts | Select-Object -Last 1).Ts } } | Sort-Object Ini)
+            foreach ($g in ($ok | Group-Object Ref)) {
+                $s = @($g.Group | Sort-Object Ts)
+                for ($i = 1; $i -lt $s.Count; $i++) {
+                    [void]$det.Add([pscustomobject]@{ Ts = $s[$i].Ts; Gap = [math]::Round(($s[$i].Ts - $s[$i - 1].Ts).TotalSeconds, 1); Ref = $g.Name })
+                }
+            }
+            $det = @($det | Sort-Object Ts)
+            Out-Report '### tokens (token_ref: envios aceitos, primeiro e ultimo, hora BRT)'
+            foreach ($tk in $tokens) {
+                Out-Report ("{0}|{1}|{2}|{3}" -f $tk.Ref, $tk.N, $tk.Ini.ToOffset([TimeSpan]::FromHours(-3)).ToString('HH:mm:ss'), $tk.Fim.ToOffset([TimeSpan]::FromHours(-3)).ToString('HH:mm:ss'))
+            }
+            for ($i = 1; $i -lt $tokens.Count; $i++) {
+                $troca = [math]::Round(($tokens[$i].Ini - $tokens[$i - 1].Fim).TotalSeconds, 1)
+                Out-Report "troca de token $($tokens[$i - 1].Ref) -> $($tokens[$i].Ref): $troca s entre o ultimo envio de um e o primeiro do outro (NAO conta como lacuna)"
+            }
+            if ($det.Count -ge 1) {
+                $gaps = @($det | ForEach-Object { $_.Gap })
+                $leve = @($gaps | Where-Object { $_ -gt 10 -and $_ -le 30 }).Count
+                $relev = @($gaps | Where-Object { $_ -gt 30 }).Count
+                Out-Report "intervalos dentro do mesmo token (s): n=$($gaps.Count) min=$(($gaps | Measure-Object -Minimum).Minimum) max=$(($gaps | Measure-Object -Maximum).Maximum) media=$([math]::Round(($gaps | Measure-Object -Average).Average,1))"
+                Out-Report "lacunas leves (10 a 30 s): $leve ; relevantes (>30 s): $relev"
+                Out-Report '### intervalos (dados brutos: hora BRT do envio, intervalo em s desde o anterior do mesmo token, token_ref)'
+                foreach ($d in $det) {
+                    Out-Report ("{0}|{1}|{2}" -f $d.Ts.ToOffset([TimeSpan]::FromHours(-3)).ToString('HH:mm:ss'), $d.Gap, $d.Ref)
+                }
             }
         }
         # privacidade (C6): o log nao pode ter coordenada, token nem cabecalho
@@ -115,7 +136,9 @@ ORDER BY 1;
 
 if ($OutDir) {
     New-Item -ItemType Directory -Force $OutDir | Out-Null
-    $file = Join-Path $OutDir ("$Modo-" + (Get-Date).ToUniversalTime().ToString('yyyyMMdd-HHmmss') + '.txt')
+    # caminho absoluto: [IO.File] usa o diretorio do processo, nao o do PowerShell (um -OutDir relativo caia em C:\)
+    $outAbs = (Resolve-Path $OutDir).Path
+    $file = Join-Path $outAbs ("$Modo-" + (Get-Date).ToUniversalTime().ToString('yyyyMMdd-HHmmss') + '.txt')
     [IO.File]::WriteAllLines($file, [string[]]$report)
     Write-Host "Salvo em: $file"
 }
