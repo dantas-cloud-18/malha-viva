@@ -158,6 +158,25 @@ O arquivo de evidências só guarda **tempos e contagens**. Nenhum IP, nenhuma c
 5. Expurgo: tabela antes × depois.
 6. Recomendações para a ATENA. Termina com DECISÕES PENDENTES e PRÓXIMO PASSO.
 
+## ESTADO DOS PORTÕES (atualizado 02/12 01:50 UTC = 22:50 BRT, a partir das respostas do Hefesto, commit `d1b0242`)
+| Portão | Estado | Observação do Heimdall |
+|---|---|---|
+| G1 termo | NÃO VERIFICADO | Luciano |
+| G2 2FA e escopo do token do Gist | NÃO VERIFICADO | Luciano; **sem G2 não há teste** (D-029) |
+| G3 conta de teste, senha exclusiva | NÃO VERIFICADO | ver nota "login" abaixo |
+| G4 `da1558d` + V14 nos `oracle-*` | **OK** (Hefesto) | imagem do commit `b770f23` com `backend/` idêntico ao `da1558d`; Flyway 14 sem falhas; `session_audit` existe; health 200 pela URL pública |
+| G5 log de telemetria | **OK** (Hefesto) | linha de teste de `POST /v1/telemetry/tokens`, 201, sem coordenada nem token |
+| G6 túnel e Gist | **OK no PC; falta o print do health no celular** | Gist repontado às 01:41:08Z para o `oracle-tunnel-1` (`pharmaceutical-scale-stylish-class.trycloudflare.com`), health 200; `tunnel.ps1` e `mv-tunnel` parados; URL antiga responde 530. O print do Vinicius deve ser da **URL atual do Gist** (o Heimdall manda o endereço na hora) |
+| G7 linha de base | **FEITA 01:38Z, REFAZER na hora** | contagens: `accounts` 2 (1 ativa, 1 excluída), `devices` 5 (1 revogado), `consents` 1, `consent_events` 3, `refresh_tokens` 23, `session_audit` 3, `train_events` 72, `telemetry_points` 0, `telemetry_nonces` 0, `access_logs` 8, Flyway 14. **O Hefesto refaz imediatamente antes do LIBERADO** (`campo-consultas.ps1 -Modo baseline`) |
+| G8 relógios | NÃO VERIFICADO | Vinicius (print) e PC |
+| G9 expurgo combinado | PARCIAL | S-027 pronta para `telemetry_points`, `train_events` e `session_audit`; **falta cobrir a conta de teste** (ver Parte 5) |
+| G10 `policy_version` | **DIVERGÊNCIA CONFIRMADA** | o app 0.1.8 grava e envia `2026-11-25`; o termo diz `beta-interno-0.1`. Mudar só o servidor dá 409 e o Vini não consegue consentir; só um novo APK alinha (fora do escopo). **O consentimento ficará registrado com a versão `2026-11-25`, não com a do termo assinado.** Decisão de aceitar é da TÊMIS/Luciano |
+
+**Notas.**
+- **Login.** O app do Vinicius guarda a sessão do servidor local de 01/12 (refresh que o `oracle-backend` não conhece). Ao falar com o `oracle-backend`, o esperado é o **primeiro refresh dar `UNKNOWN` em `session_audit` e o app pedir login**. Isso **não é falha**: o Vinicius entra com a conta de teste (passo 8 da Parte 1). O `oracle-db` já tem dados do piloto de 25 e 26/11 (1 conta ativa, 72 `train_events`): o relatório deve **separar** o que é da janela do teste.
+- **Reinício do túnel (C1).** O Hefesto tem `oracle-tunnel-gist.ps1 -Restart -ConfirmRestart REINICIAR-ORACLE-TUNNEL` (reinicia só o `oracle-tunnel-1`, confere health pela URL pública e republica o Gist). **Regra de T0 (conservadora): a marca `gist_raw_estavel_3_leituras_seguidas`**, porque o raw do Gist fica até ~25 s com leituras antigas depois de publicar (esperado até ~70 s do reinício até o Gist estável). Só reinicia **depois do teste iniciado e do aviso do Heimdall**. O G6b fica **atendido** (o script republica o Gist).
+- **Ferramenta de consulta:** `scripts/pilot/campo-consultas.ps1` (somente leitura; o Hefesto executa): `-Modo baseline`, `-Modo janela -Ini -Fim`, `-Modo log -Ini -Fim` (já lista os intervalos brutos, lacunas leves e relevantes e a verificação de privacidade). Horários em UTC.
+
 ## DECIDIDO (Luciano, via Dantas, 02/12 01:34 UTC = 01/12 22:34 BRT)
 1. **Reinício do túnel do `oracle`: autorizado uma vez**, só para o C1. Quem reinicia é o **Hefesto/Luciano**, não o Heimdall (o Heimdall só mede T0). *Ressalva G6b abaixo.*
 2. **Consultas e log nos `oracle-*`: HEFESTO executa** e entrega os resultados (sem coordenadas, sem IP).
@@ -167,10 +186,11 @@ O arquivo de evidências só guarda **tempos e contagens**. Nenhum IP, nenhuma c
 **G6b (novo portão, alerta do Heimdall).** O `oracle-tunnel-1` é túnel rápido: a URL **muda a cada reinício**, e o `tunnel.ps1` só vigia o `mv-tunnel` do PC. Se o Hefesto reiniciar o `oracle-tunnel-1`, **ninguém republica o Gist** e o app não tem como achar a URL nova, e o C1 falharia **por desenho**, não por culpa do app. Antes de autorizar o reinício, o Hefesto/Luciano precisam dizer **como o Gist será atualizado** (script ou passo manual) e em quanto tempo; esse tempo entra em T0 ("o Gist já tem a URL nova"). Sem esse mecanismo, o C1 fica NÃO AVALIÁVEL (adiado, não reprova).
 
 ## DECISÕES PENDENTES
-1. **Luciano/Hefesto (G6b):** como e quem republica o Gist depois do reinício do `oracle-tunnel-1`? (URL nova a cada start.)
-2. **Luciano:** apagar também `train_events` da janela no expurgo (E3), e se o Vinicius quer apagar a conta de teste (E5)?
-3. **TÊMIS:** revisão do roteiro e do termo (controlador, contato e prazo preenchidos).
-4. **ATENA/Hefesto:** o app 0.1.8 grava qual `policy_version`? (G10)
+1. ~~G6b~~ **Atendida:** `oracle-tunnel-gist.ps1` republica o Gist; T0 = marca `gist_raw_estavel_3_leituras_seguidas`.
+2. **Luciano:** expurgo: apagar `train_events` da janela (o Hefesto entendeu que sim) **e a conta de teste: como** (pelo app, por `DELETE /v1/me` com a senha passada na hora, ou SQL que o Hefesto escreve e testa só na pilha local)? A conta de teste também é a do piloto de 26/11 ou é nova?
+3. **TÊMIS/Luciano:** aceitar a divergência de `policy_version` (`2026-11-25` gravado × `beta-interno-0.1` no termo)? Sem aceite, o consentimento do teste fica sem base documental alinhada.
+4. **TÊMIS:** revisão do roteiro e do termo (controlador, contato, prazo preenchidos).
+5. **Luciano:** G1, G2 e G3 (termo, 2FA e escopo do token, conta de teste): sem eles **ninguém sai**.
 
 ## PRÓXIMO PASSO
-TÊMIS revisa o hash do commit; Hefesto responde G6b e confirma G4, G5, G6 e G7; só então o Heimdall diz **LIBERADO** ao Vinicius.
+Hefesto refaz a linha de base (G7) imediatamente antes do LIBERADO; Luciano fecha G1 a G3 e as decisões 2 e 3; Vinicius manda o print do health em 4G da URL atual do Gist (G6); só então o Heimdall diz **LIBERADO**.
