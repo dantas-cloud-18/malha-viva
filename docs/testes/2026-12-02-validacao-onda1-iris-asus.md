@@ -20,7 +20,7 @@ Luciano autorizou seguir com o ASUS (19:29Z / 16:29 BRT), **ciente de que o rele
 ## Resultados por item
 | Item | Resultado | Medidas e observações |
 |---|---|---|
-| 1 FLAG_SECURE | pendente | |
+| 1 FLAG_SECURE | **PASSOU pela rota Entrar; rota Conta pendente (precisa de login)** | Ver seção "Item 1, execução" |
 | 5 Capturas claro/escuro | pendente | |
 | 6 Só em debug | **release: VALIDADO POR CÓDIGO** (decisão do Luciano, 16:32 BRT); debug: pendente no aparelho | Ver seção "Item 6, validação por código" abaixo |
 | 4 fps ANTES `8287c02` | pendente | |
@@ -42,3 +42,23 @@ Decisão do Luciano (19:32Z): o release é validado **por código**, sem gerar r
 | URL completa só em debug | **OK, mais restritivo que a spec** | `DiagnosticsScreen.kt:353`: debug mostra a URL; **release mostra só o tipo de endereço** (`addressKind`) e a origem, **não a URL**. A spec dizia "no release mostra URL e origem sem editar": o código **esconde a URL** no release. Desvio a favor da segurança; **ATENA/ÍRIS decidem se a spec deve ser ajustada ou se o código deve mostrar a URL** |
 | "Zerar contadores" com confirmação (existe também no release) | **OK** | `DiagnosticsScreen.kt:~405`: `AlertDialog` de confirmação |
 | **Limite desta validação** | **PENDENTE no aparelho** | o release 0.1.8 instalado é anterior ao E8; não há release com a onda 1; comportamento real do release **não foi visto em tela** |
+
+## Aparelho e instalação (16:33 a 16:35 BRT)
+- **Aparelho:** `ASUS_A001D`, Android 8.1 (SDK 27), serial `K5AXB605W822NC9`, USB. Bateria 74%, 31,7 °C. **É o aparelho do campo:** tinha o **release 0.1.8 (código 9)**, instalado em 26/11 e atualizado em 01/12 15:48.
+- **16:33:55** o release 0.1.8 foi **desinstalado** (autorizado pelo Luciano; sessão e consentimento do aparelho foram apagados).
+- **16:34:18** instalado o **debug DEPOIS `aa102d4`**: `versionName` **0.1.9**, `versionCode` **10**, `DEBUGGABLE`. APK `depois-aa102d4.apk`, 89.036.294 bytes, SHA-256 `6D0317EA7B037F7CC279260B55B34F85D13A140304E7F47A069B61E2FE98740A` (gerado no clone limpo `C:\dev\malha-viva-validacao`, com o IP da LAN só no clone e desfeito).
+- **Reinstalar o 0.1.8 do campo depois:** `malhaviva-0.1.8.apk` (75.265.704 bytes), SHA-256 `ED7FC8E5D3C792ACC787A47C6C7260396AF6BBC6F48D0964302964AB8B501F73` (conferido às 16:30). **Estado do 0.1.8: DESINSTALADO, a reinstalar.**
+
+## Item 1, execução (16:35 BRT, build DEPOIS)
+Método: `adb shell screencap` com a tela em foco. **Com `FLAG_SECURE` ativa, a captura volta vazia (0 byte); com a flag solta, a captura sai normal.** Medido por tamanho do arquivo, sem depender de olho.
+| Passo | Tela | Captura | Veredito |
+|---|---|---|---|
+| 1 | Entrar (tela sensível) | **0 byte** | **BLOQUEADO** (esperado) |
+| 2 | Diagnóstico, aberto por **pressão longa no título "Entrar"** | **216.200 bytes** | **LIBERADO** (esperado) |
+| 3 | Voltar à Entrar | **0 byte** | **BLOQUEADO de novo** (esperado: a flag voltou) |
+- **PASSOU pela rota Entrar.** A tela Diagnóstico abriu em tela cheia (Veredito "Ainda sem tentativa de envio", Envios desta sessão com 8 contadores a zero e "Último envio aceito: nenhum nesta sessão", rodapé `Testar agora` / `Copiar diagnóstico` / `Compartilhar`, botão "Voltar"); **sem coordenadas na tela**.
+- **Pendente:** a rota **Conta** (passo 4 do roteiro) exige estar logado e o backend local está fora do ar; as demais seções do Diagnóstico (Fila, Viagem, Servidor, Aparelho, Versão, Avançado) ainda **não foram lidas**: o adb caiu às 16:36 antes da rolagem.
+- **Observação:** o glifo do Veredito sem tentativa aparece como "…" (três pontos) antes do texto.
+
+## Interrupção (16:36 BRT)
+O aparelho **saiu do adb** às 16:36 (`device not found`; `adb devices` vazio): cabo/USB ou a depuração USB foi desligada/perdida. **Luciano precisa reconectar** para seguir.
