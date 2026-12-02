@@ -5,8 +5,11 @@
 #
 # Padrao = ENSAIO (so conta, nao apaga). Para apagar de verdade:
 #   .\purge-window.ps1 -From 2026-12-02T09:00:00Z -To 2026-12-02T13:00:00Z -Execute -ConfirmWindow "2026-12-02T09:00:00Z..2026-12-02T13:00:00Z"
-# Antes de apagar ele faz um pg_dump completo (a menos de -NoDump) fora do repositorio e grava um log em -LogDir.
-# O log tem so horario, operador, janela, contagens e o hash do dump: nunca o conteudo das linhas.
+# Por padrao NAO faz dump previo: o termo promete apagar, e um pg_dump do banco inteiro (hashes, access_logs com IP)
+# guardaria o que acabou de ser apagado. Exporte antes o que o relatorio precisa (campo-consultas.ps1) e so entao
+# execute. Se mesmo assim quiser a rede de seguranca, use -WithDump: o dump fica fora do repositorio e o log registra o
+# prazo de 24 h para apaga-lo (apague e registre).
+# O log tem so horario, operador, janela, contagens e (se houver) o hash do dump: nunca o conteudo das linhas.
 param(
     [Parameter(Mandatory)][string]$From,
     [Parameter(Mandatory)][string]$To,
@@ -14,7 +17,7 @@ param(
     [string]$LogDir = (Join-Path $env:USERPROFILE 'malhaviva-backups\purge-logs'),
     [switch]$Execute,
     [string]$ConfirmWindow = '',
-    [switch]$NoDump,
+    [switch]$WithDump,
     [switch]$AllowLongWindow
 )
 $ErrorActionPreference = 'Continue'
@@ -77,7 +80,7 @@ if (-not $Execute) {
 
 if ($ConfirmWindow -ne $window) { Write-Log "ABORTADO: -ConfirmWindow deve ser exatamente '$window'."; throw 'Confirmacao da janela ausente ou diferente.' }
 
-if (-not $NoDump) {
+if ($WithDump) {
     $dumpName = "pre-purge-$stamp.dump"
     docker exec $Container sh -c 'pg_dump -U "$POSTGRES_USER" -d "$POSTGRES_DB" -Fc -f /tmp/pre-purge.dump' 2>&1 | Out-Null
     if ($LASTEXITCODE) { Write-Log 'ABORTADO: pg_dump falhou, nada foi apagado.'; throw 'pg_dump falhou.' }
@@ -86,9 +89,10 @@ if (-not $NoDump) {
     docker exec $Container rm -f /tmp/pre-purge.dump 2>&1 | Out-Null
     if ($cp) { Write-Log 'ABORTADO: docker cp falhou, nada foi apagado.'; throw 'docker cp falhou.' }
     $hash = (Get-FileHash (Join-Path $LogDir $dumpName) -Algorithm SHA256).Hash
-    Write-Log "dump previo $dumpName sha256=$hash (fora do repositorio; nunca commitar)"
+    $deadline = (Get-Date).ToUniversalTime().AddHours(24).ToString('yyyy-MM-ddTHH:mm:ssZ')
+    Write-Log "dump previo $dumpName sha256=$hash (fora do repositorio; nunca commitar). PRAZO: apagar o arquivo ate $deadline e registrar"
 } else {
-    Write-Log 'dump previo PULADO (-NoDump)'
+    Write-Log 'sem dump previo (padrao): o que for apagado nao fica guardado em backup deste script'
 }
 
 # uma unica transacao (psql -1): ou apaga tudo da janela, ou nada

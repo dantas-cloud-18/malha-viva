@@ -987,7 +987,9 @@ paths:
       summary: Conceder (ou renovar) um consentimento
       description: >
         Idempotente: repetir com a mesma versão não gera novo evento. `policy_version` deve ser a vigente
-        (409 `policy_version_mismatch` se o app mostrou texto antigo). `marketing` é consentimento separado e
+        ou, durante uma transição, uma das versões anteriores que o servidor aceita
+        (`MALHAVIVA_POLICY_VERSIONS_ACCEPTED`); a versão gravada é a que o cliente enviou. Qualquer outra
+        responde 409 `policy_version_mismatch` (o app mostrou texto antigo). `marketing` é consentimento separado e
         é proibido para menores de 18 anos (403 `marketing_forbidden_for_minors`). Sem perfilamento de
         adolescentes: nenhuma finalidade os inclui.
       security:

@@ -38,6 +38,7 @@ class LgpdEnv(
     val sender: FakeSender = FakeSender(),
     limiters: AuthLimiters = AuthLimiters(RateLimiter(1000.0, 1.0), RateLimiter(1000.0, 1.0), RateLimiter(1000.0, 1.0)),
     genderEnabled: Boolean = true,
+    acceptedPolicyVersions: Set<String> = emptySet(),
 ) {
     private val clock = System::currentTimeMillis
     private val accounts = JdbcAccountRepository(ds)
@@ -54,7 +55,8 @@ class LgpdEnv(
             access,
         )
     private val accessLogs = AccessLogRepository(ds)
-    private val consents = ConsentService(JdbcConsentRepository(ds), accounts, TEST_POLICY)
+    private val consents =
+        ConsentService(JdbcConsentRepository(ds), accounts, TEST_POLICY, acceptedVersions = acceptedPolicyVersions)
     val components =
         AuthComponents(
             AuthService(

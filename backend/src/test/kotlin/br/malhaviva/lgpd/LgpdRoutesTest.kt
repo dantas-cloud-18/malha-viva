@@ -137,6 +137,49 @@ class LgpdRoutesTest : PostgresIntegrationTest() {
         }
 
     @Test
+    fun `an older policy version is accepted only while listed, and is recorded as the client sent it`() {
+        val legacy = "legada-0.1.8"
+
+        suspend fun ApplicationTestBuilder.locationItem(token: String) =
+            httpGet("/me/consents", token)
+                .json()
+                .getValue("consents")
+                .jsonArray
+                .map { it.jsonObject }
+                .first { it.text("purpose") == "location" }
+
+        authApp(LgpdEnv(ds, acceptedPolicyVersions = setOf(legacy)).components) {
+            val token = adultToken("@transicao1")
+            assertEquals(
+                HttpStatusCode.OK,
+                send(HttpMethod.Put, "/me/consents/location", token, """{"policy_version":"$legacy"}""").status,
+            )
+            val item = locationItem(token)
+            assertEquals(legacy, item.text("policy_version"), "grava a versao que o cliente enviou")
+            assertEquals(TEST_POLICY, item.text("current_policy_version"))
+            val needsReconsent =
+                item
+                    .getValue("needs_reconsent")
+                    .jsonPrimitive.content
+                    .toBoolean()
+            assertFalse(needsReconsent, "versao aceita nao pede novo aceite")
+            assertEquals(
+                HttpStatusCode.Conflict,
+                send(HttpMethod.Put, "/me/consents/location", token, """{"policy_version":"velha"}""").status,
+                "versao fora da lista continua recusada",
+            )
+        }
+        authApp(LgpdEnv(ds).components) {
+            val token = adultToken("@transicao2")
+            assertEquals(
+                HttpStatusCode.Conflict,
+                send(HttpMethod.Put, "/me/consents/location", token, """{"policy_version":"$legacy"}""").status,
+                "sem a lista, so a versao vigente vale",
+            )
+        }
+    }
+
+    @Test
     fun `revoking location keeps the account working and ingest never depends on identity`() =
         authApp(LgpdEnv(ds).components) {
             val token = adultToken("@revoga_01")

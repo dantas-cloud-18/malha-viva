@@ -102,7 +102,7 @@ class DataRightsService(
             s.grantedAt?.let { put("granted_at", it.toString()) }
             s.revokedAt?.let { put("revoked_at", it.toString()) }
             put("current_policy_version", consents.policyVersion)
-            put("needs_reconsent", s.granted && s.policyVersion != consents.policyVersion)
+            put("needs_reconsent", s.granted && !consents.accepts(s.policyVersion))
         }
 
     fun rename(

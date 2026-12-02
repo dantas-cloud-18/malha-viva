@@ -156,8 +156,16 @@ class ConsentService(
     private val accounts: AccountRepository,
     val policyVersion: String,
     private val clock: () -> Long = System::currentTimeMillis,
+    /** Versoes anteriores aceitas na transicao (ex.: o app 0.1.8 manda a antiga); vazio = so a vigente. */
+    private val acceptedVersions: Set<String> = emptySet(),
 ) {
     private fun now(): Instant = Instant.ofEpochMilli(clock())
+
+    /** A versao vigente ou uma das aceitas na transicao. */
+    fun accepts(version: String?): Boolean {
+        if (version == null) return false
+        return version == policyVersion || version in acceptedVersions
+    }
 
     fun list(accountId: UUID): List<ConsentState> {
         val byPurpose = repo.states(accountId).associateBy { it.purpose }
@@ -173,7 +181,7 @@ class ConsentService(
     ): GrantResult {
         val minor = accounts.findById(accountId)?.ageBracket != AgeBracket.ADULT
         return when {
-            version != policyVersion -> GrantResult.PolicyMismatch
+            !accepts(version) -> GrantResult.PolicyMismatch
             purpose == ConsentPurpose.MARKETING && minor -> GrantResult.MarketingForbiddenForMinors
             else -> {
                 repo.grant(accountId, purpose, version, now())

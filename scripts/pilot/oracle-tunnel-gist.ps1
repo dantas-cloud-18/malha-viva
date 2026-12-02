@@ -5,7 +5,8 @@
 #   .\oracle-tunnel-gist.ps1 -Restart -ConfirmRestart REINICIAR-ORACLE-TUNNEL
 #                                          REINICIA o oracle-tunnel-1 (a URL muda), espera a nova URL, valida o health e
 #                                          republica, imprimindo a linha do tempo (T0 = health 200 + Gist com a URL nova)
-# Credencial do Gist: variavel GH_TOKEN; se ausente, usa o login do gh (nunca imprime o token).
+# Credencial do Gist: variavel GH_TOKEN com um token SO de gist (D-029). O login do gh so com -UseGhLogin (excecao).
+# Nunca imprime o token.
 # So o oracle-tunnel-1 e tocado, e so com -Restart. O oracle-backend e o oracle-db nao sao tocados.
 param(
     [string]$GistId = 'b204155adf4433c663783be8396100d0',
@@ -14,6 +15,7 @@ param(
     [switch]$Restart,
     [string]$ConfirmRestart = '',
     [switch]$DryRun,
+    [switch]$UseGhLogin,
     [int]$WaitSeconds = 120
 )
 $ErrorActionPreference = 'Continue'
@@ -64,9 +66,15 @@ if ($DryRun) {
 }
 
 # 3) publica e confere o raw
+# D-029 (b): o token do Gist deve ter SO o escopo `gist`. O login do gh costuma ter escopos maiores (gist, read:org,
+# repo, workflow), entao NAO e usado por padrao: defina GH_TOKEN com um token so de gist. -UseGhLogin existe so como
+# excecao consciente e precisa de aceite por escrito do Luciano.
 $token = $env:GH_TOKEN
-if (-not $token) { $token = (gh auth token 2>$null) }
-if (-not $token) { throw 'Sem credencial para o Gist: defina GH_TOKEN ou faca gh auth login.' }
+if (-not $token -and $UseGhLogin) {
+    Write-Warning 'Usando o token do login do gh (escopos maiores que `gist`): excecao a D-029 (b).'
+    $token = (gh auth token 2>$null)
+}
+if (-not $token) { throw 'Sem credencial so-gist para o Gist: defina GH_TOKEN (token com apenas o escopo gist, criado pelo Luciano).' }
 $body = @{ files = @{ $File = @{ content = $content } } } | ConvertTo-Json -Depth 5 -Compress
 $headers = @{ Authorization = "Bearer $token"; 'X-GitHub-Api-Version' = '2022-11-28'; 'User-Agent' = 'oracle-tunnel-gist' }
 $r = Invoke-RestMethod -Method Patch -Uri "https://api.github.com/gists/$GistId" -Headers $headers -ContentType 'application/json' -Body ([Text.Encoding]::UTF8.GetBytes($body))
