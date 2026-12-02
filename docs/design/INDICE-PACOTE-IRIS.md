@@ -3,7 +3,7 @@
 PAPEL: ATENA. Só lista arquivos existentes; não copia conteúdo. Estado em 2026-12-02 (12:20 UTC).
 
 ## Em `docs/design/` (arquivos da ÍRIS e da MÍMIR)
-Estes três arquivos **existem na pasta principal do repositório, mas não estão versionados nesta branch** [DADO AUSENTE: não sei se foram commitados em outra branch]. Foram lidos pela ATENA e não são alterados aqui.
+Estes três arquivos **não estão nesta branch (`feat/mapa-3d-motion`)**. Em 2026-12-02 12:35 UTC a análise e o pacote da ÍRIS estão commitados na branch local `docs/iris-design-ui` (`0cb72d5`, sem push); o plano da MÍMIR aparece como arquivo não versionado na pasta principal [DADO AUSENTE: não está commitado em nenhuma branch que eu tenha conferido]. Foram lidos pela ATENA e não são alterados aqui.
 - `docs/design/2026-12-02-iris-analise-ui.md`: análise de UI da ÍRIS (achados e especificações).
 - `docs/design/2026-12-02-iris-pacote-aprovavel-mimir.md`: pacote da ÍRIS para a MÍMIR (decisões do Luciano, tokens, etapas E1 a E11, strings).
 - `docs/design/2026-12-02-mimir-plano-implementacao-ui.md`: plano de implementação da MÍMIR (ordem, dependências, esforço, riscos).

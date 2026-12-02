@@ -1,5 +1,41 @@
 # Estado do trabalho
 
+## HANDOFF 2026-12-02 (sessões novas leem só isto)
+Conferido em 2026-12-02 12:35 UTC. Só fatos gravados no repo; [INFERÊNCIA] vem marcado. Detalhes: `docs/decisoes.md`, `docs/sprint.md`.
+
+**1. Estado.** Campo de 02/12 concluído (Vinicius, 07:52 a 08:34 BRT). Fechamento: `docs/dossies/2026-12-02-fechamento-campo.md`; critérios: `docs/testes/2026-12-02-resultado-campo.md`. Causa da parada em Santa Cruz (manual ou automática): NÃO confirmada.
+
+**2. Branches e worktrees** (nenhum foi mergeado na `main`, origin `51a54c3`).
+- `feat/mapa-3d-motion` (origin `e8a5f00`): docs, sprint, decisões, estado. Só commitar por worktree separado.
+- `feat/s-017-observabilidade` (origin `5e5484d`): backend e app da S-017, S-025, S-026, S-027 e S-035 (Hefesto).
+- `feat/s-025-backup` (origin `8058227`): `scripts/backup` e teste de restauração (D-034, D-040).
+- Sem push (só local): `docs/lgpd-retencao-d044` (`71ef9e7`, Mímir, aguarda a Têmis), `docs/iris-design-ui` (`0cb72d5`, análise e pacote da Íris), `docs/argos-compactacao` (`5164545`).
+- **A pasta principal `C:\dev\malha-viva` está em `docs/iris-design-ui`** (a coordenação disse `docs/lgpd-retencao-d044`; o `git branch` mostrou `docs/iris-design-ui`). **NUNCA `git switch`/`checkout` nela: usar `git worktree`.** Worktrees: `.worktrees/atena-docs` (detached), `s-017`, `s025-backup`.
+
+**3. Decisões D-046 a D-051.**
+- D-046: conta do piloto de 25/11 preservada no expurgo; só revoga o dispositivo novo e apaga a janela.
+- D-047: reinício único do `oracle-tunnel-1` (C1) confirmado e feito; C1 passou como amostra única.
+- D-048: limiar do C3-T sobe para lacuna > 60 s com o trem em movimento.
+- D-049: S-037 fundida no E8 (a S-039 foi aprovada em 12:11 UTC, ver sprint).
+- D-050: domínio (S-023): não; custo de IA nos R$ 100: ainda não.
+- D-051: ordem de execução e mapeamento da ordem do Luciano; `oracle-*` só com ordem dele.
+
+**4. Sprint aberta (ordem da D-051).** S-018 (Portão 0, `TrackingTest` verde) primeiro; depois S-041, S-039, S-040, S-034, S-035, S-036, S-038; S-037 junto com o E8. S-028 a S-033 (UI) ficam PROPOSTO para a etapa da Íris; só o Luciano as aprova.
+
+**5. Pendências só do Luciano.** Merge na `main`; parada automática (o Vini tocou em Parar?); Bloco 3 (gravar posição bruta, S-020); domínio (não); 4 notas do Graphify para revisar; rotação do log do `oracle` e qualquer mudança em `oracle-*`; aprovar S-028 a S-033.
+
+**6. O que cada papel faz a seguir.**
+- Hefesto: seguir a ordem da D-051 a partir da S-018; sem tocar em `oracle-*` sem ordem.
+- Têmis: parecer final da S-017 e revisão dos arquivos da Mímir antes de qualquer commit deles; E8 e E9 depois.
+- Heimdall: redefinir as classes do C3-T para 60 s, fechar o C8 (expurgo) e confirmar a parada com o Vini.
+- Íris: retomar a UI só depois da S-018 e da aprovação; corrigir a frase "E1 a E4 cabem antes do reteste" (D-037).
+- Mímir: alinhar RIPD, `RETENCAO.md` e consentimento à D-044 (30 dias `train_events`, 7 dias bruto); sem commit antes da Têmis.
+- Atena: manter sprint, decisões e estado; registrar respostas do Luciano com a fonte literal; não aprovar por inferência.
+- Hugin: fechar o texto dos segredos do Gist e a análise do campo, só leitura.
+- Argos: explicar o escopo e commitar `docs/argos-compactacao`.
+
+**7. Regras fixas.** Sem merge na `main` sem ordem do Luciano. `oracle-*` só com ordem dele. Trailer D-027: commits de agentes levam `Co-Authored-By: Claude <noreply@anthropic.com>`; manuais não. Aprovação só com texto literal do Luciano (id da mensagem). Nunca `git switch` na pasta principal. Fatos separados de [INFERÊNCIA]. Sem coordenadas, IP, token ou senha em documento.
+
 ## Atualização 2026-12-02 (Atena)
 - [FATO, relatório do Hefesto, repassado pela Mímir às 12:16 UTC] `telemetry_points` = 0 foi desenho: a posição só existe em memória e o backend não grava telemetria bruta.
 - Gravar posição bruta ou não é decisão futura do Luciano (Bloco 3, S-020). Até lá, o expurgo do campo exclui `train_events` e sessões da janela (S-027), sem TTL de posição.
