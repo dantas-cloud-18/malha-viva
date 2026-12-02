@@ -50,6 +50,7 @@
     <string name="diag_trip_accuracy_none">Precisão: sem leitura</string>
 
     <string name="diag_server_url">Endereço em uso: %s</string>
+    <string name="diag_server_address">Endereço da API: %s</string>
     <string name="diag_server_origin">Origem do endereço: %s</string>
     <string name="diag_server_health">Último /v1/health: %s</string>
 
@@ -78,11 +79,11 @@
     <string name="diag_confirm">Zerar</string>
     <string name="diag_cancel">Cancelar</string>
 
-    <string name="outcome_ACCEPTED">aceito (202)</string>
-    <string name="outcome_RATE_LIMITED">limite do servidor (429)</string>
-    <string name="outcome_UNAUTHORIZED">sessão recusada (401)</string>
-    <string name="outcome_SERVER_ERROR">erro do servidor (5xx)</string>
-    <string name="outcome_REJECTED_OTHER">outra recusa</string>
-    <string name="outcome_NETWORK">falha de rede</string>
-    <string name="outcome_NO_SESSION">sem sessão de envio</string>
+    <string name="outcome_accepted">aceito (202)</string>
+    <string name="outcome_rate_limited">limite do servidor (429)</string>
+    <string name="outcome_unauthorized">sessão recusada (401)</string>
+    <string name="outcome_server_error">erro do servidor (5xx)</string>
+    <string name="outcome_rejected_other">outra recusa</string>
+    <string name="outcome_network">falha de rede</string>
+    <string name="outcome_no_session">sem sessão de envio</string>
 </resources>
