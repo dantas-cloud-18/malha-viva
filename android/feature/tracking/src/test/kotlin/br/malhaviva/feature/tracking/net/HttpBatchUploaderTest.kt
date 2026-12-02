@@ -137,6 +137,32 @@ class HttpBatchUploaderTest {
         }
 
     @Test
+    fun `uploader feeds the diagnostics counters`() =
+        runTest {
+            val http = FakeTransport({ iso(now + 6 * 3_600_000L) }, batchStatus = 429)
+            val d = UploadDiagnostics()
+            var n = 0
+            val up =
+                HttpBatchUploader(
+                    baseUrl = { "http://host:8080/" },
+                    transport = http,
+                    integrity = { "dev-integrity" },
+                    clock = { now },
+                    newNonce = { "nonce-%016d".format(n++) },
+                    diagnostics = d,
+                )
+            up.upload(batch)
+            http.batchStatus = 202
+            up.upload(batch)
+            http.failNetwork = true
+            up.upload(batch)
+            val s = d.snapshot()
+            assertEquals(1, s.rateLimited)
+            assertEquals(1, s.accepted)
+            assertEquals(1, s.network)
+        }
+
+    @Test
     fun `non 202 and network failure return false and 401 drops the token`() =
         runTest {
             val http = FakeTransport({ iso(now + 6 * 3_600_000L) }, batchStatus = 429)

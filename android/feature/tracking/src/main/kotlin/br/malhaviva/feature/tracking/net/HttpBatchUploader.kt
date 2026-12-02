@@ -26,6 +26,7 @@ fun interface IntegrityTokenProvider {
  * Envio assinado dos lotes. Token anonimo so em memoria, renovado quando faltam menos de 5 minutos.
  * Nunca registra coordenadas nem tokens em log. Lotes sao enviados em ordem (um por vez).
  */
+@Suppress("LongParameterList")
 class HttpBatchUploader(
     private val baseUrl: () -> String,
     private val transport: HttpTransport,
@@ -33,6 +34,7 @@ class HttpBatchUploader(
     private val corridor: String = CORRIDOR,
     private val clock: () -> Long = System::currentTimeMillis,
     private val newNonce: () -> String = BatchSigner::newNonce,
+    private val diagnostics: UploadDiagnostics? = null,
 ) : BatchUploader {
     private val base get() = baseUrl().trimEnd('/')
     private val lock = Mutex()
@@ -53,7 +55,11 @@ class HttpBatchUploader(
     override suspend fun upload(batch: SampleBatch): Boolean =
         lock.withLock {
             orNull {
-                val current = validSession() ?: return@orNull false
+                val current =
+                    validSession() ?: run {
+                        diagnostics?.record(UploadOutcome.NO_SESSION)
+                        return@orNull false
+                    }
                 val body = batch.toJson(current.anonEpochId, corridor).toByteArray(Charsets.UTF_8)
                 val timestamp = clock()
                 val nonce = newNonce()
@@ -67,6 +73,7 @@ class HttpBatchUploader(
                     )
                 val response = transport.execute(HttpRequest("POST", "$base/v1/telemetry/batches", headers, body))
                 val status = response.status
+                diagnostics?.record(statusOutcome(status))
                 if (status == HttpURLConnection.HTTP_UNAUTHORIZED) session = null
                 retryAfter =
                     if (status == TOO_MANY_REQUESTS) {
@@ -78,7 +85,7 @@ class HttpBatchUploader(
                         null
                     }
                 status == HttpURLConnection.HTTP_ACCEPTED
-            } ?: false
+            } ?: false.also { diagnostics?.record(UploadOutcome.NETWORK) }
         }
 
     private suspend fun validSession(): Session? {

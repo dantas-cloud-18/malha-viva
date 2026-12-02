@@ -23,6 +23,7 @@ import br.malhaviva.feature.auth.net.AccountApi
 import br.malhaviva.feature.auth.net.ApiResult
 import br.malhaviva.feature.auth.net.AuthApi
 import br.malhaviva.feature.auth.net.PrivacyApi
+import br.malhaviva.feature.tracking.TrackingEnvironment
 import br.malhaviva.feature.tracking.net.HttpBatchUploader
 import br.malhaviva.feature.tracking.net.IntegrityTokenProvider
 import br.malhaviva.feature.tracking.net.NetworkRouteProvider
@@ -155,7 +156,8 @@ object TrackingModule {
         baseUrl: ApiBaseUrlStore,
         transport: HttpTransport,
         integrity: IntegrityTokenProvider,
-    ): HttpBatchUploader = HttpBatchUploader(baseUrl::current, transport, integrity)
+    ): HttpBatchUploader =
+        HttpBatchUploader(baseUrl::current, transport, integrity, diagnostics = TrackingEnvironment.diagnostics)
 
     @Provides
     @Singleton

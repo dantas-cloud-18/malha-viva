@@ -50,7 +50,12 @@ class TrackingService : Service() {
 
     // lotes saem na ordem em que foram montados (o seq so cresce; o servidor descarta seq repetido ou menor)
     private val uploadLock = Mutex()
-    private val retry by lazy { RetryQueue(TrackingEnvironment.uploader) }
+    private val retry by lazy {
+        RetryQueue(
+            TrackingEnvironment.uploader,
+            diagnostics = TrackingEnvironment.diagnostics,
+        )
+    }
 
     /** Envia na ordem do lock; falha fica na fila de reenvio (so em memoria, ate 9 min). */
     private val sendQueued: suspend (List<SampleBatch>) -> Unit = { batches ->

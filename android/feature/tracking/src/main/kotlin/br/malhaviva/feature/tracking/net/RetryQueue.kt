@@ -19,6 +19,7 @@ import kotlin.random.Random
 class RetryQueue(
     private val uploader: BatchUploader,
     private val pause: suspend (Long) -> Unit = { delay(it) },
+    private val diagnostics: UploadDiagnostics? = null,
     private val jitter: () -> Double = { JITTER_MIN + Random.nextDouble() * (JITTER_MAX - JITTER_MIN) },
     private val clock: () -> Long = System::currentTimeMillis,
 ) {
@@ -31,8 +32,9 @@ class RetryQueue(
     /** Enfileira [batches], tenta enviar tudo em ordem e devolve quantos lotes ainda esperam. */
     suspend fun send(batches: List<SampleBatch>): Int {
         pending.addAll(batches)
-        dropExpired()
-        if (clock() < blockedUntilMs) return pending.size
+        val expired = dropExpired()
+        val burst = pending.size
+        if (clock() < blockedUntilMs) return pending.size.also { diagnostics?.queue(it, burst, expired) }
         var sentInThisCall = false
         while (pending.isNotEmpty()) {
             if (sentInThisCall) pause(REPLAY_GAP_MS)
@@ -45,7 +47,7 @@ class RetryQueue(
             pending.removeFirst()
             sentInThisCall = true
         }
-        return pending.size
+        return pending.size.also { diagnostics?.queue(it, burst, expired) }
     }
 
     private fun registerFailure() {
@@ -67,10 +69,13 @@ class RetryQueue(
         blockedUntilMs = 0L
     }
 
-    private fun dropExpired() {
+    /** Devolve quantos lotes saíram por idade ou por teto. */
+    private fun dropExpired(): Int {
+        val before = pending.size
         val limit = clock() - MAX_AGE_MS
         pending.removeAll { b -> b.samples.maxOfOrNull { it.timeMs }?.let { it < limit } ?: true }
         while (pending.size > MAX_BATCHES) pending.removeFirst()
+        return before - pending.size
     }
 
     companion object {
