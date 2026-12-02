@@ -50,6 +50,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.core.content.ContextCompat
 import br.malhaviva.core.data.net.ApiBaseUrlStore
@@ -476,10 +477,10 @@ private fun Footer(
             }
             Row(horizontalArrangement = Arrangement.spacedBy(MalhaVivaSpacing.s)) {
                 OutlinedButton(onCopy, Modifier.weight(1f).heightIn(min = 48.dp)) {
-                    Text(stringResource(R.string.diag_action_copy))
+                    Text(stringResource(R.string.diag_action_copy), textAlign = TextAlign.Center)
                 }
                 OutlinedButton(onShare, Modifier.weight(1f).heightIn(min = 48.dp)) {
-                    Text(stringResource(R.string.diag_action_share))
+                    Text(stringResource(R.string.diag_action_share), textAlign = TextAlign.Center)
                 }
             }
         }

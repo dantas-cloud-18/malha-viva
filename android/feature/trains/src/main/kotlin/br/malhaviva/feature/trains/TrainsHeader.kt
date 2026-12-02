@@ -3,12 +3,11 @@ package br.malhaviva.feature.trains
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.padding
-import androidx.compose.material3.FilterChip
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import br.malhaviva.core.designsystem.LineHeader
+import br.malhaviva.core.designsystem.MalhaVivaChip
 import br.malhaviva.core.designsystem.MalhaVivaSpacing
 import br.malhaviva.core.designsystem.RefreshIndicator
 
@@ -42,8 +41,8 @@ internal fun ViewToggle(
         Modifier.padding(horizontal = MalhaVivaSpacing.l),
         horizontalArrangement = Arrangement.spacedBy(MalhaVivaSpacing.s),
     ) {
-        FilterChip(!showMap, { onChange(false) }, { Text(stringResource(R.string.trains_view_list)) })
-        FilterChip(showMap, { onChange(true) }, { Text(stringResource(R.string.trains_view_map)) })
+        MalhaVivaChip(!showMap, { onChange(false) }, stringResource(R.string.trains_view_list))
+        MalhaVivaChip(showMap, { onChange(true) }, stringResource(R.string.trains_view_map))
     }
 }
 
@@ -57,10 +56,10 @@ internal fun DirectionChips(
         horizontalArrangement = Arrangement.spacedBy(MalhaVivaSpacing.s),
     ) {
         Direction.entries.forEach { direction ->
-            FilterChip(
+            MalhaVivaChip(
                 selected = direction == selected,
                 onClick = { onSelect(direction) },
-                label = { Text(shortDirectionLabel(direction)) },
+                label = shortDirectionLabel(direction),
             )
         }
     }

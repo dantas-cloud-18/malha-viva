@@ -11,7 +11,7 @@ internal enum class Tone(
     OK("✓"),
     WARN("!"),
     ERROR("✕"),
-    MUTED("…"),
+    MUTED("○"),
 }
 
 internal fun verdictTone(kind: VerdictKind): Tone =

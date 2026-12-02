@@ -9,7 +9,6 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
-import androidx.compose.material3.FilterChip
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -34,6 +33,7 @@ import androidx.lifecycle.LifecycleEventObserver
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import br.malhaviva.core.designsystem.CheckInButton
 import br.malhaviva.core.designsystem.EmptyState
+import br.malhaviva.core.designsystem.MalhaVivaChip
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.isActive
 import org.maplibre.android.MapLibre
@@ -236,11 +236,12 @@ private fun CameraToggle(
     modifier: Modifier = Modifier,
 ) {
     Row(modifier) {
-        FilterChip(selected = follow, onClick = onFollow, label = { Text(stringResource(R.string.trains_map_follow)) })
-        FilterChip(
+        // fundos opacos: o rotulo do mapa (ex.: BR-493) nao passa por baixo do botao
+        MalhaVivaChip(selected = follow, onClick = onFollow, label = stringResource(R.string.trains_map_follow))
+        MalhaVivaChip(
             selected = !follow,
             onClick = onOverview,
-            label = { Text(stringResource(R.string.trains_map_overview)) },
+            label = stringResource(R.string.trains_map_overview),
             modifier = Modifier.padding(start = 8.dp),
         )
     }
