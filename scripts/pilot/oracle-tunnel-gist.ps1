@@ -5,8 +5,8 @@
 #   .\oracle-tunnel-gist.ps1 -Restart -ConfirmRestart REINICIAR-ORACLE-TUNNEL
 #                                          REINICIA o oracle-tunnel-1 (a URL muda), espera a nova URL, valida o health e
 #                                          republica, imprimindo a linha do tempo (T0 = health 200 + Gist com a URL nova)
-# Credencial do Gist: variavel GH_TOKEN com um token SO de gist (D-029). O login do gh so com -UseGhLogin (excecao).
-# Nunca imprime o token.
+# Credencial do Gist: variavel GH_TOKEN (so gist, D-029; tem prioridade). Sem ela, -AceitarTokenAmplo usa o login do gh
+# (risco aceito pelo Luciano, D-041) e registra o uso em %USERPROFILE%\malhaviva-backups\gist-publish.log. Nunca imprime o token.
 # So o oracle-tunnel-1 e tocado, e so com -Restart. O oracle-backend e o oracle-db nao sao tocados.
 param(
     [string]$GistId = 'b204155adf4433c663783be8396100d0',
@@ -15,7 +15,7 @@ param(
     [switch]$Restart,
     [string]$ConfirmRestart = '',
     [switch]$DryRun,
-    [switch]$UseGhLogin,
+    [switch]$AceitarTokenAmplo,
     [int]$WaitSeconds = 120
 )
 $ErrorActionPreference = 'Continue'
@@ -66,15 +66,23 @@ if ($DryRun) {
 }
 
 # 3) publica e confere o raw
-# D-029 (b): o token do Gist deve ter SO o escopo `gist`. O login do gh costuma ter escopos maiores (gist, read:org,
-# repo, workflow), entao NAO e usado por padrao: defina GH_TOKEN com um token so de gist. -UseGhLogin existe so como
-# excecao consciente e precisa de aceite por escrito do Luciano.
+# D-029 (b) pede um token so de `gist`: se GH_TOKEN existir, ele TEM PRIORIDADE e o login do gh nao e usado.
+# D-041: o Luciano aceitou por escrito o risco do token do login do gh (escopos gist, read:org, repo, workflow). Sem
+# GH_TOKEN, o login do gh so e usado com -AceitarTokenAmplo, e o uso fica registrado no log (nunca o token).
 $token = $env:GH_TOKEN
-if (-not $token -and $UseGhLogin) {
-    Write-Warning 'Usando o token do login do gh (escopos maiores que `gist`): excecao a D-029 (b).'
+$ghLog = Join-Path $env:USERPROFILE 'malhaviva-backups\gist-publish.log'
+if ($token) {
+    Write-Host 'Credencial do Gist: GH_TOKEN (escopo do token a cargo do Luciano; D-029 b).'
+} elseif ($AceitarTokenAmplo) {
     $token = (gh auth token 2>$null)
+    if ($token) {
+        $msg = "$((Get-Date).ToUniversalTime().ToString('yyyy-MM-ddTHH:mm:ssZ')) RISCO ACEITO (D-041): publicacao no Gist $GistId com o token do login do gh (escopos amplos: gist, read:org, repo, workflow); operador=$env:USERNAME"
+        Write-Warning $msg
+        New-Item -ItemType Directory -Force (Split-Path $ghLog) | Out-Null
+        Add-Content -Path $ghLog -Value $msg
+    }
 }
-if (-not $token) { throw 'Sem credencial so-gist para o Gist: defina GH_TOKEN (token com apenas o escopo gist, criado pelo Luciano).' }
+if (-not $token) { throw 'Sem credencial para o Gist: defina GH_TOKEN (so gist, tem prioridade) ou use -AceitarTokenAmplo (D-041, login do gh).' }
 $body = @{ files = @{ $File = @{ content = $content } } } | ConvertTo-Json -Depth 5 -Compress
 $headers = @{ Authorization = "Bearer $token"; 'X-GitHub-Api-Version' = '2022-11-28'; 'User-Agent' = 'oracle-tunnel-gist' }
 $r = Invoke-RestMethod -Method Patch -Uri "https://api.github.com/gists/$GistId" -Headers $headers -ContentType 'application/json' -Body ([Text.Encoding]::UTF8.GetBytes($body))
