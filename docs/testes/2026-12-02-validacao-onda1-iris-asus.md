@@ -22,7 +22,7 @@ Luciano autorizou seguir com o ASUS (19:29Z / 16:29 BRT), **ciente de que o rele
 |---|---|---|
 | 1 FLAG_SECURE | **PASSOU pela rota Entrar; rota Conta pendente (precisa de login)** | Ver seção "Item 1, execução" |
 | 5 Capturas claro/escuro | pendente | |
-| 6 Só em debug | **release: VALIDADO POR CÓDIGO** (decisão do Luciano, 16:32 BRT); debug: pendente no aparelho | Ver seção "Item 6, validação por código" abaixo |
+| 6 Só em debug | **PASSOU: debug no aparelho; release por código** (decisão do Luciano, 16:32 BRT) | debug: Avançado com Endereço da API, Salvar, Restaurar padrão e Zerar contadores com confirmação (16:44). Release: ver "Item 6, validação por código" |
 | 4 fps ANTES `8287c02` | pendente | |
 | 4 fps DEPOIS `aa102d4` | pendente | |
 | 3 Avião e TalkBack | pendente | |
@@ -62,3 +62,17 @@ Método: `adb shell screencap` com a tela em foco. **Com `FLAG_SECURE` ativa, a 
 
 ## Interrupção (16:36 BRT)
 O aparelho **saiu do adb** às 16:36 (`device not found`; `adb devices` vazio): cabo/USB ou a depuração USB foi desligada/perdida. **Luciano precisa reconectar** para seguir.
+
+## Retomada (16:41 BRT): adb de volta e backend local no ar
+- **adb:** o ASUS voltou a `device` às 16:41 depois de reconectar o cabo e autorizar a depuração USB (esteve `offline` das 16:36 às 16:41).
+- **Backend local** (do clone limpo `aa102d4`, projeto `mv-verifica`): `GET http://192.168.0.208:8080/v1/health` = 200. O próprio aparelho registrou no Diagnóstico **"Último /v1/health: 200 (OK) às 16:42:08"** pela Wi‑Fi, com origem do endereço `EMBUTIDA`.
+
+## Item 1 (cont.), Diagnóstico no debug, lido na tela (16:42 BRT)
+Seções vistas por rolagem: **Veredito** ("Ainda sem tentativa de envio"), **Envios desta sessão** (8 contadores a zero), **Fila de reenvio** (agora 0, máxima 0, última rajada 0, descartados 0), **Viagem** ("Último ponto bom: nenhum", "Precisão: sem leitura": **sem coordenadas**), **Servidor** (endereço em uso `http://192.168.0.208:8080`, origem `EMBUTIDA`, último `/v1/health` 200), **Aparelho** (Android 8.1.0, `ASUS_A001D`, aviso "Economia de bateria: o app pode ser limitado", "Localização em segundo plano: permitida"), **Versão** ("0.1.9 (código 10)"), seção **Avançado**; rodapé `Testar agora`, `Copiar diagnóstico`, `Compartilhar` fixo. **PASSOU** (cartões e rodapé conforme a spec 3.3; sem coordenadas).
+- **Pendente do item 1:** rota **Conta** (passo 4), que exige login, e a verificação com **fonte a 130%** (item 5, passo 4).
+
+## Item 6, debug no aparelho (16:44 BRT)
+`Avançado` aberto: **Endereço da API** (campo com o endereço atual), **Salvar**, **Restaurar padrão** e **Zerar contadores**. "Zerar contadores" abre confirmação (**"Zerar os contadores? Só os números desta sessão voltam a zero. Nada é enviado nem apagado no servidor."**, botões Zerar e Cancelar); **cancelei**, nada foi zerado. **Não toquei em Salvar nem em Restaurar padrão.** **PASSOU no debug.** Release: por código (seção anterior).
+
+## Próximo: item 5 e o login
+O app mostra as abas Trens, Viagem e Conta **só com sessão** e o aparelho acabou de ser reinstalado (sem login). O **login precisa ser feito pelo Luciano na tela** (conta de teste do backend local), porque a senha é dele e o aparelho está com a tela sob `FLAG_SECURE`.
