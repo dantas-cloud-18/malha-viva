@@ -21,7 +21,7 @@ Luciano autorizou seguir com o ASUS (19:29Z / 16:29 BRT), **ciente de que o rele
 | Item | Resultado | Medidas e observações |
 |---|---|---|
 | 1 FLAG_SECURE | **PASSOU pela rota Entrar; rota Conta pendente (precisa de login)** | Ver seção "Item 1, execução" |
-| 5 Capturas claro/escuro | pendente | |
+| 5 Capturas claro/escuro | **PARCIAL: Trens e Viagem capturados; chip selecionado FALHOU a regra da spec; Conta e 5 estados pendentes** | Ver seção "Item 5, execução" |
 | 6 Só em debug | **PASSOU: debug no aparelho; release por código** (decisão do Luciano, 16:32 BRT) | debug: Avançado com Endereço da API, Salvar, Restaurar padrão e Zerar contadores com confirmação (16:44). Release: ver "Item 6, validação por código" |
 | 4 fps ANTES `8287c02` | pendente | |
 | 4 fps DEPOIS `aa102d4` | pendente | |
@@ -76,3 +76,28 @@ Seções vistas por rolagem: **Veredito** ("Ainda sem tentativa de envio"), **En
 
 ## Próximo: item 5 e o login
 O app mostra as abas Trens, Viagem e Conta **só com sessão** e o aparelho acabou de ser reinstalado (sem login). O **login precisa ser feito pelo Luciano na tela** (conta de teste do backend local), porque a senha é dele e o aparelho está com a tela sob `FLAG_SECURE`.
+
+## Retomada 2 (16:52 a 16:57 BRT): login, Wi-Fi no adb e item 5
+- Login feito pelo Luciano no app (conta criada por ele; nenhuma credencial passou por mim). O adb caiu mais uma vez e voltou às 16:53; **ativei `adb tcpip 5555`** e o aparelho agora também responde por **Wi‑Fi** (`192.168.0.105:5555`), sem depender do cabo.
+- Aparelho no claro (`night: no`), fonte 1,0.
+
+## Item 5, execução (16:55 a 16:57 BRT, build DEPOIS, claro e escuro)
+Método: `adb screencap`; imagens ficam **fora do repositório** (`scratchpad\item5`). Sistema alternado com `cmd uimode night no|yes`.
+| Tela | Claro | Escuro |
+|---|---|---|
+| Trens, mapa | capturado | capturado |
+| Trens, lista | capturado | capturado |
+| Viagem | capturado | capturado |
+| **Conta** | **BLOQUEADO (`FLAG_SECURE`, 0 byte), esperado** | **BLOQUEADO** |
+- **Roxo do Material:** **nenhuma cor roxa** em nenhuma das 6 capturas (paleta verde, bordas e estados em verde/azul/cinza). **PASSOU.**
+- **Bordas dos chips não selecionados:** **visíveis** (Lista/Mapa, Para Santa Cruz/Para Central, "Ajustar bateria") nos dois temas. **PASSOU.**
+- **Chip selecionado: FALHOU a regra da spec (seção 2, linha 53).** O chip selecionado (Lista, Mapa, Para Santa Cruz) se distingue **só pelo preenchimento em tom de verde**, **sem a borda de 1,5 dp** e **sem marca (✓ ou glifo)**. A spec manda `selected` + borda + marca "não opcional" porque o preenchimento sozinho dá 1,19:1 no claro. Hoje a seleção **depende da cor**. **Candidato a correção (HEFESTO/ÍRIS).**
+- **Pílula "Ao vivo":** com **glifo (ponto azul), borda e texto em cor `text`**, nos dois temas. **PASSOU** para esse estado.
+- **5 estados da pílula distinguíveis sem cor: NÃO VERIFICADO.** Só o estado "Ao vivo" apareceu (sem trem, sem compartilhamento ativo). Precisa de trem simulado e de compartilhamento ligado para ver os demais estados e o **anel de compartilhamento a 100%**.
+- **Mapa, claro:** botão **"Visão geral" ilegível em parte**: o rótulo do mapa (`BR-493`) fica por baixo do botão translúcido e se mistura ao texto. **Achado de legibilidade (ÍRIS/HEFESTO).** "Seguir trem" legível.
+- **Tab bar:** aba ativa com **pílula e cor** (verde), nos dois temas; texto das demais legível. Contraste visual adequado no escuro (botão "Ativar compartilhamento" claro sobre fundo escuro).
+- **Fonte do sistema a 130%, tela Diagnóstico: PASSOU.** Nada cortado, os cartões quebram linha, o **rodapé fixo** (`Testar agora`, `Copiar diagnóstico`, `Compartilhar`) permanece alcançável com uma mão. Detalhe: no botão **"Copiar diagnóstico"** o texto quebra em duas linhas e fica alinhado à **esquerda**, enquanto "Compartilhar" fica centralizado (inconsistência pequena). Fonte restaurada para 1,0.
+- **Pendente do item 5:** (a) **fotos da Conta** (claro e escuro) pelo Luciano, com outro aparelho, cobrindo nome e e-mail; (b) os 5 estados da pílula e o anel, que dependem do item 4 (trem simulado) e do compartilhamento ativo.
+
+## Item 4, preparo (16:57 BRT)
+Build **ANTES `8287c02`** sendo gerado em segundo plano no clone `C:\dev\malha-viva-validacao-antes`; o **DEPOIS `aa102d4`** já está instalado.
