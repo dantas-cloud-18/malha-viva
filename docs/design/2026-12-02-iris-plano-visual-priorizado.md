@@ -83,9 +83,9 @@ A S-037 aprovada pede "hora do último aceito". [VERIFICADO] não há campo de h
 - Linhas com valor 0 ficam em `textMuted`; não-zero de falha ganha glifo e peso de fonte, **nunca só cor**. Código HTTP em texto secundário, entre parênteses.
 - Rótulos em português simples; 429 e 401 explicados em uma frase na linha ("o servidor pediu para esperar"), não só o número.
 - "Zerar contadores" em "Avançado", com confirmação ("apaga a evidência desta sessão"); contadores já zeram ao fechar o app, e a tela diz isso em uma linha.
-- "Endereço da API" só no flavor dev; no release mostra URL e origem sem editar (S-019, MÍMIR seção 6).
+- "Endereço da API" só no flavor dev; no release o cartão Servidor mostra o tipo do endereço (padrão ou salvo à mão), a origem e a saúde, sem a URL completa e sem editar; só o debug mostra a URL e o editor de endereço (S-019, MÍMIR seção 6; D-056).
 - **Sem `FLAG_SECURE`** (Luciano disse "Sim"; a TÊMIS ainda não decidiu). Se ela negar, "Copiar" vira o único caminho e é obrigatório.
-- **Texto copiado**: cabeçalho com versão, URL, origem, saúde e horário; depois as linhas de `toText()` mais "último aceito há X s" e "último resultado". **Nunca** token, coordenada, IP, e-mail, `account_id`, `device_id` nem UUID de sessão; teste automatizado de sanitização (MÍMIR seção 6, condição 1).
+- **Texto copiado**: cabeçalho com versão, tipo do endereço (no debug, a URL), origem, saúde e horário; depois as linhas de `toText()` mais "último aceito há X s" e "último resultado". **Nunca** token, coordenada, IP, e-mail, `account_id`, `device_id` nem UUID de sessão; teste automatizado de sanitização (MÍMIR seção 6, condição 1).
 - Entrada: pressão longa de hoje **mais** linha "Diagnóstico" no fim da Conta. [DESCONHECIDO] o Luciano não respondeu o item 7 (visível no release); mantido o padrão.
 - Acessibilidade: alvo ≥ 48 dp, 56 dp nos primários; rótulo e papel em cada linha; fonte a 130% sem corte.
 
