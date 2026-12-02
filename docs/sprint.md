@@ -28,7 +28,7 @@
 | S-022 | Deploy 100% em Docker, para migração futura à AWS (ver D-026; antiga S-018 local) | Hefesto | PROPOSTO |
 | S-025 | Servidor pronto para teste técnico 02/12 manhã (ver docs/dossies/2026-12-02-handoff-teste-servidor.md) | Hefesto | APROVADO (Luciano, 2026-12-01 22:02 BRT) |
 | S-026 | Deploy do backend da1558d nos oracle-*: backup completo do oracle-db local fora do repo, subir só o backend, túnel intocado, health pela URL pública, rollback se falhar | Hefesto | APROVADO (Luciano, resposta "Sim" às 22:26 BRT) |
-| S-027 | Expurgo provisório do campo de 02/12: retenção de 7 dias nas variáveis do backend onde existirem e exclusão manual por janela de tempo após o teste, com log | Hefesto | PROPOSTO pela ATENA (mitigação do "não" do Luciano a sair sem expurgo); aguarda OK do Luciano |
+| S-027 | Expurgo provisório do campo de 02/12: retenção de 7 dias nas variáveis do backend onde existirem e exclusão manual por janela de tempo após o teste, com log | Hefesto | APROVADO (Luciano, resposta "Sim" às 22:28 BRT, cmsg_01Xq4q2sVdNcLy6xvVzArHro8CWkrxWBkrjAfdvhJmqmjH; mitigação proposta pela ATENA) |
 
 ## Bloqueios externos
 - Reteste Santa Cruz → Central: depois de S-017, S-019, S-020 e do domínio (previsto após 10/12). Plano reserva: build dev com URL fixa do túnel.
