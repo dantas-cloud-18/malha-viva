@@ -20,6 +20,8 @@ while ($true) {
         try {
             $c = (Invoke-WebRequest -UseBasicParsing "$GistRaw`?t=$([DateTimeOffset]::UtcNow.ToUnixTimeMilliseconds())" -TimeoutSec 8).Content | ConvertFrom-Json
             $upd = $c.updatedAt
+            # so aceita https://*.trycloudflare.com; qualquer outro host e ignorado (Gist e publico)
+            if ($c.baseUrl -notmatch '^https://[a-z0-9-]+\.trycloudflare\.com$') { throw 'baseUrl fora do padrao' }
             if (-not $inicial) { $inicial = $c.baseUrl }
             if ($c.baseUrl -ne $inicial) {
                 if ($novo -eq 0) { $marca = 'gist_novo_primeira' }

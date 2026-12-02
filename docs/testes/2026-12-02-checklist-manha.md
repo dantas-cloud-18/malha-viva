@@ -60,7 +60,7 @@ Responsável: **Hefesto**, com `scripts/pilot/preflight-campo.ps1` (somente leit
 - **Reinício único do túnel (C1), por volta de `H + 15 min`, num trecho estável (trem em movimento, sem queda de sinal nos últimos 5 min):**
   1. Eu aviso o **Vinicius**: *"Vou reiniciar o servidor de teste agora; não faça nada, só anote se o app mostrar erro."*
   2. Eu aviso o **Hefesto/Luciano** e anoto a hora do pedido.
-  3. **Hefesto executa** `oracle-tunnel-gist.ps1 -Restart -ConfirmRestart REINICIAR-ORACLE-TUNNEL` (reinicia só o `oracle-tunnel-1`, confere o health pela URL pública e republica o Gist).
+  3. **Hefesto executa** `oracle-tunnel-gist.ps1 -Restart -ConfirmRestart REINICIAR-ORACLE-TUNNEL -AceitarTokenAmplo` (**obrigatório** até o Hefesto corrigir a ordem da checagem de credencial; D-041, risco do token amplo aceito) (reinicia só o `oracle-tunnel-1`, confere o health pela URL pública e republica o Gist).
   4. **T0** = marca `gist_novo_estavel_3` (do meu monitor) e a `gist_raw_estavel_3_leituras_seguidas` (do script do Hefesto); usar a mais tardia. **T1** = primeiro `batches` 2xx depois (log). **T4G** = fim de qualquer queda de 4G **comprovada** que cubra o T0.
   5. Resultado do C1: tempo = T1 − máx(T0, T4G); ≤ 3 min = PASSA. **Com um só reinício, o C1 sai como "amostra única": indicativo, não aprovação definitiva** (a regra v2 pede 2 de 3).
 - Abortar se: health falhar > 10 min; túnel não voltar em 10 min após o reinício; qualquer pedido para mexer em `oracle-backend`/`oracle-db` fora do combinado; o Vinicius pedir para parar (vale na hora).
@@ -69,8 +69,9 @@ Responsável: **Hefesto**, com `scripts/pilot/preflight-campo.ps1` (somente leit
 1. Vinicius **para dentro da estação** de Santa Cruz e manda "TERMINEI hh:mm" com print.
 2. **E1, exportar primeiro (Hefesto):** `campo-consultas.ps1 -Modo janela -Ini <UTC> -Fim <UTC> -OutDir docs\testes\evidencias-2026-12-02` e `-Modo log` na mesma janela (de **LIBERADO** até **TERMINEI + 5 min**). Eu guardo os arquivos (só tempos e contagens, sem IP nem coordenadas).
 3. **Eu confiro** o que preciso para o relatório (C0 a C9) **antes** de apagar nada.
+   **C9b (conferir agora):** com `campo-consultas.ps1 -Modo log` na janela, contar `POST /v1/telemetry/tokens` com **201** e os **`token_ref` distintos** em `batches` 2xx. **Esperado: 1 ou 2.** Excedente = **INCONCLUSIVO** (indica outro cliente ou reuso inesperado; o `oracle` roda com captcha de dev e o Gist é público).
 4. Eu mando ao Vinicius: **"pode apagar a conta"**. Ele apaga no app (Conta/Privacidade > Excluir conta, com a senha dele; o app precisa estar logado) e manda "CONTA APAGADA hh:mm" com print. A cascata leva dispositivo e sessões.
-5. **`purge-window` (Hefesto), depois da exclusão:** com `-To` (fim da janela, depois da exclusão) e **`-NoDump`** (E0: sem dump do banco inteiro; se houver dump, apagar em até 24 h e registrar). Apaga `session_audit`, `telemetry_points`, `telemetry_nonces` e **`train_events` da janela**, com log (só contagens).
+5. **`purge-window` (Hefesto), depois da exclusão:** com `-To` (fim da janela, depois da exclusão) e **sem flag (padrão sem dump)** (E0: sem dump do banco inteiro; se houver dump, apagar em até 24 h e registrar). Apaga `session_audit`, `telemetry_points`, `telemetry_nonces` e **`train_events` da janela**, com log (só contagens).
 6. **OTP do cadastro no log do `oracle-backend`** (E4b): limpar o trecho da janela ou aceitar e registrar a data de descarte do log.
 7. **Gist (E6, Luciano/Hefesto):** reapontar para a URL definitiva ou esvaziar; conferir o raw.
 8. **Histórico do Gist (eu, somente leitura):** rodar o mesmo comando do item 1 e comparar com a linha de base (5 revisões, todas de `dantas-cloud-18`). Esperado: **+1** pelo reinício do túnel (republicação) e **+1** pelo E6. **Qualquer revisão de outro autor, ou fora desses horários, torna o resultado INCONCLUSIVO** (o Gist é público e o `oracle` roda com captcha de dev).
@@ -84,7 +85,7 @@ Responsável: **Hefesto**, com `scripts/pilot/preflight-campo.ps1` (somente leit
 ## DECISÕES PENDENTES
 1. **Luciano:** combinar `H` e confirmar a disponibilidade dele para a manhã (reinício do túnel e vetos).
 2. **Luciano:** aceitar que o C1 saia como "amostra única" (1 reinício) ou autorizar até 3.
-3. **Hefesto:** entregar `preflight-campo.ps1` e o ensaio G12; confirmar `-NoDump` e o tratamento do log do OTP.
+3. **Hefesto:** entregar `preflight-campo.ps1` e o ensaio G12; confirmar que o padrão é sem dump e o tratamento do log do OTP.
 4. **Vinicius:** confirmar o horário `H` e que terá 4G e o APK 0.1.8.
 5. **TÊMIS:** revisar este checklist e o roteiro.
 
