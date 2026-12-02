@@ -158,13 +158,19 @@ O arquivo de evidências só guarda **tempos e contagens**. Nenhum IP, nenhuma c
 5. Expurgo: tabela antes × depois.
 6. Recomendações para a ATENA. Termina com DECISÕES PENDENTES e PRÓXIMO PASSO.
 
+## DECIDIDO (Luciano, via Dantas, 02/12 01:34 UTC = 01/12 22:34 BRT)
+1. **Reinício do túnel do `oracle`: autorizado uma vez**, só para o C1. Quem reinicia é o **Hefesto/Luciano**, não o Heimdall (o Heimdall só mede T0). *Ressalva G6b abaixo.*
+2. **Consultas e log nos `oracle-*`: HEFESTO executa** e entrega os resultados (sem coordenadas, sem IP).
+3. **Trajeto de 02/12: o Vinicius vem de Realengo, sentido Santa Cruz** (K = 1). *(Corrige a proposta anterior, que era o sentido inverso.)* O reteste completo Santa Cruz → Central fica para depois de 10/12.
+4. **TÊMIS revisa** este roteiro (hash do commit enviado).
+
+**G6b (novo portão, alerta do Heimdall).** O `oracle-tunnel-1` é túnel rápido: a URL **muda a cada reinício**, e o `tunnel.ps1` só vigia o `mv-tunnel` do PC. Se o Hefesto reiniciar o `oracle-tunnel-1`, **ninguém republica o Gist** e o app não tem como achar a URL nova, e o C1 falharia **por desenho**, não por culpa do app. Antes de autorizar o reinício, o Hefesto/Luciano precisam dizer **como o Gist será atualizado** (script ou passo manual) e em quanto tempo; esse tempo entra em T0 ("o Gist já tem a URL nova"). Sem esse mecanismo, o C1 fica NÃO AVALIÁVEL (adiado, não reprova).
+
 ## DECISÕES PENDENTES
-1. **Luciano:** autoriza reiniciar o túnel do `oracle` uma vez, só para C1? (D-036 diz "sem tocar no túnel": sem autorização, C1 fica NÃO AVALIÁVEL e o resto do teste segue.)
-2. **Luciano/Hefesto:** quem executa as consultas e extrai o log nos `oracle-*`, já que o Heimdall não toca neles; ou autorização de leitura nomeada.
-3. **Luciano:** trajeto e sentido. Proposta: embarque em Santa Cruz, sentido Realengo ou até onde o Vinicius for (K = 1); o reteste completo Santa Cruz → Central fica para depois de 10/12.
-4. **Luciano:** apagar também `train_events` da janela no expurgo (E3), e se o Vinicius quer apagar a conta de teste (E5)?
-5. **TÊMIS:** revisar este roteiro (o Heimdall envia o hash do commit) e o termo (controlador, contato e prazo preenchidos).
-6. **ATENA/Hefesto:** o app 0.1.8 grava qual `policy_version`? (G10)
+1. **Luciano/Hefesto (G6b):** como e quem republica o Gist depois do reinício do `oracle-tunnel-1`? (URL nova a cada start.)
+2. **Luciano:** apagar também `train_events` da janela no expurgo (E3), e se o Vinicius quer apagar a conta de teste (E5)?
+3. **TÊMIS:** revisão do roteiro e do termo (controlador, contato e prazo preenchidos).
+4. **ATENA/Hefesto:** o app 0.1.8 grava qual `policy_version`? (G10)
 
 ## PRÓXIMO PASSO
-O Heimdall avisa o hash do commit à TÊMIS; Luciano responde às decisões 1 a 4; Hefesto confirma G4, G5, G6 e G7; só então o Heimdall diz **LIBERADO** ao Vinicius.
+TÊMIS revisa o hash do commit; Hefesto responde G6b e confirma G4, G5, G6 e G7; só então o Heimdall diz **LIBERADO** ao Vinicius.
