@@ -137,13 +137,16 @@ Cada critério termina em **PASSOU / FALHOU / INCONCLUSIVO (causa) / NÃO AVALI�
 
 ## PARTE 5. Expurgo manual logo após o teste (S-027, executa o HEFESTO com o Luciano)
 
+> **ATUALIZAÇÃO 02/12 08:20 BRT (decisão do Luciano, via coordenação): a conta do piloto de 25/11 é PRESERVADA.** O Vinicius entrou na conta antiga (nenhuma conta nova foi criada, **G3 NÃO ATENDIDO**). Portanto: **o Vinicius NÃO apaga a conta** (E5 cancelado); no expurgo **só se revoga o dispositivo novo da janela e se apaga a janela do teste** (`session_audit`, `train_events`, `telemetry_*` da janela). **Não há cadastro novo, então o E4b (OTP) não se aplica.** Ordem: E1 exportar → revogar o dispositivo novo (Hefesto, só o criado na janela) → `purge-window` (sem flag, padrão sem dump). O consentimento da conta do piloto não é apagado.
+
+
 **O Heimdall não executa o expurgo nos `oracle-*`.** Ele (1) cobra a linha de base antes, (2) confere os resultados depois, com consultas só de leitura feitas pelo Hefesto ou autorizadas. O expurgo é da janela de tempo do teste (de "LIBERADO" até "TERMINEI" + 5 min), com **log** do que foi apagado (só contagens).
 
 | Passo | O que | Quem | Evidência |
 |---|---|---|---|
 | **E0** | **Dump prévio**: **não** fazer `pg_dump` do banco inteiro antes do expurgo (contradiz o termo: retém dado pessoal). Usar `purge-window` **sem flag (padrão sem dump)**, depois do E1; se um dump for inevitável, **apagá-lo em até 24 h** e registrar a hora de criação e de exclusão | Hefesto/Luciano | decisão + registro |
 | E1 | **(1º)** Exportar o que o relatório precisa (consultas 3.2 e log da janela, sem coordenadas, sem IP) para `docs/testes/evidencias-2026-12-02/` **antes** de apagar qualquer coisa | Hefesto entrega, Heimdall guarda | arquivos |
-| E5 | **(2º) Conta de teste: o próprio Vinicius a apaga pelo app** (Conta/Privacidade > Excluir conta, com a senha dele; `DELETE /v1/me`). **Exige sessão (refresh) ativa**, por isso vem **antes** de qualquer revogação de dispositivo ou sessão. A **cascata** leva `devices`, `refresh_tokens`, `consents`/`consent_events` da conta; o Hefesto confere por contagem e apaga só o que sobrar dessa conta. Ninguém mais precisa saber a senha | Vinicius + Hefesto | contagem antes × depois |
+| E5 | ~~Conta de teste apagada pelo Vinicius~~ **CANCELADO** (decisão do Luciano, 08:20 BRT): a conta é a do piloto de 25/11 e é preservada. Em vez disso: **revogar o dispositivo novo da janela** (Hefesto), depois do E1 e antes do `purge-window` | Hefesto | contagem de `devices` antes × depois |
 | E2/E3 | **(3º)** `purge-window` com **`-To` depois da exclusão da conta**: apagar `session_audit`, `telemetry_points`, `telemetry_nonces` e outros dados de posição da janela, e **`train_events` da janela** (decidido apagar; são derivados, sem identidade), com log (só contagens) | Hefesto | contagem antes/depois |
 | E4 | ~~Revogar/apagar o dispositivo manualmente~~ **REMOVIDO** (a exclusão da conta já leva o dispositivo e as sessões; revogar antes quebraria o `DELETE /v1/me`) | , | , |
 | E4b | **OTP do cadastro** no log do `oracle-backend`: o código vai para o log na criação da conta. **Entra no expurgo** (limpar/rotacionar o trecho do log da janela) **ou é aceito e registrado** com a data em que o log é descartado | Hefesto/Luciano | decisão + registro |

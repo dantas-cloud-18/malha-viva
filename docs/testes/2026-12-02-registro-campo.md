@@ -60,3 +60,7 @@ Horários BRT. Só tempos e contagens.
 1. Vinicius: "INICIEI hh:mm"; relato de queda de sinal (principalmente 08:14:52 a 08:15:32); se criou conta nova ou entrou na conta antiga.
 2. Luciano: decidir o expurgo da conta (E5) dado que a conta é a do piloto de 25/11; confirmar o reinício único.
 3. Hefesto: últimos `train_events` (posição do trem) para escolher o momento do reinício.
+
+## Decisão do Luciano (08:20 BRT, 11:20Z): conta do piloto preservada
+- **G3 registrado como NÃO ATENDIDO** (não há conta nova; o Vinicius usou a conta do piloto de 25/11).
+- **Expurgo:** o Vinicius **não apaga a conta**. Só se **revoga o dispositivo novo** e se **apaga a janela do teste**. Roteiro (Parte 5, E5) e checklist (§5) atualizados. E4b (OTP) não se aplica.
