@@ -96,3 +96,6 @@ Horários UTC. Marcas do Hefesto (script `oracle-tunnel-gist.ps1`) conciliadas c
 - **Regra esperada (a confirmar pelo código, Hefesto):** 3 leituras a mais de ~150 m da linha, cerca de 2 min.
 - **Medição (Heimdall):** horário do último `batches` 2xx depois da chegada (log, pelo Hefesto) e do último `train_events`; tempo desde a descida até o último lote. **Dados do Vinicius: só a hora em que desceu e a direção em que andou, sem coordenadas.**
 - Resultado: _pendente do log_.
+
+## Informado pelo Luciano (12:11 UTC)
+- O Vinicius desceu do trem e parou o compartilhamento no mesmo horário, **08:33 BRT** (resposta "1. No mesmo horário 08:33", cmsg_01Xq4q2sVdNcLy6xvVzArHroBkud3c3ZqCsTfhXn2vhxAh; mapeamento da pergunta feito pela coordenação). Fato informado pelo Luciano. **A causa da parada (toque em Parar ou parada automática) NÃO está confirmada**: o Vinicius não confirmou se tocou em Parar.
