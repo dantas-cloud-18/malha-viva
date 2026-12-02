@@ -29,15 +29,15 @@ class TrainsMapStatusTest {
     }
 
     @Test
-    fun `live link with an old update shows the strip with the age in seconds`() {
+    fun `live link with an old update is quiet, not a lost connection`() {
         val strip = stripState(state(Link.Live, lastUpdateMs = 100_000 - STALE_AFTER_MS - 1_000))
-        assertEquals(StripState(11), strip)
+        assertEquals(StripState(11, reconnecting = false), strip)
     }
 
     @Test
     fun `reconnecting shows the strip even without any update`() {
-        assertEquals(StripState(null), stripState(state(Link.Reconnecting, lastUpdateMs = null)))
-        assertEquals(StripState(3), stripState(state(Link.Reconnecting, lastUpdateMs = 97_000)))
+        assertEquals(StripState(null, reconnecting = true), stripState(state(Link.Reconnecting, lastUpdateMs = null)))
+        assertEquals(StripState(3, reconnecting = true), stripState(state(Link.Reconnecting, lastUpdateMs = 97_000)))
     }
 
     @Test

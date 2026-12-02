@@ -60,6 +60,7 @@ import br.malhaviva.core.designsystem.MalhaVivaTheme
 import br.malhaviva.feature.tracking.TrackingBridge
 import br.malhaviva.feature.tracking.TrackingEnvironment
 import br.malhaviva.feature.tracking.net.UploadDiagnosticsSnapshot
+import br.malhaviva.feature.tracking.net.UploadOutcome
 import br.malhaviva.feature.tracking.net.Verdict
 import br.malhaviva.feature.tracking.net.VerdictKind
 import br.malhaviva.feature.tracking.net.verdictOf
@@ -278,7 +279,7 @@ private fun UploadsCard(
         val outcome = s.lastOutcome
         Line(
             if (outcome != null) {
-                stringResource(R.string.diag_last_outcome, outcomeLabel(outcome.name))
+                stringResource(R.string.diag_last_outcome, stringResource(outcomeLabelRes(outcome)))
             } else {
                 stringResource(R.string.diag_last_outcome_none)
             },
@@ -286,12 +287,17 @@ private fun UploadsCard(
     }
 }
 
-@Composable
-private fun outcomeLabel(name: String): String {
-    val context = LocalContext.current
-    val id = context.resources.getIdentifier("outcome_$name", "string", context.packageName)
-    return if (id != 0) context.getString(id) else name
-}
+/** Rotulo do resultado por `when` (nada de getIdentifier: com shrinkResources o recurso poderia ser removido). */
+private fun outcomeLabelRes(outcome: UploadOutcome): Int =
+    when (outcome) {
+        UploadOutcome.ACCEPTED -> R.string.outcome_accepted
+        UploadOutcome.RATE_LIMITED -> R.string.outcome_rate_limited
+        UploadOutcome.UNAUTHORIZED -> R.string.outcome_unauthorized
+        UploadOutcome.SERVER_ERROR -> R.string.outcome_server_error
+        UploadOutcome.REJECTED_OTHER -> R.string.outcome_rejected_other
+        UploadOutcome.NETWORK -> R.string.outcome_network
+        UploadOutcome.NO_SESSION -> R.string.outcome_no_session
+    }
 
 @Composable
 private fun QueueCard(s: UploadDiagnosticsSnapshot) {
@@ -343,7 +349,12 @@ private fun ServerCard(
     health: String,
 ) {
     Card(stringResource(R.string.diag_card_server)) {
-        Line(stringResource(R.string.diag_server_url, store.current()))
+        // a URL completa so aparece em build de debug; no release, so se e o padrao ou um endereco salvo a mao
+        if (BuildConfig.DEBUG) {
+            Line(stringResource(R.string.diag_server_url, store.current()))
+        } else {
+            Line(stringResource(R.string.diag_server_address, addressKind(store.origin())))
+        }
         Line(stringResource(R.string.diag_server_origin, store.origin().name))
         Line(stringResource(R.string.diag_server_health, health))
     }

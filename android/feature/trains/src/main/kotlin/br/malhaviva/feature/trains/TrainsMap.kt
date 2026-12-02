@@ -3,12 +3,14 @@ package br.malhaviva.feature.trains
 import android.content.Context
 import android.provider.Settings
 import android.widget.FrameLayout
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.FilterChip
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -107,19 +109,7 @@ internal fun TrainsMap(
         delay(MAP_LOAD_TIMEOUT_MS)
         timedOut = true
     }
-    if (mapFailed(style != null, listenerFailed, if (timedOut) MAP_LOAD_TIMEOUT_MS else 0L)) {
-        MapOffline(
-            onList = onMapUnavailable,
-            onRetry = {
-                if (retryGate.tryAcquire()) {
-                    attempt++
-                    rawMap?.let(loadStyle)
-                }
-            },
-            modifier = modifier,
-        )
-        return
-    }
+    val failed = mapFailed(style != null, listenerFailed, if (timedOut) MAP_LOAD_TIMEOUT_MS else 0L)
     val m = map
     val s = style
     if (m != null && s != null) AnimateTrains(LoadedMap(m, s, overlay), line, views, direction, follow)
@@ -130,16 +120,31 @@ internal fun TrainsMap(
                 overlay?.let { o -> f.addView(o.view) }
             }
         })
-        CameraToggle(
-            follow = follow,
-            onFollow = { follow = true },
-            onOverview = {
-                follow = false
-                map?.let { fitLine(it, path) }
-            },
-            // canto esquerdo: o direito e da bussola do MapLibre quando o mapa gira
-            modifier = Modifier.align(Alignment.TopStart).padding(8.dp),
-        )
+        if (failed) {
+            // o MapView segue composto por tras do erro: o "Tentar agora" recarrega o estilo numa view ainda anexada
+            MapOffline(
+                onList = onMapUnavailable,
+                onRetry = {
+                    if (retryGate.tryAcquire()) {
+                        attempt++
+                        rawMap?.let(loadStyle)
+                    }
+                },
+                modifier = Modifier.matchParentSize().background(MaterialTheme.colorScheme.surface),
+            )
+        }
+        if (!failed) {
+            CameraToggle(
+                follow = follow,
+                onFollow = { follow = true },
+                onOverview = {
+                    follow = false
+                    map?.let { fitLine(it, path) }
+                },
+                // canto esquerdo: o direito e da bussola do MapLibre quando o mapa gira
+                modifier = Modifier.align(Alignment.TopStart).padding(8.dp),
+            )
+        }
     }
 }
 
