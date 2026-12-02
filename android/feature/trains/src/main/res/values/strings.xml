@@ -30,6 +30,13 @@
     <string name="trains_view_list">Lista</string>
     <string name="trains_view_map">Mapa</string>
     <string name="trains_map_unavailable">Mapa indisponível para esta linha.</string>
+    <string name="trains_map_offline_title">Não foi possível carregar o mapa</string>
+    <string name="trains_map_offline_message">Você ainda acompanha os trens pela lista. Verifique sua conexão.</string>
+    <string name="trains_map_offline_action">Ver lista</string>
+    <string name="trains_map_offline_retry">Tentar agora</string>
+    <string name="trains_status_strip_stale">Sem conexão. Posições de há %1$d s.</string>
+    <string name="trains_status_strip_no_data">Sem conexão. Ainda sem posições recebidas.</string>
+    <string name="trains_status_strip_retry">Tentar agora</string>
     <string name="trains_map_follow">Seguir trem</string>
     <string name="trains_map_overview">Visão geral</string>
     <string name="trains_eta_now">agora</string>
