@@ -106,6 +106,17 @@ class TrainEventsTest {
     }
 
     @Test
+    fun `crossing the terminal emits only the arrival, never a departure`() {
+        val ev = pass(at(4900.0), at(5100.0))
+        assertEquals(listOf(TrainEventType.STATION_ARRIVAL), ev.map { it.type })
+        assertEquals(listOf("S3"), ev.map { it.stationId })
+        val back = LineKey("santa-cruz", Direction.SANTA_CRUZ_TO_CENTRAL)
+        val reverse = diffTrainEvents(back, listOf(at(1100.0)), listOf(at(900.0)), 20_000L, 10_000L, stations)
+        assertEquals(listOf(TrainEventType.STATION_ARRIVAL), reverse.map { it.type })
+        assertEquals(listOf("S1"), reverse.map { it.stationId })
+    }
+
+    @Test
     fun `opposite direction crosses in decreasing along`() {
         val back = LineKey("santa-cruz", Direction.SANTA_CRUZ_TO_CENTRAL)
         val ev = diffTrainEvents(back, listOf(at(3100.0)), listOf(at(2900.0)), 20_000L, 10_000L, stations)
