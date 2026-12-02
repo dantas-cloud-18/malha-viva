@@ -20,7 +20,7 @@ Data deste consolidado: 02/12 09:05 BRT (12:05Z). Fontes: registro do campo (`20
 | **C9** Isolamento | **PARCIAL, sem outro cadastro visto** | `accounts` criadas na janela: 0; `devices` criados: 1 (o do Vinicius). Sem ressalva até o fim do teste |
 | **C9b** Tokens efêmeros | **PASSOU** | 2 `POST /v1/telemetry/tokens` 201 e 2 `token_ref` distintos (esperado 1 ou 2) |
 | **C8** Expurgo | **PENDENTE** | Ordem (D-046): exportar, **revogar só o dispositivo novo**, `purge-window` sem flag; **conta do piloto preservada** |
-| Parada automática em Santa Cruz | **PROVAVELMENTE AUTOMÁTICA (INFERIDO); confirmar com o Vinicius** | **Último lote 2xx às 08:34:21 BRT; sem envio há 17,9 min às 08:52:15.** Último `train_events` 08:29:55 (`STATION_ARRIVAL` e `STATION_DEPARTURE` em `santa-cruz`); total 87. **Parada 4 min 26 s depois da chegada** (08:29:55 → 08:34:21). O log **não diz** se foi automática; como o Vinicius não ia tocar em PARAR e saiu a pé, é compatível com a regra esperada (3 leituras a > ~150 m da linha, ~2 min, mais o tempo de descer e andar). **Falta:** hora da descida e confirmação de que não tocou em PARAR |
+| Parada automática em Santa Cruz | **INCONCLUSIVO (falta saber se o Vinicius tocou em PARAR e a hora da descida)** | **Último lote 2xx às 08:34:21 BRT; sem envio há 17,9 min às 08:52:15.** Chegada em `santa-cruz` 08:29:55 (último `train_events`; total 87). **Relato (Luciano, 09:06 BRT): o Vinicius "terminou às 08:33"**, sem dizer se foi a descida, o toque em PARAR ou o fim do teste. Tempos: chegada → 08:33 = **3 min 05 s**; 08:33 → último lote = **~1 min 21 s**; chegada → último lote = **4 min 26 s**. **Se 08:33 foi PARAR:** o último lote 81 s depois seria um resíduo longo (o esperado seria o envio final quase imediato), logo **não** seria parada automática. **Se 08:33 foi a descida:** o app parou ~81 s depois, **mais rápido que os ~2 min esperados** (3 leituras a > ~150 m da linha), mas não impossível (as leituras podem ter começado antes). **Não dá para afirmar parada automática.** Falta uma pergunta: "Você tocou em PARAR? A que horas desceu do trem?" |
 
 ## Falhas de processo (do lado do teste, não do app)
 1. **LIBERADO ausente:** o teste começou às 08:12 sem o meu LIBERADO e sem portões verificados por mim (G3, G6, G8, G11, G7, G12).
@@ -61,3 +61,7 @@ Divergência de `policy_version` (app `2026-11-25` × termo `beta-interno-0.2`);
 
 ## PRÓXIMO PASSO
 O Hefesto entrega o log completo; o Heimdall fecha C0 (se vier o INICIEI), C3-T, parada automática e C8, e atualiza este arquivo.
+
+## Relato do Luciano (09:06 BRT, repassado pela coordenação)
+- **"Ele terminou às 08:33."** Registrado. Não especifica descida, PARAR ou fim do teste (ver linha da parada acima).
+- **"Estão todas aprovadas."** **Não está claro o que foi aprovado** (decisões, critérios ou entregas). **Não tratei como aprovação de critério ou de reclassificação.** Peço à coordenação que diga o que foi aprovado, se for o caso de mudar algum resultado.
