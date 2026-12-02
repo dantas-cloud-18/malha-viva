@@ -135,3 +135,7 @@ Com o login feito (Luciano), a rota **Conta** foi verificada pelo mesmo método 
 **Estado do aparelho e do ambiente ao fechar:**
 - **ASUS `ASUS_A001D`:** com o **debug DEPOIS 0.1.9 (código 10) instalado e logado** (conta do Luciano). **O release 0.1.8 do campo continua DESINSTALADO**; reinstalar com `malhaviva-0.1.8.apk` (SHA-256 `ED7FC8E5…501F73`) **apaga** a sessão do debug (assinaturas diferentes). Tema claro e fonte 1,0 restaurados. **`adb tcpip 5555` ficou ativo** (`192.168.0.105:5555`).
 - **PC:** backend local (`mv-verifica`, clone `C:\dev\malha-viva-validacao`) **ainda no ar** na 8080; clones `C:\dev\malha-viva-validacao` e `C:\dev\malha-viva-validacao-antes` (o IP da LAN desfeito no código) e APKs em `apks\`. Emulador encerrado.
+
+## ENCERRAMENTO (Luciano, 19:59Z / 16:59 BRT... registrado às 17:07 BRT)
+**"Feche mesmo sem as validações. Assumo o risco."** A validação da onda 1 da Íris no ASUS está **ENCERRADA com risco aceito pelo Luciano**. **Itens 4 (fps), 3 (modo avião e TalkBack) e 2 (4G e "Tentar agora") não foram executados**, assim como a Conta (foto), os 5 estados da pílula, o anel e o release em tela, como listado no "Fechamento" acima. **Não houve nenhuma regressão visível** nos itens executados (1, 6, 5 parcial), com os 4 achados para correção registrados. Nada mais será executado nesta sessão.
+- **Em aberto com o Luciano, fora desta validação:** reinstalar o **0.1.8 do campo** no ASUS (hoje com o debug 0.1.9; reinstalar apaga a sessão do debug). **Nada foi reinstalado.**
