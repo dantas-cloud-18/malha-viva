@@ -41,6 +41,7 @@ import br.malhaviva.core.designsystem.LineTimeline
 import br.malhaviva.core.designsystem.MalhaVivaSpacing
 import br.malhaviva.core.designsystem.MalhaVivaTheme
 import br.malhaviva.core.designsystem.RefreshIndicator
+import br.malhaviva.core.designsystem.StatusStrip
 import br.malhaviva.core.designsystem.StopState
 import br.malhaviva.core.designsystem.TimelineStop
 import br.malhaviva.core.designsystem.TrainMarker
@@ -100,13 +101,21 @@ fun TrainsContent(
     if (showMap && line != null) {
         Column(modifier.fillMaxWidth()) {
             ViewToggle(showMap) { showMap = it }
+            TrainsStatusStrip(state, onRetry)
             TrainsHeader(state, views, onDirection)
-            TrainsMap(line, views, state.direction, Modifier.fillMaxWidth().weight(1f))
+            TrainsMap(
+                line,
+                views,
+                state.direction,
+                Modifier.fillMaxWidth().weight(1f),
+                onMapUnavailable = { showMap = false },
+            )
         }
         return
     }
     Column(modifier.fillMaxWidth().verticalScroll(rememberScrollState())) {
         ViewToggle(showMap) { showMap = it }
+        TrainsStatusStrip(state, onRetry)
         TrainsHeader(state, views, onDirection)
         when {
             line != null -> LineContent(state, line, views, onCheckIn, onCancelCheckIn)
@@ -119,6 +128,25 @@ fun TrainsContent(
                 )
         }
     }
+}
+
+/** Faixa de status (E3), a mesma na lista e no mapa; some sozinha quando o sinal volta. */
+@Composable
+private fun TrainsStatusStrip(
+    state: TrainsState,
+    onRetry: () -> Unit,
+) {
+    val strip = stripState(state) ?: return
+    val seconds = strip.staleSeconds
+    val text =
+        when {
+            strip.reconnecting && seconds != null -> stringResource(R.string.trains_status_strip_stale, seconds)
+            strip.reconnecting -> stringResource(R.string.trains_status_strip_no_data)
+            // link vivo, sem atualizacao recente: nao afirma que a conexao caiu
+            seconds != null -> stringResource(R.string.trains_status_strip_quiet, seconds)
+            else -> stringResource(R.string.trains_status_strip_no_data)
+        }
+    StatusStrip(text, stringResource(R.string.trains_status_strip_retry), onRetry)
 }
 
 @Composable

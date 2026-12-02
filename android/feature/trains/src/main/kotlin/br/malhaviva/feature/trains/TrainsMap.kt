@@ -3,15 +3,21 @@ package br.malhaviva.feature.trains
 import android.content.Context
 import android.provider.Settings
 import android.widget.FrameLayout
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.FilterChip
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
@@ -26,6 +32,9 @@ import androidx.compose.ui.viewinterop.AndroidView
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleEventObserver
 import androidx.lifecycle.compose.LocalLifecycleOwner
+import br.malhaviva.core.designsystem.CheckInButton
+import br.malhaviva.core.designsystem.EmptyState
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.isActive
 import org.maplibre.android.MapLibre
 import org.maplibre.android.maps.MapLibreMap
@@ -40,12 +49,14 @@ private const val SOURCE_EVERY_NS = 66_000_000L
 private const val NS_PER_MS = 1_000_000L
 
 /** Mapa vetorial inclinado com a linha, as estacoes e cada trem em volume, deslizando entre as amostras. */
+@Suppress("LongMethod")
 @Composable
 internal fun TrainsMap(
     line: LineNetwork,
     views: List<TrainView>,
     direction: Direction,
     modifier: Modifier = Modifier,
+    onMapUnavailable: () -> Unit = {},
 ) {
     val path = remember(line) { line.path() }
     if (path.size < 2) {
@@ -55,27 +66,50 @@ internal fun TrainsMap(
     val context = LocalContext.current
     val mapView = rememberMapView(context)
     val overlay = rememberTrainOverlay(context)
+    var rawMap by remember { mutableStateOf<MapLibreMap?>(null) }
     var map by remember { mutableStateOf<MapLibreMap?>(null) }
     var style by remember { mutableStateOf<Style?>(null) }
     var follow by remember { mutableStateOf(true) }
+    var listenerFailed by remember { mutableStateOf(false) }
+    var attempt by remember { mutableIntStateOf(0) }
+    val retryGate = remember { RetryGate() }
+    val loadStyle: (MapLibreMap) -> Unit = { m ->
+        listenerFailed = false
+        m.setStyle(Style.Builder().fromUri(STYLE_URL)) { s ->
+            addLineLayers(s, line, path)
+            hideBuildings3d(s)
+            // com o modelo 3D, a extrusao fica so como plano B
+            if (overlay != null) s.getLayer(CARS_LAYER)?.setProperties(visibility(Property.NONE))
+            overlay?.map = m
+            fitLine(m, path)
+            map = m
+            style = s
+        }
+    }
+    DisposableEffect(mapView) {
+        // falha de carga do estilo (sem rede, servidor fora): nunca deixar o quadro vazio
+        val listener = MapView.OnDidFailLoadingMapListener { listenerFailed = true }
+        mapView.addOnDidFailLoadingMapListener(listener)
+        onDispose { mapView.removeOnDidFailLoadingMapListener(listener) }
+    }
     LaunchedEffect(mapView, line) {
         mapView.getMapAsync { m ->
             m.addOnCameraMoveStartedListener { reason ->
                 // gesto do usuario solta a camera; "Seguir trem" volta a prender
                 if (reason == MapLibreMap.OnCameraMoveStartedListener.REASON_API_GESTURE) follow = false
             }
-            m.setStyle(Style.Builder().fromUri(STYLE_URL)) { s ->
-                addLineLayers(s, line, path)
-                hideBuildings3d(s)
-                // com o modelo 3D, a extrusao fica so como plano B
-                if (overlay != null) s.getLayer(CARS_LAYER)?.setProperties(visibility(Property.NONE))
-                overlay?.map = m
-                fitLine(m, path)
-                map = m
-                style = s
-            }
+            rawMap = m
+            loadStyle(m)
         }
     }
+    // tempo limite: se o estilo nao carregar em MAP_LOAD_TIMEOUT_MS, conta como falha (reinicia a cada "Tentar agora")
+    var timedOut by remember { mutableStateOf(false) }
+    LaunchedEffect(line, attempt) {
+        timedOut = false
+        delay(MAP_LOAD_TIMEOUT_MS)
+        timedOut = true
+    }
+    val failed = mapFailed(style != null, listenerFailed, if (timedOut) MAP_LOAD_TIMEOUT_MS else 0L)
     val m = map
     val s = style
     if (m != null && s != null) AnimateTrains(LoadedMap(m, s, overlay), line, views, direction, follow)
@@ -86,17 +120,54 @@ internal fun TrainsMap(
                 overlay?.let { o -> f.addView(o.view) }
             }
         })
-        CameraToggle(
-            follow = follow,
-            onFollow = { follow = true },
-            onOverview = {
-                follow = false
-                map?.let { fitLine(it, path) }
-            },
-            // canto esquerdo: o direito e da bussola do MapLibre quando o mapa gira
-            modifier = Modifier.align(Alignment.TopStart).padding(8.dp),
-        )
+        if (failed) {
+            // o MapView segue composto por tras do erro: o "Tentar agora" recarrega o estilo numa view ainda anexada
+            MapOffline(
+                onList = onMapUnavailable,
+                onRetry = {
+                    if (retryGate.tryAcquire()) {
+                        attempt++
+                        rawMap?.let(loadStyle)
+                    }
+                },
+                modifier = Modifier.matchParentSize().background(MaterialTheme.colorScheme.surface),
+            )
+        }
+        if (!failed) {
+            CameraToggle(
+                follow = follow,
+                onFollow = { follow = true },
+                onOverview = {
+                    follow = false
+                    map?.let { fitLine(it, path) }
+                },
+                // canto esquerdo: o direito e da bussola do MapLibre quando o mapa gira
+                modifier = Modifier.align(Alignment.TopStart).padding(8.dp),
+            )
+        }
     }
+}
+
+/** Erro do mapa (E3): no lugar do quadro vazio, com saida para a lista e "Tentar agora" (1 clique por 3 s). */
+@Composable
+private fun MapOffline(
+    onList: () -> Unit,
+    onRetry: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    EmptyState(
+        title = stringResource(R.string.trains_map_offline_title),
+        message = stringResource(R.string.trains_map_offline_message),
+        modifier = modifier,
+        action = {
+            Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                CheckInButton(stringResource(R.string.trains_map_offline_action), onList)
+                TextButton(onRetry, Modifier.heightIn(min = 48.dp)) {
+                    Text(stringResource(R.string.trains_map_offline_retry))
+                }
+            }
+        },
+    )
 }
 
 /** Mapa com o estilo ja carregado (camadas da linha prontas) e, se houver, o overlay dos vagoes 3D. */
