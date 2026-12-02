@@ -72,16 +72,21 @@ $headers = @{ Authorization = "Bearer $token"; 'X-GitHub-Api-Version' = '2022-11
 $r = Invoke-RestMethod -Method Patch -Uri "https://api.github.com/gists/$GistId" -Headers $headers -ContentType 'application/json' -Body ([Text.Encoding]::UTF8.GetBytes($body))
 Mark 'gist_publicado'
 $rawUrl = ($r.files.$File.raw_url -replace '/raw/[0-9a-f]{40}/', '/raw/')
-$seen = $false
-for ($i = 0; $i -lt 20 -and -not $seen; $i++) {
+# O raw e eventualmente consistente: em 02/12 a primeira leitura ja trouxe a URL nova, mas outras leituras seguintes
+# ainda traziam a antiga por cerca de 25 s. Por isso o T0 so vale depois de 3 leituras seguidas com a URL nova.
+$streak = 0; $first = $false
+$stableDeadline = [DateTimeOffset]::UtcNow.AddSeconds(120)
+while ($streak -lt 3 -and [DateTimeOffset]::UtcNow -lt $stableDeadline) {
+    $hit = $false
     try {
-        $got = (Invoke-WebRequest "${rawUrl}?t=$([DateTimeOffset]::UtcNow.ToUnixTimeMilliseconds())" -UseBasicParsing -TimeoutSec 8).Content
-        if ($got -match [regex]::Escape($url)) { $seen = $true }
+        $got = (Invoke-WebRequest "${rawUrl}?t=$([DateTimeOffset]::UtcNow.ToUnixTimeMilliseconds())&n=$([guid]::NewGuid().ToString('N'))" -UseBasicParsing -TimeoutSec 8).Content
+        if ($got -match [regex]::Escape($url)) { $hit = $true }
     } catch { }
-    if (-not $seen) { Start-Sleep -Milliseconds 700 }
+    if ($hit) { if (-not $first) { $first = $true; Mark 'gist_raw_primeira_leitura_com_url_nova' }; $streak++ } else { $streak = 0 }
+    if ($streak -lt 3) { Start-Sleep -Seconds 2 }
 }
-if (-not $seen) { throw 'O raw do Gist ainda nao mostra a URL nova.' }
-Mark 'gist_raw_ja_mostra_a_url_nova  (= T0 do C1)'
+if ($streak -lt 3) { throw 'O raw do Gist nao ficou estavel com a URL nova em 120 s.' }
+Mark 'gist_raw_estavel_3_leituras_seguidas  (= T0 conservador do C1)'
 
 $first = $t.Values | Select-Object -First 1
 Write-Host ''
