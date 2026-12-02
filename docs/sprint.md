@@ -26,6 +26,7 @@
 | S-024 | D-029: confirmar 2FA na conta dona do Gist e escopo do token só `gist`, antes do reteste | Luciano | PROPOSTO |
 | S-021 | Backup diário do Postgres (obrigatório, ver D-026; antiga S-017 local) | Hefesto | PROPOSTO |
 | S-022 | Deploy 100% em Docker, para migração futura à AWS (ver D-026; antiga S-018 local) | Hefesto | PROPOSTO |
+| S-025 | Servidor pronto para teste técnico 02/12 manhã (ver docs/dossies/2026-12-02-handoff-teste-servidor.md) | Hefesto | APROVADO (Luciano, 2026-12-01 22:02 BRT) |
 
 ## Bloqueios externos
 - Reteste Santa Cruz → Central: depois de S-017, S-019, S-020 e do domínio (previsto após 10/12). Plano reserva: build dev com URL fixa do túnel.
