@@ -32,22 +32,33 @@ class RetryQueue(
     /** Enfileira [batches], tenta enviar tudo em ordem e devolve quantos lotes ainda esperam. */
     suspend fun send(batches: List<SampleBatch>): Int {
         pending.addAll(batches)
-        val expired = dropExpired()
+        var expired = dropExpired()
         val burst = pending.size
         if (clock() < blockedUntilMs) return pending.size.also { diagnostics?.queue(it, burst, expired) }
         var sentInThisCall = false
-        while (pending.isNotEmpty()) {
-            if (sentInThisCall) pause(REPLAY_GAP_MS)
-            val ok = runCatching { uploader.upload(pending.first()) }.getOrDefault(false)
-            if (!ok) {
-                registerFailure()
-                break
+        var go = true
+        while (go && pending.isNotEmpty()) {
+            if (sentInThisCall) {
+                pause(REPLAY_GAP_MS)
+                // a pausa e o tempo de envio envelhecem os lotes: reavalia a idade antes de cada upload
+                expired += dropExpired()
             }
-            failures = 0
-            pending.removeFirst()
-            sentInThisCall = true
+            go = pending.isNotEmpty() && attempt(pending.first())
+            sentInThisCall = sentInThisCall || go
         }
         return pending.size.also { diagnostics?.queue(it, burst, expired) }
+    }
+
+    /** Tenta o lote da frente; sucesso o tira da fila e zera o recuo, falha registra o recuo. */
+    private suspend fun attempt(batch: SampleBatch): Boolean {
+        val ok = runCatching { uploader.upload(batch) }.getOrDefault(false)
+        if (ok) {
+            failures = 0
+            pending.removeFirst()
+        } else {
+            registerFailure()
+        }
+        return ok
     }
 
     private fun registerFailure() {

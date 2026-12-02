@@ -64,6 +64,26 @@ class UploadDiagnosticsTest {
         }
 
     @Test
+    fun `blocked backoff cycle still reports the queue to the diagnostics`() =
+        runTest {
+            val d = UploadDiagnostics()
+            val uploader =
+                object : BatchUploader {
+                    override suspend fun upload(batch: SampleBatch) = false
+
+                    override fun retryAfterMs(): Long = 5_000
+                }
+            val queue = RetryQueue(uploader, pause = {}, diagnostics = d, jitter = { 1.0 }) { now }
+            queue.send(listOf(batch(1)))
+            // bloqueado pelo Retry-After: este ciclo nao tenta enviar, mas a fila nova aparece no diagnostico
+            queue.send(listOf(batch(2), batch(3)))
+            val s = d.snapshot()
+            assertEquals(3, s.queueSize)
+            assertEquals(3, s.maxQueueSize)
+            assertEquals(3, s.lastBurst)
+        }
+
+    @Test
     fun `text export has only counts`() {
         val d = UploadDiagnostics()
         d.record(UploadOutcome.RATE_LIMITED)

@@ -150,6 +150,18 @@ class RetryQueueTest {
         }
 
     @Test
+    fun `a batch that ages past the limit during the replay burst is dropped before its upload`() =
+        runTest {
+            // pausa de 2 s por lote: o terceiro lote (a 8 min 59 s) passa de 9 min enquanto espera a vez
+            val q = RetryQueue(uploader, pause = { now += it }, jitter = { 1.0 }) { now }
+            uploader.failWhen = { true }
+            q.send(listOf(batch(1, now - 100), batch(2, now - 100), batch(3, now - RetryQueue.MAX_AGE_MS + 3_000)))
+            uploader.failWhen = { false }
+            assertEquals(0, q.send(emptyList()))
+            assertEquals(listOf(1, 2), uploader.uploaded)
+        }
+
+    @Test
     fun `retry after from the server blocks new attempts until it passes`() =
         runTest {
             uploader.failWhen = { true }

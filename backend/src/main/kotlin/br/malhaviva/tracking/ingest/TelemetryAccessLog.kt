@@ -43,7 +43,7 @@ object Slf4jTelemetryAccessLog : TelemetryAccessLog {
     }
 }
 
-private fun BatchStats?.toLogFields() =
+internal fun BatchStats?.toLogFields() =
     this?.let { " samples=$samples accepted=$accepted delay_ms=${delayMs ?: -1}" }.orEmpty()
 
 /** Prefixo curto do SHA-256 do bearer; nao reversivel e nunca o token. */

@@ -74,6 +74,30 @@ class TelemetryAccessLogTest {
         }
 
     @Test
+    fun `campos do lote no log sao so contagens e ficam depois do reason`() {
+        assertEquals(" samples=3 accepted=2 delay_ms=1500", BatchStats(3, 2, 1_500).toLogFields())
+        assertEquals(" samples=2 accepted=0 delay_ms=-1", BatchStats(2, 0, null).toLogFields())
+        assertEquals("", (null as BatchStats?).toLogFields())
+    }
+
+    @Test
+    fun `429 da ingestao envia Retry-After`() =
+        testApplication {
+            store.put(TelemetryToken("tok-1", key, "epoch-1", now + 600_000))
+            val corridor = PolylineCorridor(listOf(-22.9 to -43.2, -22.9 to -43.1))
+            val tight = IngestLimiters(perToken = RateLimiter(1.0, 0.0001))
+            val ingestor = BatchIngestor(store, corridor, LiveHub(clock = { now }), limiters = tight, clock = { now })
+            application {
+                install(ContentNegotiation) { json() }
+                routing { route("/v1") { ingestRoutes(ingestor, accessLog = { entries += it }) } }
+            }
+            assertEquals(HttpStatusCode.Accepted, send(validBatch()).status)
+            val limited = send(validBatch())
+            assertEquals(HttpStatusCode.TooManyRequests, limited.status)
+            assertEquals("5", limited.headers[HttpHeaders.RetryAfter])
+        }
+
+    @Test
     fun `lote recusado nao traz contagens de amostra`() =
         testApplication {
             setup()
