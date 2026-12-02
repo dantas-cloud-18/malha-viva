@@ -1,7 +1,10 @@
 package br.malhaviva.app
 
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.layout.systemBarsPadding
@@ -9,6 +12,7 @@ import androidx.compose.material3.NavigationBar
 import androidx.compose.material3.NavigationBarItem
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
@@ -18,6 +22,8 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.unit.dp
 import br.malhaviva.core.data.net.ApiBaseUrlStore
 import br.malhaviva.core.data.net.HealthProbe
 import br.malhaviva.feature.auth.AuthEntry
@@ -62,29 +68,35 @@ fun AppRoot(
     health: HealthProbe,
 ) {
     val session by sessionState.collectAsState()
-    var showServer by rememberSaveable { mutableStateOf(false) }
-    if (showServer) ServerDialog(server, health) { showServer = false }
+    var showDiagnostics by rememberSaveable { mutableStateOf(false) }
+    var selectedTab by rememberSaveable { mutableIntStateOf(Tab.Trains.ordinal) }
     LaunchedEffect(session) {
         if (session == SessionState.LoggedOut && auth.state.value.screen in SESSION_SCREENS) {
             auth.act(AuthIntent.SessionLost)
         }
     }
-    if (session == SessionState.LoggedIn) {
-        MainShell(auth, flows, tracking, trains) { showServer = true }
+    // A tela de diagnostico ENTRA NO LUGAR do conteudo (nao por cima): a tela sensivel que estava por baixo sai da
+    // composicao e solta o FLAG_SECURE, para o print e o "Copiar diagnostico" funcionarem.
+    if (showDiagnostics) {
+        DiagnosticsScreen(server, health) { showDiagnostics = false }
+    } else if (session == SessionState.LoggedIn) {
+        MainShell(auth, flows, tracking, trains, selectedTab, { selectedTab = it }) { showDiagnostics = true }
     } else {
-        AuthEntry(auth, flows, Modifier.systemBarsPadding(), onTitleLongPress = { showServer = true })
+        AuthEntry(auth, flows, Modifier.systemBarsPadding(), onTitleLongPress = { showDiagnostics = true })
     }
 }
 
+@Suppress("LongParameterList")
 @Composable
 private fun MainShell(
     auth: AuthViewModel,
     flows: AuthFlows,
     tracking: TrackingViewModel,
     trains: TrainsViewModel,
-    onServerSettings: () -> Unit,
+    selected: Int,
+    onSelect: (Int) -> Unit,
+    onDiagnostics: () -> Unit,
 ) {
-    var selected by rememberSaveable { mutableIntStateOf(Tab.Trains.ordinal) }
     Scaffold(
         contentWindowInsets = WindowInsets(0, 0, 0, 0),
         bottomBar = {
@@ -92,7 +104,7 @@ private fun MainShell(
                 TABS.forEach { tab ->
                     NavigationBarItem(
                         selected = selected == tab.ordinal,
-                        onClick = { selected = tab.ordinal },
+                        onClick = { onSelect(tab.ordinal) },
                         icon = {},
                         label = { Text(tab.label) },
                     )
@@ -104,9 +116,27 @@ private fun MainShell(
             when (Tab.entries[selected]) {
                 Tab.Trains -> TrainsScreen(trains, Modifier.statusBarsPadding())
                 Tab.Trip -> TrackingScreen(tracking, Modifier.statusBarsPadding())
-                Tab.Account ->
-                    AuthEntry(auth, flows, Modifier.statusBarsPadding(), onTitleLongPress = onServerSettings)
+                Tab.Account -> AccountTab(auth, flows, onDiagnostics)
                 Tab.Catalog -> CatalogScreen()
+            }
+        }
+    }
+}
+
+/** Conta, com a linha "Diagnostico" no fim so em builds de teste (debug); no release so o toque longo no titulo. */
+@Composable
+private fun AccountTab(
+    auth: AuthViewModel,
+    flows: AuthFlows,
+    onDiagnostics: () -> Unit,
+) {
+    Column(Modifier.statusBarsPadding()) {
+        Box(Modifier.weight(1f)) {
+            AuthEntry(auth, flows, Modifier, onTitleLongPress = onDiagnostics)
+        }
+        if (BuildConfig.DEBUG) {
+            TextButton(onDiagnostics, Modifier.fillMaxWidth().heightIn(min = 48.dp)) {
+                Text(stringResource(R.string.diag_entry))
             }
         }
     }
