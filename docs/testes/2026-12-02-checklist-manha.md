@@ -18,6 +18,7 @@ Responsável: **Hefesto**, com `scripts/pilot/preflight-campo.ps1` (somente leit
 - [ ] `GET {URL do Gist}/v1/health` = 200 (G6, lado do PC).
 - [ ] **Gist aponta para a URL do `oracle-tunnel-1`**; `tunnel.ps1` e `mv-tunnel` parados (G6).
 - [ ] Log `br.malhaviva.telemetry.access` ativo (G5).
+- [ ] **Preflight do Gist/túnel com `-DryRun -AceitarTokenAmplo`** (`oracle-tunnel-gist.ps1`): ensaia a achada da URL e o health, **sem gravar nada**; manter essa flag no preflight da manhã.
 - [ ] **G12:** ensaio do expurgo de `train_events` (`purge-window`) numa pilha descartável, com contagem antes e depois.
 - [ ] **Gist, linha de base do histórico (eu mesmo, API pública, somente leitura):** hoje (02/12 ~02:45Z) são **5 revisões, todas de `dantas-cloud-18`** (a última, 01:41:03Z). Registrar a contagem na hora.
   ```powershell
@@ -60,7 +61,7 @@ Responsável: **Hefesto**, com `scripts/pilot/preflight-campo.ps1` (somente leit
 - **Reinício único do túnel (C1), por volta de `H + 15 min`, num trecho estável (trem em movimento, sem queda de sinal nos últimos 5 min):**
   1. Eu aviso o **Vinicius**: *"Vou reiniciar o servidor de teste agora; não faça nada, só anote se o app mostrar erro."*
   2. Eu aviso o **Hefesto/Luciano** e anoto a hora do pedido.
-  3. **Hefesto executa** `oracle-tunnel-gist.ps1 -Restart -ConfirmRestart REINICIAR-ORACLE-TUNNEL -AceitarTokenAmplo` (**obrigatório** até o Hefesto corrigir a ordem da checagem de credencial; D-041, risco do token amplo aceito) (reinicia só o `oracle-tunnel-1`, confere o health pela URL pública e republica o Gist).
+  3. **Hefesto executa** `oracle-tunnel-gist.ps1 -Restart -ConfirmRestart REINICIAR-ORACLE-TUNNEL -AceitarTokenAmplo` (**obrigatório**: não há `GH_TOKEN` de escopo `gist`, só o token amplo, cujo risco foi aceito, D-041) (reinicia só o `oracle-tunnel-1`, confere o health pela URL pública e republica o Gist).
   4. **T0** = marca `gist_novo_estavel_3` (do meu monitor) e a `gist_raw_estavel_3_leituras_seguidas` (do script do Hefesto); usar a mais tardia. **T1** = primeiro `batches` 2xx depois (log). **T4G** = fim de qualquer queda de 4G **comprovada** que cubra o T0.
   5. Resultado do C1: tempo = T1 − máx(T0, T4G); ≤ 3 min = PASSA. **Com um só reinício, o C1 sai como "amostra única": indicativo, não aprovação definitiva** (a regra v2 pede 2 de 3).
 - Abortar se: health falhar > 10 min; túnel não voltar em 10 min após o reinício; qualquer pedido para mexer em `oracle-backend`/`oracle-db` fora do combinado; o Vinicius pedir para parar (vale na hora).
