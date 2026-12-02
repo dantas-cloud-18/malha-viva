@@ -14,16 +14,38 @@ class ContrastTest {
         return (hi + 0.05f) / (lo + 0.05f)
     }
 
+    private fun atLeast(
+        what: String,
+        min: Float,
+        a: Color,
+        b: Color,
+    ) {
+        val ratio = contrast(a, b)
+        assertTrue("$what: contraste $ratio < $min", ratio >= min)
+    }
+
     private fun check(colors: MalhaVivaColors) {
         val s = colors.status
         val text = listOf(colors.primary, colors.text, colors.textMuted)
         val status = listOf(s.onTime, s.delayed, s.interrupted, s.noSignal, s.lowConfidence)
-        (text + status).forEach {
-            val ratio = contrast(it, colors.surface)
-            assertTrue("contraste $ratio < 4.5", ratio >= TEXT_MIN)
-        }
-        assertTrue(contrast(colors.accent, colors.surface) >= GRAPHIC_MIN)
-        assertTrue(contrast(colors.live, colors.surface) >= GRAPHIC_MIN)
+        (text + status).forEach { atLeast("texto/estado sobre surface", TEXT_MIN, it, colors.surface) }
+        atLeast("accent", GRAPHIC_MIN, colors.accent, colors.surface)
+        atLeast("live", GRAPHIC_MIN, colors.live, colors.surface)
+        checkTokensOfE1(colors)
+    }
+
+    /** E1 (S-028): papeis novos de superficie, contorno, selecao e texto de destaque. */
+    private fun checkTokensOfE1(c: MalhaVivaColors) {
+        atLeast("outline/surface", GRAPHIC_MIN, c.outline, c.surface)
+        atLeast("outline/surfaceRaised", GRAPHIC_MIN, c.outline, c.surfaceRaised)
+        atLeast("onSelected/selected", TEXT_MIN, c.onSelected, c.selected)
+        atLeast("textMuted/surface", TEXT_MIN, c.textMuted, c.surface)
+        atLeast("textMuted/surfaceRaised", TEXT_MIN, c.textMuted, c.surfaceRaised)
+        atLeast("accentText/surface", TEXT_MIN, c.accentText, c.surface)
+        atLeast("accentText/surfaceRaised", TEXT_MIN, c.accentText, c.surfaceRaised)
+        atLeast("noSignal/surface", TEXT_MIN, c.status.noSignal, c.surface)
+        // texto sempre em `text` sobre o cartao elevado
+        atLeast("text/surfaceRaised", TEXT_MIN, c.text, c.surfaceRaised)
     }
 
     @Test
