@@ -1,5 +1,10 @@
 # Estado do trabalho
 
+## Atualização 2026-12-02 (Atena)
+- [FATO, relatório do Hefesto, repassado pela Mímir às 12:16 UTC] `telemetry_points` = 0 foi desenho: a posição só existe em memória e o backend não grava telemetria bruta.
+- Gravar posição bruta ou não é decisão futura do Luciano (Bloco 3, S-020). Até lá, o expurgo do campo exclui `train_events` e sessões da janela (S-027), sem TTL de posição.
+- `train_events` no banco: 30 dias (D-044); o backup exclui os dados (D-040).
+
 ## Atualização 2026-12-01 (Atena)
 - [FATO] Repo oficial: `C:\dev\malha-viva`, privado, remoto `dantas-cloud-18/malha-viva`. `C:\Projetos\malha-viva` está arquivado: não usar.
 - [FATO] Branch `feat/mapa-3d-motion`, HEAD `38eab29` no início desta consolidação, árvore limpa e em sincronia com `origin`.
