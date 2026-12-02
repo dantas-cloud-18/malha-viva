@@ -9,7 +9,7 @@ Substituir o valor de cada `<string>` existente, sem mudar a chave nem os argume
 ```xml
 <string name="tracking_notification_text">Compartilhando sua posição, sem login e sem ligação com sua conta.</string>
 <string name="tracking_disclosure_anonymous">Os dados vão com um código da viagem, sem login e sem ligação com sua conta. Com poucos testadores, a equipe pode reconhecer quem está no trem. A Cloudflare, que leva o tráfego até nós, vê o IP de toda conexão.</string>
-<string name="tracking_disclosure_delete">Neste teste, as posições ficam só na memória do servidor e não são gravadas no banco. Se isso mudar, o prazo máximo será de 7 dias, e só depois de você aceitar de novo.</string>
+<string name="tracking_disclosure_delete">Neste teste, as posições ficam só na memória do servidor e não são gravadas no banco. Se isso mudar, o prazo máximo será de 7 dias, e só depois de você aceitar de novo. Os eventos do trem que saem da sua viagem (trem, estação e horário) ficam até 30 dias.</string>
 <string name="tracking_disclosure_trim">Estamos testando um corte do começo e do fim da viagem. Ainda não garantimos esse corte: comece e pare o compartilhamento dentro da estação.</string>
 ```
 
@@ -23,6 +23,8 @@ Substituir o valor de cada `<string>` existente, sem mudar a chave nem os argume
 ```xml
 <string name="auth_gender_hint">Só para estatísticas agregadas, sem mostrar dados individuais. Nunca aparece para outras pessoas e não é usado junto com a sua localização nem com as suas viagens. Você pode mudar ou apagar depois em Privacidade e meus dados.</string>
 ```
+
+**Status:** TÊMIS aprovou os textos (02/12, via coordenação) com 1 ajuste obrigatório, já aplicado em `tracking_disclosure_delete`: eventos do trem derivados da viagem (`train_events`) ficam até 30 dias (D-044; o termo já lista). Para `tracking_disclosure_trim` vale a versão **sem promessa** (sem 300 m e sem exceção de 250 m); a variante com 250 m abaixo fica descartada.
 
 ## 2. Por que cada texto ficou assim (evidência)
 | Chave | Mudança | Base |
