@@ -65,7 +65,7 @@ Os itens 3 e 4 deixaram dados **sintéticos** na pilha, que eu não apaguei (apa
 5. O log da subida tem uma linha `ERROR` esperada do captcha de teste ("NoopCaptchaVerifier ativo") e um `WARN` de recuperação sem provedor de SMS/e-mail (fail-closed). Não são falhas.
 
 ## DECISÕES PENDENTES
-1. **Parar a exposição pública atual?** Recomendo parar o `tunnel.ps1`/`mv-tunnel` e o servidor antigo da 8080 (reversível: sobem de novo) e esvaziar o Gist, já que não há teste de campo antes do termo M3, da S-019, da S-020 e do domínio (D-033, D-029). Não fiz porque não foi pedido.
+1. **[ATUALIZAÇÃO 2026-12-01 22:30 BRT: o Luciano mandou o túnel e o Gist ficarem como estão para o campo de amanhã; nada foi parado.]** **Parar a exposição pública atual?** (pergunta original) Recomendo parar o `tunnel.ps1`/`mv-tunnel` e o servidor antigo da 8080 (reversível: sobem de novo) e esvaziar o Gist, já que não há teste de campo antes do termo M3, da S-019, da S-020 e do domínio (D-033, D-029). Não fiz porque não foi pedido.
 2. **Limpar os dados sintéticos da pilha** (`down -v` e `up.ps1`) antes de usá-la amanhã cedo, ou deixá-los? Recomendo limpar na hora de usar, não antes.
 3. **Porta da pilha nova:** ficou 8081 para não derrubar a 8080 antiga; ligar a 8080 depende da decisão 1.
 4. **Regra de firewall da 8081** (administrador): só necessária se algum dia houver outro aparelho. Sem 2º computador, não criar.
