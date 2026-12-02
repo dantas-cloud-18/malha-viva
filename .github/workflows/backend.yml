@@ -4,7 +4,7 @@ on:
     paths: ['backend/**', '.github/workflows/backend.yml']
   push:
     branches: [main, 'feat/**']
-    paths: ['backend/**']
+    paths: ['backend/**', '.github/workflows/backend.yml']
 jobs:
   check:
     runs-on: ubuntu-latest
