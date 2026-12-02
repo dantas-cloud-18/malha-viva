@@ -70,6 +70,9 @@ fun interface RouteProvider {
 /** Envio do lote; false significa falha. A implementacao real e `net.HttpBatchUploader`. */
 interface BatchUploader {
     suspend fun upload(batch: SampleBatch): Boolean
+
+    /** Espera pedida pelo servidor (`Retry-After`) na ultima falha, em ms; nulo se nao houve pedido. */
+    fun retryAfterMs(): Long? = null
 }
 
 object NoopBatchUploader : BatchUploader {

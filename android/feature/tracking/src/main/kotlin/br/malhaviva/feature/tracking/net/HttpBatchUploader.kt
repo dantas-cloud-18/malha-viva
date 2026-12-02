@@ -38,6 +38,11 @@ class HttpBatchUploader(
     private val lock = Mutex()
     private var session: Session? = null
 
+    @Volatile
+    private var retryAfter: Long? = null
+
+    override fun retryAfterMs(): Long? = retryAfter
+
     private class Session(
         val token: String,
         val signingKey: String,
@@ -60,8 +65,18 @@ class HttpBatchUploader(
                         "X-Nonce" to nonce,
                         "X-Signature" to BatchSigner.signature(current.signingKey, timestamp, nonce, body),
                     )
-                val status = transport.execute(HttpRequest("POST", "$base/v1/telemetry/batches", headers, body)).status
+                val response = transport.execute(HttpRequest("POST", "$base/v1/telemetry/batches", headers, body))
+                val status = response.status
                 if (status == HttpURLConnection.HTTP_UNAUTHORIZED) session = null
+                retryAfter =
+                    if (status == TOO_MANY_REQUESTS) {
+                        response.headers["retry-after"]
+                            ?.trim()
+                            ?.toLongOrNull()
+                            ?.times(MS_PER_S)
+                    } else {
+                        null
+                    }
                 status == HttpURLConnection.HTTP_ACCEPTED
             } ?: false
         }
@@ -112,6 +127,8 @@ class HttpBatchUploader(
     companion object {
         const val CORRIDOR = "RAMAL_SANTA_CRUZ"
         const val REFRESH_MARGIN_MS = 5 * 60_000L
+        private const val TOO_MANY_REQUESTS = 429
+        private const val MS_PER_S = 1_000L
     }
 }
 

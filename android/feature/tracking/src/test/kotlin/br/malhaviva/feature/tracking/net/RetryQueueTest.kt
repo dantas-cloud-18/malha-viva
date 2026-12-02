@@ -12,8 +12,13 @@ class RetryQueueTest {
         val uploaded = mutableListOf<Int>()
         var failWhen: (Int) -> Boolean = { false }
         var throwWhen: (Int) -> Boolean = { false }
+        var retryAfter: Long? = null
+        var attempts = 0
+
+        override fun retryAfterMs(): Long? = retryAfter
 
         override suspend fun upload(batch: SampleBatch): Boolean {
+            attempts++
             val id = batch.samples.first().seq
             if (throwWhen(id)) error("rede caiu")
             if (failWhen(id)) return false
@@ -24,7 +29,8 @@ class RetryQueueTest {
 
     private val uploader = FakeUploader()
     private var now = NOW
-    private val queue = RetryQueue(uploader) { now }
+    private val pauses = mutableListOf<Long>()
+    private val queue = RetryQueue(uploader, pause = { pauses += it }, jitter = { 1.0 }) { now }
 
     private fun batch(
         id: Int,
@@ -130,6 +136,64 @@ class RetryQueueTest {
             uploader.throwWhen = { false }
             assertEquals(0, queue.send(emptyList()))
             assertEquals(listOf(1, 2), uploader.uploaded)
+        }
+
+    @Test
+    fun `replay burst is spaced and the first batch is not delayed`() =
+        runTest {
+            uploader.failWhen = { true }
+            queue.send(listOf(batch(1), batch(2), batch(3)))
+            uploader.failWhen = { false }
+            assertEquals(0, queue.send(emptyList()))
+            assertEquals(listOf(1, 2, 3), uploader.uploaded)
+            assertEquals(listOf(RetryQueue.REPLAY_GAP_MS, RetryQueue.REPLAY_GAP_MS), pauses)
+        }
+
+    @Test
+    fun `retry after from the server blocks new attempts until it passes`() =
+        runTest {
+            uploader.failWhen = { true }
+            uploader.retryAfter = 3_000
+            queue.send(listOf(batch(1)))
+            assertEquals(1, uploader.attempts)
+
+            uploader.failWhen = { false }
+            now += 2_999
+            assertEquals(2, queue.send(listOf(batch(2))))
+            assertEquals(1, uploader.attempts)
+
+            now += 1
+            assertEquals(0, queue.send(emptyList()))
+            assertEquals(listOf(1, 2), uploader.uploaded)
+        }
+
+    @Test
+    fun `repeated failures back off exponentially up to the cap and success resets it`() =
+        runTest {
+            uploader.failWhen = { true }
+            queue.send(listOf(batch(1)))
+            // 1a falha: sem recuo (o proximo ciclo de 5 s tenta de novo)
+            queue.send(emptyList())
+            assertEquals(2, uploader.attempts)
+            // 2a falha: recua 5 s
+            now += 4_999
+            queue.send(emptyList())
+            assertEquals(2, uploader.attempts)
+            now += 1
+            queue.send(emptyList())
+            assertEquals(3, uploader.attempts)
+            // 3a falha: recua 10 s
+            now += 9_999
+            queue.send(emptyList())
+            assertEquals(3, uploader.attempts)
+            now += 1
+            uploader.failWhen = { false }
+            assertEquals(0, queue.send(emptyList()))
+            // sucesso zera o recuo
+            uploader.failWhen = { true }
+            queue.send(listOf(batch(2)))
+            queue.send(emptyList())
+            assertEquals(6, uploader.attempts)
         }
 
     private companion object {

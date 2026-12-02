@@ -21,6 +21,7 @@ private class FakeTransport(
     val requests = mutableListOf<HttpRequest>()
     var tokenCalls = 0
     var failNetwork = false
+    var batchHeaders: Map<String, String> = emptyMap()
 
     override suspend fun execute(request: HttpRequest): HttpResponse {
         requests += request
@@ -33,7 +34,7 @@ private class FakeTransport(
                     """"expires_at":"${tokenExpiresAt()}"}"""
             HttpResponse(201, body)
         } else {
-            HttpResponse(batchStatus, "{}")
+            HttpResponse(batchStatus, "{}", batchHeaders)
         }
     }
 }
@@ -120,6 +121,19 @@ class HttpBatchUploaderTest {
             assertEquals(2, http.tokenCalls)
             val nonces = http.requests.filter { it.url.endsWith("batches") }.map { it.headers["X-Nonce"] }
             assertEquals(nonces.size, nonces.toSet().size)
+        }
+
+    @Test
+    fun `429 exposes the retry after in ms and the next answer clears it`() =
+        runTest {
+            val http = FakeTransport({ iso(now + 6 * 3_600_000L) }, batchStatus = 429)
+            http.batchHeaders = mapOf("retry-after" to "7")
+            val up = uploader(http)
+            assertFalse(up.upload(batch))
+            assertEquals(7_000L, up.retryAfterMs())
+            http.batchStatus = 202
+            assertTrue(up.upload(batch))
+            assertEquals(null, up.retryAfterMs())
         }
 
     @Test
