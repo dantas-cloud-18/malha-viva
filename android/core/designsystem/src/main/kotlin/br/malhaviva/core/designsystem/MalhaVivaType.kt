@@ -69,3 +69,13 @@ val TimeTextStyle =
         fontWeight = FontWeight.SemiBold,
         fontFeatureSettings = "tnum",
     )
+
+// Minutos grandes do trem (E1): Space Grotesk Bold, algarismos tabulares.
+val MinutesDisplayTextStyle =
+    TextStyle(
+        fontFamily = SpaceGroteskFamily,
+        fontSize = MalhaVivaMinutesDisplay.SIZE_SP.sp,
+        lineHeight = MalhaVivaMinutesDisplay.LINE_SP.sp,
+        fontWeight = FontWeight.Bold,
+        fontFeatureSettings = "tnum",
+    )

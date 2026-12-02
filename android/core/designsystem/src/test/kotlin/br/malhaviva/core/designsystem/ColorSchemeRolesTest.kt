@@ -4,6 +4,7 @@ import androidx.compose.material3.ColorScheme
 import androidx.compose.material3.darkColorScheme
 import androidx.compose.material3.lightColorScheme
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.luminance
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test
@@ -58,6 +59,30 @@ class ColorSchemeRolesTest {
         val defaults = roles(default)
         val same = roles(mine).filter { (name, color) -> defaults.getValue(name) == color }.keys
         assertTrue("$theme: papeis na cor padrao do Material: $same", same.isEmpty())
+    }
+
+    private fun contrast(
+        a: Color,
+        b: Color,
+    ): Float {
+        val (hi, lo) = listOf(a.luminance(), b.luminance()).sortedDescending()
+        return (hi + 0.05f) / (lo + 0.05f)
+    }
+
+    private fun assertInversePairs(
+        s: ColorScheme,
+        theme: String,
+    ) {
+        val text = contrast(s.inverseOnSurface, s.inverseSurface)
+        val accent = contrast(s.inversePrimary, s.inverseSurface)
+        assertTrue("$theme: inverseOnSurface/inverseSurface $text < 4.5", text >= 4.5f)
+        assertTrue("$theme: inversePrimary/inverseSurface $accent < 3", accent >= 3f)
+    }
+
+    @Test
+    fun inverseRolesKeepReadablePairsInBothThemes() {
+        assertInversePairs(LightMalhaVivaColors.toColorScheme(dark = false), "claro")
+        assertInversePairs(DarkMalhaVivaColors.toColorScheme(dark = true), "escuro")
     }
 
     @Test
