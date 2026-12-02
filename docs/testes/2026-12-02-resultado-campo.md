@@ -64,4 +64,4 @@ O Hefesto entrega o log completo; o Heimdall fecha C0 (se vier o INICIEI), C3-T,
 
 ## Relato do Luciano (09:06 BRT, repassado pela coordenação)
 - **"Ele terminou às 08:33."** Registrado. Não especifica descida, PARAR ou fim do teste (ver linha da parada acima).
-- **"Estão todas aprovadas."** **Não está claro o que foi aprovado** (decisões, critérios ou entregas). **Não tratei como aprovação de critério ou de reclassificação.** Peço à coordenação que diga o que foi aprovado, se for o caso de mudar algum resultado.
+- **"Estão todas aprovadas."** **Esclarecido pela coordenação (09:07 BRT): a Atena entendeu como S-036, S-037 e S-038 aprovadas.** **Não muda critério nem resultado do teste.** A pergunta ao Vinicius ("tocou em PARAR? a que horas desceu?") já foi levada ao Luciano.
