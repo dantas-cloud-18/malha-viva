@@ -32,6 +32,8 @@ services:
       MALHAVIVA_DEV_CAPTCHA: ${MALHAVIVA_DEV_CAPTCHA}
       MALHAVIVA_DEV_INTEGRITY: ${MALHAVIVA_DEV_INTEGRITY}
       MALHAVIVA_MESSAGE_SENDER: ${MALHAVIVA_MESSAGE_SENDER}
+      # S-027 / D-028 (beta interno): telemetria bruta por 7 dias (o padrao do codigo e 24 h)
+      MALHAVIVA_POSITION_TTL_HOURS: "168"
     # sem "ports": so o Caddy alcanca o backend
 
   caddy:
