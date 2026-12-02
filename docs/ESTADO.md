@@ -42,6 +42,8 @@ Conferido em 2026-12-02 12:35 UTC. Só fatos gravados no repo; [INFERÊNCIA] vem
 - `train_events` no banco: 30 dias (D-044); o backup exclui os dados (D-040).
 - Graphify (informado pela coordenação, 12:21 UTC; a ATENA não verificou o índice): o índice cobre só a `main` (commit `51a54c3`, 3.797 nós); os branches `feat/` e `docs/` ficam fora até o merge.
 - 4 notas técnicas do Graphify, sem dados pessoais, aguardam revisão do Luciano.
+- [FATO, `gh api`, só leitura] PR 3 mesclado às 17:46:43Z (aberto às 17:46:16Z, head `dc8f2db`). No PR: 6 checks de segurança (5 success, zap skipped), sem Android nem backend; na `main` (`a08ec07`), depois do merge: 10 checks, todos success exceto zap (skipped), com dois `check` (17:49:49Z e 17:51:57Z; qual é Android e qual backend: [DADO AUSENTE]).
+- S-018, S-034, S-035, S-039, S-040 e S-041 FEITO por commit na `main`; S-037 parcial (contadores). CI/testes não verificados pela Atena; ressalva do Hefesto na D-053.
 
 ## Atualização 2026-12-01 (Atena)
 - [FATO] Repo oficial: `C:\dev\malha-viva`, privado, remoto `dantas-cloud-18/malha-viva`. `C:\Projetos\malha-viva` está arquivado: não usar.
