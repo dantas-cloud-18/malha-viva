@@ -1,4 +1,4 @@
-# ATENCAO: escrito em 2026-12-02 e AINDA NAO EXECUTADO (a execucao dos itens 3 e 4 da S-025 ficou com outra sessao).
+# Executado em 2026-12-02 pela sessao dos itens 3 e 4 da S-025: 7 de 7 passos (apos a correcao de "${What}:" para o PowerShell 5.1).
 # Teste de fumaca da API (S-025): health, cadastro, login, refresh (sem e com X-Auth-Reason: restore), token invalido
 # e reuso. Roda em qualquer PC com PowerShell 5.1+, contra qualquer URL (127.0.0.1 ou o IP da LAN).
 # Uso:  .\smoke.ps1 -BaseUrl http://127.0.0.1:8081
@@ -36,7 +36,7 @@ function Step([string]$Name, [scriptblock]$Body) {
     }
 }
 
-function Expect([int]$Got, [int]$Want, [string]$What) { if ($Got -ne $Want) { throw "$What: esperado HTTP $Want, veio $Got" } }
+function Expect([int]$Got, [int]$Want, [string]$What) { if ($Got -ne $Want) { throw "${What}: esperado HTTP $Want, veio $Got" } }
 
 $chars = [char[]]'abcdefghijkmnopqrstuvwxyzABCDEFGHJKLMNPQRSTUVWXYZ23456789'
 $rng = [Security.Cryptography.RandomNumberGenerator]::Create()

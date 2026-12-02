@@ -1,4 +1,4 @@
-# ATENCAO: escrito em 2026-12-02 e AINDA NAO EXECUTADO (a execucao dos itens 3 e 4 da S-025 ficou com outra sessao).
+# Executado em 2026-12-02 pela sessao dos itens 3 e 4 da S-025: 6 lotes de 5 pontos, 6 de 6 com HTTP 202.
 # GPS simulado (S-025): percorre o traçado do Ramal Santa Cruz (da API) e envia lotes assinados para
 # POST /v1/telemetry/tokens e /v1/telemetry/batches, como o app faz. Nenhum dado real: posicoes sinteticas.
 # Uso:  .\gps-sim.ps1 -BaseUrl http://127.0.0.1:8081 [-Batches 6] [-SamplesPerBatch 5] [-SpeedMps 14]
