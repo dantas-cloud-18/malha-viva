@@ -9,6 +9,7 @@ import androidx.compose.material3.darkColorScheme
 import androidx.compose.material3.lightColorScheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.ui.graphics.compositeOver
 import androidx.compose.ui.unit.dp
 
 object MalhaVivaSpacing {
@@ -48,29 +49,49 @@ fun MalhaVivaTheme(
     }
 }
 
-private fun MalhaVivaColors.toColorScheme(dark: Boolean): ColorScheme =
-    if (dark) {
-        darkColorScheme(
-            primary = primary,
-            onPrimary = surface,
-            secondary = accent,
-            background = surface,
-            onBackground = text,
-            surface = surface,
-            onSurface = text,
-            onSurfaceVariant = textMuted,
-            error = status.interrupted,
-        )
-    } else {
-        lightColorScheme(
-            primary = primary,
-            onPrimary = surface,
-            secondary = accent,
-            background = surface,
-            onBackground = text,
-            surface = surface,
-            onSurface = text,
-            onSurfaceVariant = textMuted,
-            error = status.interrupted,
-        )
-    }
+/** Parte do erro (12%) que tinge o container de erro sobre a superficie. */
+private const val ERROR_CONTAINER_ALPHA = 0.12f
+
+/**
+ * Preenche todos os papeis do Material 3 a partir dos tokens, para nenhum componente cair na cor padrao (roxa)
+ * do Material. Os valores padrao so servem de base do `copy`; o teste de papeis garante que nenhum sobra.
+ */
+internal fun MalhaVivaColors.toColorScheme(dark: Boolean): ColorScheme =
+    (if (dark) darkColorScheme() else lightColorScheme()).copy(
+        primary = primary,
+        onPrimary = surface,
+        primaryContainer = selected,
+        onPrimaryContainer = onSelected,
+        inversePrimary = accent,
+        secondary = accent,
+        onSecondary = surface,
+        secondaryContainer = selected,
+        onSecondaryContainer = onSelected,
+        tertiary = status.onTime,
+        onTertiary = surface,
+        tertiaryContainer = surfaceRaised,
+        onTertiaryContainer = text,
+        background = surface,
+        onBackground = text,
+        surface = surface,
+        onSurface = text,
+        surfaceVariant = surface,
+        onSurfaceVariant = textMuted,
+        surfaceTint = primary,
+        inverseSurface = text,
+        inverseOnSurface = surface,
+        error = status.interrupted,
+        onError = surface,
+        errorContainer = status.interrupted.copy(alpha = ERROR_CONTAINER_ALPHA).compositeOver(surface),
+        onErrorContainer = text,
+        outline = outline,
+        outlineVariant = outlineSoft,
+        scrim = scrimOverlay(dark),
+        surfaceBright = surfaceRaised,
+        surfaceDim = surface,
+        surfaceContainerLowest = surface,
+        surfaceContainerLow = surface,
+        surfaceContainer = surfaceRaised,
+        surfaceContainerHigh = surfaceRaised,
+        surfaceContainerHighest = surfaceRaised,
+    )
