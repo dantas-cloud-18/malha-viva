@@ -40,8 +40,8 @@ fun Route.ingestRoutes(
             // limite por IP antes de ler o corpo; a leitura para em MAX_BODY_BYTES + 1 (excesso nao e carregado)
             ingestor.admitIp(call.clientIp())
             val body = call.readCapped(MAX_BODY_BYTES)
-            val result = ingestor.ingest(call.toIngestRequest(body))
-            trace.done(HttpStatusCode.Accepted.value)
+            val (result, stats) = ingestor.ingestWithStats(call.toIngestRequest(body))
+            trace.done(HttpStatusCode.Accepted.value, batch = stats)
             call.respond(HttpStatusCode.Accepted, result)
         } catch (e: IngestRejected) {
             trace.done(e.status, e.title)

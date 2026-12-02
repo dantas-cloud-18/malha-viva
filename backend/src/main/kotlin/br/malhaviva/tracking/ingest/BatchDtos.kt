@@ -32,3 +32,13 @@ data class BatchResult(
     val accepted: Int,
     val rejected: Map<String, Int>,
 )
+
+/**
+ * Contagens de um lote para o log de acesso (S-040). [delayMs] e a idade da amostra aceita mais nova na chegada
+ * (nulo se nenhuma foi aceita). Nunca carrega posicao, nem o horario de uma amostra.
+ */
+data class BatchStats(
+    val samples: Int,
+    val accepted: Int,
+    val delayMs: Long?,
+)

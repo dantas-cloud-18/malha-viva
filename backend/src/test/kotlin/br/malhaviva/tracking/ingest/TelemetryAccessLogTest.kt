@@ -70,6 +70,15 @@ class TelemetryAccessLogTest {
             assertNull(entry.reason)
             assertNotNull(entry.tokenRef)
             assertTrue(entry.latencyMs >= 0)
+            assertEquals(BatchStats(samples = 1, accepted = 1, delayMs = 10_000), entry.batch)
+        }
+
+    @Test
+    fun `lote recusado nao traz contagens de amostra`() =
+        testApplication {
+            setup()
+            send("isto nao e json")
+            assertNull(entries.single().batch)
         }
 
     @Test

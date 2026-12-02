@@ -21,6 +21,8 @@ data class TelemetryAccessEntry(
     /** Titulo do Problem devolvido em 4xx/5xx; nulo em 2xx. */
     val reason: String?,
     val tokenRef: String?,
+    /** So nos lotes (S-040): contagens, sem posicao. */
+    val batch: BatchStats? = null,
 )
 
 fun interface TelemetryAccessLog {
@@ -35,10 +37,14 @@ object Slf4jTelemetryAccessLog : TelemetryAccessLog {
         // endpoint e reason vem de constantes do servidor (nunca de entrada do cliente): sem risco de injecao de linha
         val line =
             "ts=${entry.timestamp} endpoint=\"${entry.endpoint}\" status=${entry.status} " +
-                "latency_ms=${entry.latencyMs} token_ref=${entry.tokenRef} reason=\"${entry.reason.orEmpty()}\""
+                "latency_ms=${entry.latencyMs} token_ref=${entry.tokenRef} reason=\"${entry.reason.orEmpty()}\"" +
+                entry.batch.toLogFields()
         if (entry.status >= SERVER_ERROR) log.warn("{}", line) else log.info("{}", line)
     }
 }
+
+private fun BatchStats?.toLogFields() =
+    this?.let { " samples=$samples accepted=$accepted delay_ms=${delayMs ?: -1}" }.orEmpty()
 
 /** Prefixo curto do SHA-256 do bearer; nao reversivel e nunca o token. */
 internal fun tokenRef(bearer: String?): String? =
@@ -62,11 +68,12 @@ internal class AccessTrace(
     fun done(
         status: Int,
         reason: String? = null,
+        batch: BatchStats? = null,
     ) {
         if (recorded) return
         recorded = true
         val latencyMs = (System.nanoTime() - startedNs) / NANOS_PER_MS
-        sink.record(TelemetryAccessEntry(now(), endpoint, status, latencyMs, reason, ref))
+        sink.record(TelemetryAccessEntry(now(), endpoint, status, latencyMs, reason, ref, batch))
     }
 
     /** Para o `finally` da rota: se nada foi registrado ainda, houve erro inesperado (500, sem a mensagem). */
