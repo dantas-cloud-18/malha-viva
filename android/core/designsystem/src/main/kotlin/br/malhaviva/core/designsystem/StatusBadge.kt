@@ -1,6 +1,7 @@
 package br.malhaviva.core.designsystem
 
 import androidx.compose.foundation.Canvas
+import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.padding
@@ -38,11 +39,13 @@ fun StatusBadge(
     label: String,
     modifier: Modifier = Modifier,
 ) {
-    val color = MalhaVivaTheme.colors.status.colorOf(status)
+    val colors = MalhaVivaTheme.colors
+    val color = colors.status.colorOf(status)
     Row(
         modifier =
             modifier
                 .clearAndSetSemantics { contentDescription = label }
+                .background(colors.surfaceRaised, CircleShape)
                 .border(1.5.dp, color, CircleShape)
                 .padding(horizontal = MalhaVivaSpacing.s, vertical = MalhaVivaSpacing.xs),
         verticalAlignment = Alignment.CenterVertically,
@@ -50,7 +53,7 @@ fun StatusBadge(
         Canvas(Modifier.size(12.dp)) { drawGlyph(status, color) }
         Text(
             text = label,
-            color = color,
+            color = colors.text,
             style = MaterialTheme.typography.labelMedium,
             modifier = Modifier.padding(start = MalhaVivaSpacing.xs),
         )

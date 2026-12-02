@@ -46,6 +46,25 @@ class ContrastTest {
         atLeast("noSignal/surface", TEXT_MIN, c.status.noSignal, c.surface)
         // texto sempre em `text` sobre o cartao elevado
         atLeast("text/surfaceRaised", TEXT_MIN, c.text, c.surfaceRaised)
+        checkStatusPills(c)
+    }
+
+    /** E2: pilula, selo e marcador: texto em `text`; glifo e borda de cada estado >= 3:1 sobre o fundo real. */
+    private fun checkStatusPills(c: MalhaVivaColors) {
+        val s = c.status
+        listOf(
+            "onTime" to s.onTime,
+            "delayed" to s.delayed,
+            "interrupted" to s.interrupted,
+            "noSignal" to s.noSignal,
+            "lowConfidence" to s.lowConfidence,
+        ).forEach { (name, color) ->
+            atLeast("glifo $name/surfaceRaised", GRAPHIC_MIN, color, c.surfaceRaised)
+            atLeast("glifo $name/surface", GRAPHIC_MIN, color, c.surface)
+        }
+        atLeast("texto da pilula/surfaceRaised", TEXT_MIN, c.text, c.surfaceRaised)
+        atLeast("texto da pilula/surface", TEXT_MIN, c.text, c.surface)
+        atLeast("anel live/surface", GRAPHIC_MIN, c.live, c.surface)
     }
 
     @Test

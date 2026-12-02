@@ -34,9 +34,9 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 
 // Componentes da repaginacao (prototipo "Malha Viva em 3D"). Cores so dos tokens; transparencia sobre eles.
-private const val PILL_TINT = 0.12f
+private val PILL_BORDER = 1.5.dp
+private val RING_OUTLINE = 2.dp
 private const val CARD_LINE = 0.25f
-private const val RING_LINE = 0.5f
 private const val RING_GROW = 1.04f
 private const val RING_SUB = 0.8f
 private const val MAX_FACTS = 3
@@ -46,26 +46,31 @@ private const val RING_MS = 1300
 private val CardShape = RoundedCornerShape(12.dp)
 private val SheetShape = RoundedCornerShape(16.dp)
 
-/** Pilula de status do prototipo: fundo tingido, glifo e texto na cor do estado (nunca so cor). */
+/**
+ * Pilula de status (E2): fundo `surfaceRaised`, glifo e borda de 1,5 dp na cor do estado, texto SEMPRE em `text`
+ * (texto na cor do estado nao chega a 4,5:1 em todos os estados). Estado = glifo + texto, nunca so cor.
+ */
 @Composable
 fun StatusPill(
     status: TrainStatus,
     label: String,
     modifier: Modifier = Modifier,
 ) {
-    val color = MalhaVivaTheme.colors.status.colorOf(status)
+    val colors = MalhaVivaTheme.colors
+    val color = colors.status.colorOf(status)
     Row(
         modifier =
             modifier
                 .clearAndSetSemantics { contentDescription = label }
-                .background(color.copy(alpha = PILL_TINT), CircleShape)
+                .background(colors.surfaceRaised, CircleShape)
+                .border(PILL_BORDER, color, CircleShape)
                 .padding(horizontal = MalhaVivaSpacing.s, vertical = MalhaVivaSpacing.xs),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Canvas(Modifier.size(10.dp)) { drawGlyph(status, color) }
         Text(
             text = label,
-            color = color,
+            color = colors.text,
             style = MaterialTheme.typography.labelMedium,
             modifier = Modifier.padding(start = MalhaVivaSpacing.xs),
         )
@@ -261,8 +266,8 @@ fun MapInfoSheet(
 }
 
 /**
- * Anel de "compartilhando": circulo na cor primaria com borda viva que respira.
- * [animate] = false com movimento reduzido (o anel fica parado).
+ * Anel de "compartilhando" (E2): circulo na cor primaria com borda `live` a 100% de opacidade e contorno `surface`
+ * de 2 dp, que respira. [animate] = false com movimento reduzido (o anel fica parado).
  */
 @Composable
 fun SharingRing(
@@ -289,7 +294,8 @@ fun SharingRing(
         contentAlignment = Alignment.Center,
     ) {
         Canvas(Modifier.size(RingOuter).scale(grow)) {
-            drawCircle(colors.live.copy(alpha = RING_LINE), style = Stroke(3.dp.toPx()))
+            drawCircle(colors.surface, style = Stroke(3.dp.toPx() + 2 * RING_OUTLINE.toPx()))
+            drawCircle(colors.live, style = Stroke(3.dp.toPx()))
         }
         Box(Modifier.size(RingInner).background(colors.primary, CircleShape), contentAlignment = Alignment.Center) {
             Column(horizontalAlignment = Alignment.CenterHorizontally) {

@@ -30,7 +30,12 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 
-/** Trem no mapa/linha: circulo com o mesmo glifo do [StatusBadge]. */
+/** Diametro do marcador de trem (E2, 32 dp). */
+const val MARKER_SIZE_DP = 32
+
+private val MARKER_SIZE = MARKER_SIZE_DP.dp
+
+/** Trem na linha (E2): circulo de 32 dp, fundo `surfaceRaised`, borda de 2 dp e glifo na cor do estado. */
 @Composable
 fun TrainMarker(
     status: TrainStatus,
@@ -42,13 +47,13 @@ fun TrainMarker(
     Box(
         modifier =
             modifier
-                .size(28.dp)
+                .size(MARKER_SIZE)
                 .clearAndSetSemantics { contentDescription = description }
-                .background(colors.surface, CircleShape)
+                .background(colors.surfaceRaised, CircleShape)
                 .border(2.dp, color, CircleShape),
         contentAlignment = Alignment.Center,
     ) {
-        Canvas(Modifier.size(12.dp)) { drawGlyph(status, color) }
+        Canvas(Modifier.size(14.dp)) { drawGlyph(status, color) }
     }
 }
 
