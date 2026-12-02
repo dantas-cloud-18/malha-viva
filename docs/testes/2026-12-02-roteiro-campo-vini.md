@@ -36,7 +36,7 @@ Versão do roteiro: **v1, 2026-12-01 22:40 BRT** (rascunho para revisão da TÊM
 2. Mande **"TERMINEI hh:mm, estação Y"**.
 3. Tire *print* do menu "Servidor" de novo (mesmo procedimento do passo 7, sem tocar em "Salvar"/"Restaurar").
 4. Responda: houve queda de sinal? A tela apagou? O app fechou sozinho? Bateria no início e no fim (%).
-5. **Aguarde o expurgo** (Parte 4). Quem executa é o Hefesto, com o Luciano. Você **não precisa** apagar nada sozinho; se quiser apagar a conta antes, o Luciano combina com você.
+5. **Aguarde o expurgo** (Parte 5). O Hefesto exporta os números e apaga os dados da viagem. **Só quando o Heimdall disser "pode apagar a conta"**, você mesmo apaga a conta de teste no app (Conta/Privacidade > Excluir conta, com a sua senha). Não apague antes: os números do teste ainda são necessários. Depois mande "CONTA APAGADA hh:mm" e um print.
 
 ---
 
@@ -140,7 +140,7 @@ Cada critério termina em **PASSOU / FALHOU / INCONCLUSIVO (causa) / NÃO AVALI�
 | E2 | Apagar `session_audit` da janela; `telemetry_points`, `telemetry_nonces` e outros dados de posição da janela (se existirem) | Hefesto | contagem antes/depois |
 | E3 | Apagar `train_events` da janela **somente se** o Luciano decidir (eles são derivados, sem identidade; decisão pendente) | Luciano | decisão registrada |
 | E4 | Revogar/apagar o **dispositivo** do Vinicius (`devices`) e seus `refresh_tokens` | Hefesto | contagem |
-| E5 | Apagar/anonimizar a **conta de teste** e `consents`/`consent_events` (se o Vinicius quiser; o termo dá esse direito) | Hefesto + Luciano | contagem |
+| E5 | **Conta de teste: o próprio Vinicius a apaga pelo app** (Conta/Privacidade > Excluir conta, com a senha dele; o app 0.1.8 tem a função, `DELETE /v1/me`). **Só depois de E1 a E4.** Ninguém mais precisa saber a senha. O Hefesto confere por contagem que `devices`, `refresh_tokens`, `consents`/`consent_events` da conta saíram junto (ou apaga o que sobrar, só dessa conta) | Vinicius + Hefesto | contagem antes × depois |
 | E6 | **Gist**: reapontar para a URL definitiva ou **esvaziar** (D-029 d); confirmar com `GET` do raw | Luciano | resposta do raw |
 | E7 | Confirmar a **retenção de 7 dias** nas variáveis do backend onde existirem (S-027) e **registrar a data limite** de quem sobrou | Hefesto | variável/valor, sem segredo |
 | E8 | Conferir que **backups** e **logs do túnel** não retêm dado da janela além do prazo, ou registrar o prazo | Hefesto/TÊMIS | registro |
@@ -185,12 +185,18 @@ O arquivo de evidências só guarda **tempos e contagens**. Nenhum IP, nenhuma c
 
 **G6b (novo portão, alerta do Heimdall).** O `oracle-tunnel-1` é túnel rápido: a URL **muda a cada reinício**, e o `tunnel.ps1` só vigia o `mv-tunnel` do PC. Se o Hefesto reiniciar o `oracle-tunnel-1`, **ninguém republica o Gist** e o app não tem como achar a URL nova, e o C1 falharia **por desenho**, não por culpa do app. Antes de autorizar o reinício, o Hefesto/Luciano precisam dizer **como o Gist será atualizado** (script ou passo manual) e em quanto tempo; esse tempo entra em T0 ("o Gist já tem a URL nova"). Sem esse mecanismo, o C1 fica NÃO AVALIÁVEL (adiado, não reprova).
 
+## DECIDIDO PELO HEIMDALL (delegação do Dantas, 02/12 01:48 UTC; revogável pelo Luciano/TÊMIS)
+1. **Conta de teste: NOVA**, criada só para o teste (não a do piloto de 25/26/11), para o expurgo não apagar histórico do piloto.
+2. **Expurgo da conta: o Vinicius apaga pelo app** (E5), depois de E1 a E4. Motivo: a senha não sai da mão dele, usa função que o app 0.1.8 já tem e que é o direito do titular; evita SQL novo em produção.
+3. **`train_events` da janela: apagar** (E3), depois de exportados os agregados (E1). Linha de base e de saída mostram a diferença.
+4. **`policy_version`: seguir com a divergência, com mitigação documental:** o termo assinado ganha uma linha ("o aplicativo registra internamente a versão `2026-11-25`; este termo é a versão `beta-interno-0.1`") e o relatório registra a divergência como anomalia aberta. Sem a linha no termo, **G1 não fecha**. A TÊMIS/Luciano podem vetar.
+5. **Trajeto:** Realengo → Santa Cruz (decisão do Luciano, item acima). Tolerância: se o Vinicius não completar, vale até onde for.
+
 ## DECISÕES PENDENTES
 1. ~~G6b~~ **Atendida:** `oracle-tunnel-gist.ps1` republica o Gist; T0 = marca `gist_raw_estavel_3_leituras_seguidas`.
-2. **Luciano:** expurgo: apagar `train_events` da janela (o Hefesto entendeu que sim) **e a conta de teste: como** (pelo app, por `DELETE /v1/me` com a senha passada na hora, ou SQL que o Hefesto escreve e testa só na pilha local)? A conta de teste também é a do piloto de 26/11 ou é nova?
-3. **TÊMIS/Luciano:** aceitar a divergência de `policy_version` (`2026-11-25` gravado × `beta-interno-0.1` no termo)? Sem aceite, o consentimento do teste fica sem base documental alinhada.
+2. **Luciano:** G1, G2 e G3 (termo com a linha da `policy_version`, 2FA e escopo do token, conta de teste nova): sem eles **ninguém sai**.
+3. **TÊMIS/Luciano:** veto ou aceite das decisões 1 a 4 acima (conta nova, Vinicius apaga, `train_events` apagados, divergência com nota no termo).
 4. **TÊMIS:** revisão do roteiro e do termo (controlador, contato, prazo preenchidos).
-5. **Luciano:** G1, G2 e G3 (termo, 2FA e escopo do token, conta de teste): sem eles **ninguém sai**.
 
 ## PRÓXIMO PASSO
 Hefesto refaz a linha de base (G7) imediatamente antes do LIBERADO; Luciano fecha G1 a G3 e as decisões 2 e 3; Vinicius manda o print do health em 4G da URL atual do Gist (G6); só então o Heimdall diz **LIBERADO**.
