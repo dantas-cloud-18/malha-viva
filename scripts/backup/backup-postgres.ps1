@@ -4,9 +4,10 @@
 
 .DESCRIPTION
   Roda pg_dump dentro do container do banco e copia o arquivo para a maquina. Mantem o esquema de todas as
-  tabelas, mas exclui os DADOS de telemetry_points (e das particoes por hora telemetry_points_YYYYMMDDHH) e de
-  telemetry_nonces, compativel com o TTL de 7 dias da D-028. O curinga e necessario: a tabela e particionada e
-  cada particao e uma tabela propria. Nenhum nome de tabela futuro deve comecar com telemetry_points.
+  tabelas, mas exclui os DADOS de telemetry_points (e das particoes por hora telemetry_points_YYYYMMDDHH), de
+  telemetry_nonces e de train_events (dado derivado de posicao por pessoa, D-040), compativel com o TTL de 7 dias
+  do beta (D-028, D-038). O curinga e necessario: a tabela e particionada e cada particao e uma tabela propria.
+  Nenhum nome de tabela futuro deve comecar com telemetry_points.
 
   Segredos so por ambiente: PGPASSWORD (repassado ao container sem aparecer na linha de comando).
 
@@ -43,7 +44,7 @@ try {
     Invoke-Docker exec -e PGPASSWORD $Container pg_dump `
         --username=$User --dbname=$Database `
         --format=custom --no-owner --no-privileges `
-        '--exclude-table-data=telemetry_points*' '--exclude-table-data=telemetry_nonces' `
+        '--exclude-table-data=telemetry_points*' '--exclude-table-data=telemetry_nonces' '--exclude-table-data=train_events' `
         --file=$remote
     Invoke-Docker cp "${Container}:$remote" $local
 }

@@ -4,7 +4,8 @@
 
 .DESCRIPTION
   Sobe um container proprio e temporario (nome mv-restore-test-<id>, sem porta publicada), restaura o dump e
-  compara, tabela a tabela, com o banco de origem: telemetry_points* e telemetry_nonces devem ter 0 linhas; as
+  compara, tabela a tabela, com o banco de origem: telemetry_points*, telemetry_nonces e train_events (D-040)
+  devem ter 0 linhas; as
   demais devem ter exatamente as mesmas contagens, e o conjunto de tabelas deve ser o mesmo. Sai com codigo 1 se
   divergir. O container descartavel e sempre removido ao final. Nunca altera o banco de origem (so SELECT).
 
@@ -78,7 +79,7 @@ try {
 
     foreach ($t in $src.Keys) {
         if (-not $dst.Contains($t)) { $fail.Add("tabela ausente na restauracao: $t"); continue }
-        $excluded = ($t -like 'telemetry_points*') -or ($t -eq 'telemetry_nonces')
+        $excluded = ($t -like 'telemetry_points*') -or ($t -eq 'telemetry_nonces') -or ($t -eq 'train_events')
         if ($excluded) {
             if ($dst[$t] -ne 0) { $fail.Add("$t deveria ter 0 linhas, tem $($dst[$t])") }
         }
@@ -86,7 +87,7 @@ try {
     }
     foreach ($t in $dst.Keys) { if (-not $src.Contains($t)) { $fail.Add("tabela extra na restauracao: $t") } }
 
-    $srcExcluded = ($src.Keys | Where-Object { $_ -like 'telemetry_points*' -or $_ -eq 'telemetry_nonces' } | ForEach-Object { $src[$_] } | Measure-Object -Sum).Sum
+    $srcExcluded = ($src.Keys | Where-Object { $_ -like 'telemetry_points*' -or $_ -eq 'telemetry_nonces' -or $_ -eq 'train_events' } | ForEach-Object { $src[$_] } | Measure-Object -Sum).Sum
     if (-not $srcExcluded) { Write-Warning 'A origem tem 0 linhas de telemetria: o teste nao prova a exclusao (inconclusivo nesse ponto).' }
 
     $report = foreach ($t in $src.Keys) {
