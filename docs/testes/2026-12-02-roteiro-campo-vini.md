@@ -47,7 +47,7 @@ Todos precisam estar **OK com evidência**. Um só **NÃO** = **ninguém sai** (
 
 | # | Portão | Quem confirma | Evidência aceita | Fonte da exigência |
 |---|---|---|---|---|
-| G1 | Termo `beta-interno-0.1` assinado, **controlador e contato preenchidos**, maioridade confirmada; o termo **não afirma o corte de 300 m** (B1/`TrackingTest` aberto) | Luciano | foto/PDF do termo assinado (pode ocultar dados pessoais) + frase "maioridade confirmada" | D-036, TÊMIS |
+| G1 | Termo `beta-interno-0.1` **assinado com dados REAIS: controlador e contato reais, preenchidos (placeholders fictícios NÃO valem; termo de ensaio não autoriza a saída)**, maioridade confirmada; o termo **não afirma o corte de 300 m** (B1/`TrackingTest` aberto) | Luciano | foto/PDF do termo assinado (pode ocultar dados pessoais) + frase "maioridade confirmada" | D-036, TÊMIS |
 | G2 | **2FA ligado** na conta dona do Gist e **escopo do token = só `gist`** | Luciano | print das configurações (sem mostrar o valor do token) | D-029 (a, b), TÊMIS I4 |
 | G3 | **Conta própria do Vinicius**, criada por ele, com senha exclusiva (não é conta criada pelo Luciano); maioridade confirmada. O OTP do cadastro vai para o log do `oracle-backend` e entra no expurgo (ou é aceito) | Vinicius/Luciano | declaração do Vinicius; o Heimdall confere na janela que há **uma** `accounts` nova e o login do dia (contagem) | D-036, TÊMIS B-3 |
 | G4 | **`da1558d` implantado e V14 aplicada** nos `oracle-*` | **Hefesto** (o Heimdall não toca nos `oracle-*`) | saída de `flyway_schema_history` (versão 14 com sucesso), hash da imagem/commit em execução, `SELECT to_regclass('session_audit')` não nulo, health 200 pela URL pública | TÊMIS 4, S-026 |
@@ -165,8 +165,8 @@ O arquivo de evidências só guarda **tempos e contagens**. Nenhum IP, nenhuma c
 ## ESTADO DOS PORTÕES (atualizado 02/12 01:50 UTC = 22:50 BRT, a partir das respostas do Hefesto, commit `d1b0242`)
 | Portão | Estado | Observação do Heimdall |
 |---|---|---|
-| G1 termo | NÃO VERIFICADO | Luciano |
-| G2 2FA e escopo do token do Gist | NÃO VERIFICADO | Luciano; **sem G2 não há teste** (D-029) |
+| G1 termo | **NÃO ATENDIDO** | **Maioridade do Vinicius: CONFIRMADA** (Luciano). **Controlador e contato: hoje FICTÍCIOS** (rascunho de ensaio, decisão do Dantas/Luciano de 02:03Z). **Termo fictício não vale como termo assinado:** para sair, é preciso o termo **com dados reais** (controlador e contato), com a linha da `policy_version`, assinado pelo Vinicius. Sem isso, **ninguém sai** |
+| G2 2FA e escopo do token do Gist | **ATENDIDO COM RISCO ACEITO** | **2FA: CONFIRMADO** (declaração do Luciano, sem print). **Escopo do token: é AMPLO (não só `gist`)**; a D-029(b) exigia só `gist`, e o Luciano **aceitou o risco por escrito** (02/12 02:03Z, repassado pelo coordenador). Registro: o risco é o Gist público poder ser reescrito por quem tenha o token (redirecionamento de dados); mitigação: expurgo do Gist (E6) e o host fixo do app (`*.trycloudflare.com`) |
 | G3 conta própria do Vinicius, senha exclusiva | NÃO VERIFICADO | o Vinicius cria no app (TÊMIS B-3); ver nota "login" abaixo |
 | G4 `da1558d` + V14 nos `oracle-*` | **OK** (Hefesto) | imagem do commit `b770f23` com `backend/` idêntico ao `da1558d`; Flyway 14 sem falhas; `session_audit` existe; health 200 pela URL pública |
 | G5 log de telemetria | **OK** (Hefesto) | linha de teste de `POST /v1/telemetry/tokens`, 201, sem coordenada nem token |
