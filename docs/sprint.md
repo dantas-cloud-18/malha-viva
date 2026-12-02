@@ -35,6 +35,8 @@
 | S-031 | UI E7: linha do tempo com altura que cresce com a fonte e teto de `fontScale` 1,3 só nos componentes de linha (depende do Portão 0: S-018 (TrackingTest) verde; entrega em build separado, o APK de campo 0.1.8 fica congelado (decisão da ATENA)) | Hefesto | PROPOSTO |
 | S-032 | UI E3: `StatusStrip` e erro do mapa (fundo `surface`, tempo limite de 8 s, "Ver lista" e "Tentar agora" com limite de 1 por 3 s); validar o limite no 4G real (depende do Portão 0: S-018 (TrackingTest) verde; entrega em build separado, o APK de campo 0.1.8 fica congelado (decisão da ATENA)) | Hefesto | PROPOSTO |
 | S-033 | UI E5: `ThumbBar` (sentido, seguir/visão geral e Lista/Mapa na faixa inferior) e cabeçalho compacto; maior mudança de fluxo, mexe na tela principal; sentido, seguir e Lista/Mapa continuam acessíveis com fonte 130% (Bloco 3 liberado (D-039); depende do Portão 0 e do aceite mapa ≥ 45% em 360×640; build separado, APK 0.1.8 congelado) | Hefesto | PROPOSTO |
+| S-034 | Passo de retenção de train_events no RetentionJob (hoje não existe). Prazo a confirmar: ATENA recomenda 7 dias no beta (coerente com a D-038, a S-027 e a D-040); a D-028 diz 30 dias. Configurável por variável de ambiente, com teste que apaga fora do prazo e mantém dentro | Hefesto | PROPOSTO (aguarda OK do Luciano e escolha 7 × 30 dias) |
+| S-035 | Corrigir o LgpdRoutesTest, que falha entre 21h e 23h59 BRT por diferença UTC × BRT | Hefesto | PROPOSTO |
 
 ## Bloqueios externos
 - Reteste Santa Cruz → Central: depois de S-017, S-019, S-020 e do domínio (previsto após 10/12). Plano reserva: build dev com URL fixa do túnel.
