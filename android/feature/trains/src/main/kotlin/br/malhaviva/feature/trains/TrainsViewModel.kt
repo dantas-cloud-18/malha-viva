@@ -72,6 +72,7 @@ class TrainsViewModel(
             viewModelScope.launch {
                 launch { tick() }
                 launch { loadNetwork() }
+                launch { loadBranches() }
                 launch { pollCrowding() }
                 source.feed(state.value.direction).collect { onIntent(it.toIntent()) }
             }
@@ -111,6 +112,19 @@ class TrainsViewModel(
         }
     }
 
+    /** Melhor esforco: algumas tentativas; sem os demais ramais o mapa segue so com o rastreado. */
+    private suspend fun loadBranches() {
+        var attempt = 0
+        while (state.value.branches.isEmpty() && attempt < BRANCH_ATTEMPTS) {
+            val branches = source.branches()
+            if (branches != null) {
+                onIntent(TrainsIntent.BranchesLoaded(branches))
+                return
+            }
+            delay(backoff.delayMs(++attempt))
+        }
+    }
+
     private fun TrainsFeed.toIntent(): TrainsIntent =
         when (this) {
             TrainsFeed.Connecting -> TrainsIntent.Connecting
@@ -122,5 +136,6 @@ class TrainsViewModel(
 
     private companion object {
         const val NANOS_PER_MS = 1_000_000L
+        const val BRANCH_ATTEMPTS = 3
     }
 }

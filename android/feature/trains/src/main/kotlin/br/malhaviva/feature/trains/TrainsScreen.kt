@@ -109,6 +109,7 @@ fun TrainsContent(
                 views,
                 state.direction,
                 Modifier.fillMaxWidth().weight(1f),
+                branches = state.branches,
                 onMapUnavailable = { showMap = false },
             )
         }

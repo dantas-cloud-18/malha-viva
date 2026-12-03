@@ -25,6 +25,8 @@ data class TrainsState(
     /** Lotacao por estacao; estacao ausente ou nula = "sem dados" (k-anonimato no servidor). */
     val crowding: Map<String, CrowdingLevel?> = emptyMap(),
     val checkIn: StationCheckIn? = null,
+    /** Demais ramais (so malha), ao fundo do mapa; vazio enquanto nao chegam ou se o servidor nao os tiver. */
+    val branches: List<BranchLine> = emptyList(),
 )
 
 sealed interface TrainsIntent {
@@ -37,6 +39,10 @@ sealed interface TrainsIntent {
     ) : TrainsIntent
 
     data object NetworkFailed : TrainsIntent
+
+    data class BranchesLoaded(
+        val branches: List<BranchLine>,
+    ) : TrainsIntent
 
     /** Tela fora de vista (ou app em segundo plano): sem conexao nem tick. */
     data object Paused : TrainsIntent
@@ -81,8 +87,8 @@ fun reduceTrains(
 ): TrainsState =
     when (intent) {
         is TrainsIntent.DirectionSelected -> selectDirection(state, intent.direction)
-        is TrainsIntent.NetworkLoaded -> state.copy(line = intent.line, networkError = false)
-        TrainsIntent.NetworkFailed -> state.copy(networkError = true)
+        is TrainsIntent.NetworkLoaded, TrainsIntent.NetworkFailed, is TrainsIntent.BranchesLoaded ->
+            reduceNetwork(state, intent)
         TrainsIntent.Paused -> state.copy(link = Link.Idle)
         TrainsIntent.Connecting ->
             state.copy(link = if (state.reconnectAttempt > 0) Link.Reconnecting else Link.Connecting)
@@ -103,6 +109,18 @@ fun reduceTrains(
                 checkIn = state.checkIn?.takeIf { intent.nowMs < it.expiresAtMs },
                 trains = state.trains.filterValues { intent.nowMs - it.receivedAtMs <= TrainsPolicy.DROP_MS },
             )
+    }
+
+/** Malha: linha rastreada (ou falha ao buscar) e demais ramais, que nunca mexem na linha nem no erro. */
+private fun reduceNetwork(
+    state: TrainsState,
+    intent: TrainsIntent,
+): TrainsState =
+    when (intent) {
+        is TrainsIntent.NetworkLoaded -> state.copy(line = intent.line, networkError = false)
+        TrainsIntent.NetworkFailed -> state.copy(networkError = true)
+        is TrainsIntent.BranchesLoaded -> state.copy(branches = intent.branches)
+        else -> state
     }
 
 private fun selectDirection(

@@ -87,6 +87,7 @@ internal fun addLineLayers(
     style.addSource(GeoJsonSource(SRC_STATIONS, FeatureCollection.fromFeatures(stations)))
     style.addSource(GeoJsonSource(SRC_CARS, FeatureCollection.fromFeatures(emptyList())))
     style.addSource(GeoJsonSource(SRC_DOTS, FeatureCollection.fromFeatures(emptyList())))
+    addBranchLayers(style)
     style.addLayer(
         LineLayer("mv-line", SRC_LINE).withProperties(
             PropertyFactory.lineColor(LINE_COLOR),

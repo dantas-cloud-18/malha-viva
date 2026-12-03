@@ -83,6 +83,22 @@ data class LineNetwork(
     val shape: LineShape? = null,
 )
 
+data class BranchStation(
+    val id: String,
+    val name: String,
+    val at: LatLon,
+)
+
+/**
+ * Ramal so de malha (sem rastreamento ao vivo), desenhado ao fundo do mapa: trechos e estacoes do proprio ramal.
+ * Estacao compartilhada com outro ramal tem o mesmo [BranchStation.id].
+ */
+data class BranchLine(
+    val corridor: String,
+    val paths: List<List<LatLon>>,
+    val stations: List<BranchStation>,
+)
+
 /** Limites PROPOSTOS; calibrar com o ritmo real de eventos do servidor. */
 object TrainsPolicy {
     const val FRESH_MS = 15_000L

@@ -2,6 +2,7 @@ package br.malhaviva.feature.trains.net
 
 import br.malhaviva.core.data.net.HttpRequest
 import br.malhaviva.core.data.net.HttpTransport
+import br.malhaviva.feature.trains.BranchLine
 import br.malhaviva.feature.trains.CrowdingLevel
 import br.malhaviva.feature.trains.Direction
 import br.malhaviva.feature.trains.LineNetwork
@@ -41,6 +42,9 @@ interface TrainsSource {
 
     /** Malha do corredor; null se falhar. */
     suspend fun network(): LineNetwork?
+
+    /** Demais ramais (so malha, sem rastreamento) para o fundo do mapa; null se falhar. */
+    suspend fun branches(): List<BranchLine>? = emptyList()
 
     /** Lotacao por estacao (polling); null se falhar. */
     suspend fun crowding(direction: Direction): Map<String, CrowdingLevel?>?
@@ -141,6 +145,11 @@ class LiveTrainsClient(
 
     override suspend fun network(): LineNetwork? =
         get("$base/v1/network/corridors/$CORRIDOR")?.let(TrainsWire::parseNetwork)
+
+    override suspend fun branches(): List<BranchLine>? =
+        get("$base/v1/network/corridors")?.let(TrainsWire::parseUntrackedCorridors)?.mapNotNull { corridor ->
+            get("$base/v1/network/corridors/$corridor")?.let(TrainsWire::parseBranch)
+        }
 
     override suspend fun crowding(direction: Direction): Map<String, CrowdingLevel?>? =
         get("$base/v1/corridors/$CORRIDOR/stations/crowding?direction=${direction.wire}")
