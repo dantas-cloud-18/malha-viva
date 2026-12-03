@@ -110,7 +110,7 @@ fun Application.module(
         route("/v1") {
             healthRoutes(dataSource)
             val network = NetworkRepository(dataSource)
-            networkRoutes(network)
+            networkRoutes(network, trackedCorridors = setOf(TRAIN_CORRIDOR))
             liveRoutes(liveHub)
             val minK = CrowdingPolicy.minContributorsFromEnv(System::getenv)
             val stationRefs = { c: String ->

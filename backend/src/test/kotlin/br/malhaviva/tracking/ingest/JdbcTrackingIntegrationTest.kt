@@ -133,9 +133,10 @@ class JdbcTrackingIntegrationTest : PostgresIntegrationTest() {
     }
 
     @Test
-    fun `all migrations V1 to V14 applied cleanly and the backup code table exists`() {
+    fun `all migrations V1 to V16 applied cleanly and the backup code table exists`() {
         val versions = scalars("SELECT version FROM flyway_schema_history WHERE success ORDER BY installed_rank")
-        assertEquals((1..14).map { it.toString() }, versions.filterNotNull().map { it.toString() })
+        // V15 reservada pela S-020 (docs/design/2026-12-03-modelo-multi-ramal.md); V16 = ramais SuperVia
+        assertEquals((1..14).map { it.toString() } + "16", versions.filterNotNull().map { it.toString() })
         assertEquals(0L, scalars("SELECT count(*) FROM flyway_schema_history WHERE NOT success").single())
         val columns =
             scalars("SELECT column_name FROM information_schema.columns WHERE table_name = 'totp_backup_codes'")
