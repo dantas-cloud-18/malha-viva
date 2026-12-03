@@ -2,7 +2,7 @@
 <resources>
     <string name="tracking_notification_channel">Compartilhamento de viagem</string>
     <string name="tracking_notification_title">Compartilhando sua viagem</string>
-    <string name="tracking_notification_text">Sua localização está sendo usada de forma anônima.</string>
+    <string name="tracking_notification_text">Compartilhando sua posição, sem login e sem ligação com sua conta.</string>
     <string name="tracking_notification_stop">Parar</string>
 
     <string name="tracking_off_title">Compartilhar minha viagem</string>
@@ -14,9 +14,9 @@
 
     <string name="tracking_disclosure_title">Antes de compartilhar sua localização</string>
     <string name="tracking_disclosure_use">Usamos sua localização só durante uma viagem de trem, com uma notificação sempre visível. Você pode parar a qualquer momento pelo botão Parar.</string>
-    <string name="tracking_disclosure_anonymous">Os dados são enviados de forma anônima: nunca ficam ligados à sua conta.</string>
-    <string name="tracking_disclosure_delete">As posições brutas são apagadas em até 24 horas.</string>
-    <string name="tracking_disclosure_trim">O começo e o fim da viagem são cortados (cerca de 300 m), para proteger sua casa e seu trabalho.</string>
+    <string name="tracking_disclosure_anonymous">Os dados vão com um código da viagem, sem login e sem ligação com sua conta. Com poucos testadores, a equipe pode reconhecer quem está no trem. A Cloudflare, que leva o tráfego até nós, vê o IP de toda conexão.</string>
+    <string name="tracking_disclosure_delete">Neste teste, as posições ficam só na memória do servidor e não são gravadas no banco. Se isso mudar, o prazo máximo será de 7 dias, e só depois de você aceitar de novo. Os eventos do trem que saem da sua viagem (trem, estação e horário) ficam até 30 dias.</string>
+    <string name="tracking_disclosure_trim">Estamos testando um corte do começo e do fim da viagem. Ainda não garantimos esse corte: comece e pare o compartilhamento dentro da estação.</string>
     <string name="tracking_disclosure_optin">Nada disso começa antes de você tocar em Aceitar e continuar. Se recusar, o app continua funcionando normalmente.</string>
     <string name="tracking_disclosure_accept">Aceitar e continuar</string>
     <string name="tracking_disclosure_decline">Agora não</string>

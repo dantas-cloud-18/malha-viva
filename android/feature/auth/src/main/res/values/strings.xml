@@ -128,7 +128,7 @@
     <string name="auth_guardian_email_label">E-mail do responsável</string>
 
     <string name="auth_gender_label">Gênero (opcional)</string>
-    <string name="auth_gender_hint">Só para estatísticas agregadas e anônimas. Nunca aparece para outras pessoas nem se liga à sua localização ou às suas viagens. Você pode mudar ou apagar depois em Privacidade e meus dados.</string>
+    <string name="auth_gender_hint">Só para estatísticas agregadas, sem mostrar dados individuais. Nunca aparece para outras pessoas e não é usado junto com a sua localização nem com as suas viagens. Você pode mudar ou apagar depois em Privacidade e meus dados.</string>
     <string name="auth_gender_none">Não informar</string>
     <string name="auth_gender_male">Masculino</string>
     <string name="auth_gender_female">Feminino</string>
