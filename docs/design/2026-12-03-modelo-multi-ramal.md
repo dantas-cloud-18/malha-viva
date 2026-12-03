@@ -92,8 +92,9 @@ Santa Cruz continuam válidos com o mesmo significado, então baselines existent
 - **Contrato (`contracts/openapi.yaml`):** novo `GET /v1/network/corridors` (lista de ramais, com `tracking`);
   `GET /v1/network/corridors/{corridor}` passa a aceitar os 8 ramais (`NetworkCorridor`), mesma forma de resposta.
   `Corridor` e `Direction` dos endpoints de rastreamento não mudam (só `RAMAL_SANTA_CRUZ`).
-- **App atual:** consome `/v1/network/corridors/RAMAL_SANTA_CRUZ`; a resposta é byte a byte a mesma (mesmos IDs,
-  ordem, km e plataformas, agora lidos de `corridor_stations`). Nenhuma mudança obrigatória no app.
+- **App atual:** consome `/v1/network/corridors/RAMAL_SANTA_CRUZ`; a resposta tem os mesmos IDs, ordem, km e
+  plataformas (agora lidos de `corridor_stations`, copiados da V11; teste de igualdade linha a linha). Nenhuma
+  mudança obrigatória no app.
 - **Rastreamento:** `BatchIngestor`, `LiveRoutes`, `JdbcCorridorGeometry` (filtra `track_segments` por corredor) e
   `Application.TRAIN_CORRIDOR` continuam presos ao Santa Cruz. Só sai a constante de `NetworkRoutes`.
 
@@ -119,3 +120,17 @@ Seguimos o padrão mais conservador em cada uma; mudar depois é só dado/rótul
 - **DECISÃO PENDENTE 3:** o app mostra um marcador por estação física (por `station_id`) ou um por ramal?
   Padrão adotado na API: um `station_id` por estação física; o desenho fica para a tarefa do app.
 - **DECISÃO PENDENTE 4:** quando e em quais ramais ligar o rastreamento. Padrão: só Santa Cruz (`tracking: true`).
+
+## Registro da implementação (2026-12-03)
+
+- Migração: **V16** `V16__ramais_supervia_network.sql`. Conferido em todas as branches do origin: a maior versão
+  existente é V14; a V15 fica reservada para a S-020 (`docs/sprint.md`). Se a S-020 entrar depois da V16, renumerar
+  a dela para V17 (Flyway sem `outOfOrder`).
+- Gerador: `scripts/seed_supervia_ramais.py build` (reaproveita `osm_supervia.py` e `seed_ramal_santa_cruz.py`);
+  `scripts/test_seed_supervia_ramais.py` falha se a V16 versionada divergir da gerada.
+- Resultado: 104 estações físicas (23 do Santa Cruz + 81 novas), 127 pares estação × ramal, 7 ramais novos.
+  Serviços de ponta orientados a partir da conexão: Paracambi com km 0 em Japeri (a relação OSM vai no sentido
+  contrário e foi invertida), Vila Inhomirim e Guapimirim com km 0 em Saracuruna.
+- App Android: os demais ramais aparecem ao fundo do mapa de trens, em cinza neutro, com um marcador por
+  `station_id` (padrão conservador das decisões pendentes 1 e 3). Rastreamento, câmera e lista seguem só no
+  Santa Cruz. iOS não foi alterado.
