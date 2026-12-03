@@ -27,12 +27,18 @@ const val POLICY_VERSION_ENV = "MALHAVIVA_POLICY_VERSION"
 
 /** Lista (separada por virgula) de versoes anteriores da politica aceitas na transicao; vazia por padrao. */
 const val POLICY_VERSIONS_ACCEPTED_ENV = "MALHAVIVA_POLICY_VERSIONS_ACCEPTED"
-private const val DEFAULT_POLICY_VERSION = "2026-11-25"
+
+/** Versao vigente padrao: sobe a cada mudanca de substancia do texto (0.1.9 = beta-interno-0.2, D-061). */
+internal const val DEFAULT_POLICY_VERSION = "beta-interno-0.2"
 
 /** Genero opcional em stand-by: so com `true` o servidor aceita o campo. */
 const val GENDER_ENABLED_ENV = "MALHAVIVA_GENDER_ENABLED"
 
 private fun genderOn(env: (String) -> String?) = env(GENDER_ENABLED_ENV) == "true"
+
+/** Versao vigente da politica: `MALHAVIVA_POLICY_VERSION` se definida e nao vazia, senao [DEFAULT_POLICY_VERSION]. */
+internal fun policyVersionFrom(env: (String) -> String?): String =
+    env(POLICY_VERSION_ENV)?.takeIf { it.isNotBlank() } ?: DEFAULT_POLICY_VERSION
 
 private fun consentService(
     dataSource: DataSource,
@@ -114,7 +120,7 @@ object AuthConfig {
                 hasher,
                 verifier,
             )
-        val policyVersion = env(POLICY_VERSION_ENV)?.takeIf { it.isNotBlank() } ?: DEFAULT_POLICY_VERSION
+        val policyVersion = policyVersionFrom(env)
         val consents = consentService(dataSource, accounts, policyVersion, env)
         val lgpd =
             LgpdComponents(

@@ -29,10 +29,10 @@ fun isCodeValid(code: String): Boolean = code.length == TOTP_LENGTH && code.all 
 
 /**
  * Versao da politica de privacidade que o app mostra e aceita. Tem de ser igual a vigente no servidor
- * (`MALHAVIVA_POLICY_VERSION`, padrao do backend `2026-11-25`); se divergir o servidor responde
+ * (`MALHAVIVA_POLICY_VERSION`, padrao do backend `beta-interno-0.2`); se divergir o servidor responde
  * 409 `policy_version_mismatch` e a tela pede para atualizar o app. Unico lugar do app com este valor.
  */
-const val POLICY_VERSION = "2026-11-25"
+const val POLICY_VERSION = "beta-interno-0.2"
 
 /** Menor de 12 anos: o cadastro exige o contato do responsavel (LGPD art. 14; ECA Digital). */
 const val GUARDIAN_AGE = 12
