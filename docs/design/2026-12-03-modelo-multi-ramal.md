@@ -102,6 +102,7 @@ Santa Cruz continuam válidos com o mesmo significado, então baselines existent
 
 1. **Ordem de migrações:** se a S-020 entrar depois como V15, o Flyway (sem `outOfOrder`) recusa a V15 num banco
    que já aplicou a V16. Quem mergear depois precisa renumerar para o próximo livre (V17). Registrar no handoff.
+   RESOLVIDO em 2026-12-04: a S-020 passa a usar V17 (aprovação do Luciano a pedido da Têmis; ver `docs/sprint.md`).
 2. **Duas fontes de km do Santa Cruz** (legada e nova): coberta por teste de igualdade.
 3. **Nós OSM distantes** (Japeri 140 m): plataforma por ramal resolve a geometria, mas check-in "na estação Japeri"
    passa a valer para as duas plataformas quando houver rastreamento nesses ramais.

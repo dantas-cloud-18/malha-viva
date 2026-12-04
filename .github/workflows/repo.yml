@@ -12,6 +12,7 @@ jobs:
       - run: python3 scripts/check_tokens.py contracts/brand-tokens.json android/core/designsystem/src/main/kotlin/br/malhaviva/core/designsystem/MalhaVivaColors.kt
       - run: python3 scripts/test_check_tokens.py
       - run: python3 scripts/test_osm_supervia.py
+      - run: python3 scripts/test_seed_supervia_ramais.py
   contracts:
     runs-on: ubuntu-latest
     steps:
