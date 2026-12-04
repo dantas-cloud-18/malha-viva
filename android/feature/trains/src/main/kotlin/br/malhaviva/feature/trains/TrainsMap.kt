@@ -57,6 +57,7 @@ internal fun TrainsMap(
     direction: Direction,
     modifier: Modifier = Modifier,
     branches: List<BranchLine> = emptyList(),
+    selected: String = RamalPalettes.TRACKED_CORRIDOR,
     onMapUnavailable: () -> Unit = {},
 ) {
     val path = remember(line) { line.path() }
@@ -111,10 +112,13 @@ internal fun TrainsMap(
         timedOut = true
     }
     val failed = mapFailed(style != null, listenerFailed, if (timedOut) MAP_LOAD_TIMEOUT_MS else 0L)
-    DrawBranches(style, line, branches)
+    DrawBranches(style, line, branches, selected)
+    FocusRamal(map, style, selected, branches.firstOrNull { it.corridor == selected }) { m, branch ->
+        follow = focusCamera(m, branch, path)
+    }
     val m = map
     val s = style
-    if (m != null && s != null) AnimateTrains(LoadedMap(m, s, overlay), line, views, direction, follow)
+    if (m != null && s != null) AnimateTrains(LoadedMap(m, s, overlay), line, views, direction, follow, selected)
     Box(modifier) {
         // o overlay nao trata toque: o FrameLayout entrega os gestos ao mapa embaixo
         AndroidView(factory = {
@@ -185,13 +189,18 @@ private fun DrawBranches(
     style: Style?,
     line: LineNetwork,
     branches: List<BranchLine>,
+    selected: String,
 ) {
-    LaunchedEffect(style, branches) {
-        style?.let { drawBranches(it, branches, line.stations.mapTo(HashSet()) { st -> st.id }) }
+    LaunchedEffect(style, branches, selected) {
+        style?.let {
+            drawBranches(it, branches, line.stations.mapTo(HashSet()) { st -> st.id }, selected)
+            applySelection(it, selected)
+        }
     }
 }
 
 /** Laco por quadro: suaviza as posicoes ([smoothTrains]), redesenha quando algo andou e move a camera a cada 1 s. */
+@Suppress("LongParameterList")
 @Composable
 private fun AnimateTrains(
     loaded: LoadedMap,
@@ -199,13 +208,15 @@ private fun AnimateTrains(
     views: List<TrainView>,
     direction: Direction,
     follow: Boolean,
+    selected: String,
 ) {
     val context = LocalContext.current
     val reduced = remember(context) { reducedMotion(context) }
     val latest by rememberUpdatedState(views)
     val following by rememberUpdatedState(follow)
     val (map, style) = loaded.map to loaded.style
-    LaunchedEffect(style, direction) {
+    // ao trocar de ramal a suavizacao recomeca do zero: sinais anteriores nao vazam para o novo tracado
+    LaunchedEffect(style, direction, selected) {
         var shown = emptyMap<String, Double>()
         var drawn = emptyMap<String, Double>()
         var lastNs = 0L

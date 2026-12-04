@@ -1,9 +1,14 @@
 package br.malhaviva.feature.trains
 
+import org.maplibre.android.camera.CameraUpdateFactory
+import org.maplibre.android.geometry.LatLng
+import org.maplibre.android.geometry.LatLngBounds
+import org.maplibre.android.maps.MapLibreMap
 import org.maplibre.android.maps.Style
 import org.maplibre.android.style.expressions.Expression
 import org.maplibre.android.style.layers.CircleLayer
 import org.maplibre.android.style.layers.LineLayer
+import org.maplibre.android.style.layers.Property
 import org.maplibre.android.style.layers.PropertyFactory
 import org.maplibre.android.style.layers.SymbolLayer
 import org.maplibre.android.style.sources.GeoJsonSource
@@ -20,6 +25,8 @@ private const val WHITE = "#FFFFFF"
 private const val BRANCH_WIDTH = 2.5f
 private const val BRANCH_WIDTH_SELECTED = 5f
 private const val SRC_LINE = "mv-line"
+private const val LINE_CASING = "mv-line-casing"
+private const val FIT_PADDING_PX = 64
 private const val TRACKED_CASING_WIDTH = 9f
 private const val TRACKED_LINE_WIDTH = 4f
 private const val BRANCH_STATION_RADIUS = 3f
@@ -31,7 +38,7 @@ private val LABEL_FONT = arrayOf("Noto Sans Regular")
 /** Linha rastreada: neon so rende sobre fundo escuro e o mapa e claro, entao leva um contorno #03221C por baixo. */
 internal fun addTrackedLine(style: Style) {
     style.addLayer(
-        LineLayer("mv-line-casing", SRC_LINE).withProperties(
+        LineLayer(LINE_CASING, SRC_LINE).withProperties(
             PropertyFactory.lineColor(RamalPalettes.DARK_MAP),
             PropertyFactory.lineWidth(TRACKED_CASING_WIDTH),
         ),
@@ -42,6 +49,38 @@ internal fun addTrackedLine(style: Style) {
             PropertyFactory.lineWidth(TRACKED_LINE_WIDTH),
         ),
     )
+}
+
+/**
+ * Ramal rastreado ativo = neon sobre contorno escuro e trens visiveis. Outro ramal selecionado = o rastreado volta
+ * para a cor apagada, sem contorno e sem trens (nao ha rastreio nele), para nao misturar sinais.
+ */
+internal fun applySelection(
+    style: Style,
+    selected: String,
+) {
+    val active = selected == RamalPalettes.TRACKED_CORRIDOR
+    val palette = RamalPalettes.tracked
+    val shown = if (active) Property.VISIBLE else Property.NONE
+    style.getLayer(LINE_CASING)?.setProperties(PropertyFactory.visibility(shown))
+    style.getLayer("mv-train-dots")?.setProperties(PropertyFactory.visibility(shown))
+    style.getLayer("mv-line")?.setProperties(PropertyFactory.lineColor(if (active) palette.neon else palette.muted))
+    style.getLayer("mv-stations")?.setProperties(
+        PropertyFactory.circleStrokeColor(if (active) palette.neon else palette.muted),
+    )
+}
+
+/** Enquadra o tracado de um ramal só de malha. */
+internal fun fitBranch(
+    map: MapLibreMap,
+    branch: BranchLine,
+) {
+    val points = branch.paths.flatten().map { LatLng(it.lat, it.lon) }
+    if (points.size >= 2) {
+        map.moveCamera(
+            CameraUpdateFactory.newLatLngBounds(LatLngBounds.Builder().includes(points).build(), FIT_PADDING_PX),
+        )
+    }
 }
 
 private fun lngLat(p: LatLon): Point = Point.fromLngLat(p.lon, p.lat)
