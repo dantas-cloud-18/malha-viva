@@ -70,15 +70,19 @@ class JdbcTrackingIntegrationTest : PostgresIntegrationTest() {
         assertNull(geometry.alongTrack(-22.88, -43.30), "nova tentativa so apos 30 s")
         now += RETRY_MS + 1
 
-        val expected = PolylineCorridor(TRECHO_1 + TRECHO_2)
+        // along na escala do km dos trechos (0-10 e 10-20 km), nao no comprimento bruto do line
+        val expected =
+            PolylineCorridor(TRECHO_1 + TRECHO_2, listOf(KmSpan(0, 0.0, 10.0), KmSpan(TRECHO_1.size, 10.0, 20.0)))
         val start = assertNotNull(geometry.alongTrack(TRECHO_1.first().first, TRECHO_1.first().second))
         assertTrue(start.first < 1.0 && start.second < 1.0, "ponto de partida em along 0")
         val middle = assertNotNull(geometry.alongTrack(-22.8800, -43.3000))
         val want = expected.alongTrack(-22.8800, -43.3000)
         assertTrue(abs(middle.first - want.first) < 1.0, "along do vertice central: ${middle.first} x ${want.first}")
         assertTrue(middle.second < 1.0)
+        val joint = assertNotNull(geometry.alongTrack(TRECHO_1.last().first, TRECHO_1.last().second))
+        assertTrue(abs(joint.first - 10_000.0) < 1.0, "fim do trecho 1 = km 10: ${joint.first}")
         val end = assertNotNull(geometry.alongTrack(TRECHO_2.last().first, TRECHO_2.last().second))
-        assertTrue(abs(end.first - expected.alongTrack(-22.91, -43.68).first) < 1.0, "o fim vem depois do trecho 2")
+        assertTrue(abs(end.first - 20_000.0) < 1.0, "fim do trecho 2 = km 20: ${end.first}")
         assertTrue(end.first > middle.first, "km crescente do Central para Santa Cruz")
 
         assertFalse(geometry.offCorridor(-22.8800, -43.3000))
