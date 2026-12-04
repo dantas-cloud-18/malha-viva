@@ -42,9 +42,12 @@ Referência: artefato "Malha Viva em 3D". Copia-se o cartão superior com o nome
 
 | Estado | Visual | Comportamento |
 |---|---|---|
-| Ativo | cor neon, marcador de posição | ramal selecionado, traçado e estações no mapa |
-| Inativo (tem rastreio, sem trem agora) | hex base, com anel escuro | rastreio habilitado, nenhum trem recebido no momento |
-| Sem rastreio | apagado, com anel escuro | ramal sem rastreio; a troca é permitida, sem trens |
+| Ativo (selecionado e rastreado) | cor neon, marcador de posição, rótulo "Ativo" | traçado neon e trens no mapa |
+| Rastreando (rastreado, não selecionado, trem recebido agora) | hex base, com anel escuro, rótulo "Rastreando" | no mapa, o traçado fica apagado e os trens não aparecem; só o seletor indica |
+| Inativo (rastreado, sem trem recebido agora) | hex base, com anel escuro, rótulo "Sem trem agora" | igual ao Rastreando; o rótulo muda |
+| Sem rastreio | apagado, com anel escuro, rótulo "Sem rastreio" | ramal sem rastreio; a troca é permitida, sem trens |
+
+Regra: a cor não é o único sinal. Cada estado tem rótulo textual. "Rastreando" e "Inativo" usam a mesma cor e se diferenciam pelo texto, porque ambos são o mesmo ramal rastreado.
 | Carregando | esqueleto no lugar do nome | aguarda o traçado do ramal |
 | Erro de rede | texto + ação "tentar de novo" | não troca o ramal até o retorno |
 
