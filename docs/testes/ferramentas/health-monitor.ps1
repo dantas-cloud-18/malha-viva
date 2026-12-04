@@ -18,7 +18,8 @@ while ($true) {
     $ts = (Get-Date).ToUniversalTime().ToString('yyyy-MM-ddTHH:mm:ssZ'); $marca = ''; $upd = ''
     if ($i % 3 -eq 0) {
         try {
-            $c = (Invoke-WebRequest -UseBasicParsing "$GistRaw`?t=$([DateTimeOffset]::UtcNow.ToUnixTimeMilliseconds())" -TimeoutSec 8).Content | ConvertFrom-Json
+            # o raw pode vir com BOM UTF-8 (visto em 04/12): retira antes de ler o JSON
+            $c = ((Invoke-WebRequest -UseBasicParsing "$GistRaw`?t=$([DateTimeOffset]::UtcNow.ToUnixTimeMilliseconds())" -TimeoutSec 8).Content).TrimStart([char]0xFEFF) | ConvertFrom-Json
             $upd = $c.updatedAt
             # so aceita https://*.trycloudflare.com; qualquer outro host e ignorado (Gist e publico)
             if ($c.baseUrl -notmatch '^https://[a-z0-9-]+\.trycloudflare\.com$') { throw 'baseUrl fora do padrao' }
