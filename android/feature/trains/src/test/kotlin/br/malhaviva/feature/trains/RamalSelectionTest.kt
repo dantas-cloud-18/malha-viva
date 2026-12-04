@@ -55,6 +55,23 @@ class RamalSelectionTest {
     }
 
     @Test
+    fun `tracking inactive needs a tracked ramal with no train received now`() {
+        val train = LiveTrain("t1", 1000.0, 10.0, ConfidenceBand.High, 1L)
+        val withTrain =
+            reduceTrains(
+                ready.copy(trains = mapOf("t1" to TrackedTrain(train, 5L))),
+                TrainsIntent.RamalSelected("RAMAL_JAPERI"),
+            )
+        val options = options(withTrain).associateBy { it.corridor }
+        // com trem recebido o rastreado nao esta "inativo"; os sem rastreio seguem apagados
+        assertEquals(RamalItemState.NoTrain, requireNotNull(options["RAMAL_SANTA_CRUZ"]).state)
+        assertEquals(RamalItemState.NoTrain, requireNotNull(options["RAMAL_DEODORO"]).state)
+        val idle = options(reduceTrains(ready, TrainsIntent.RamalSelected("RAMAL_JAPERI"))).associateBy { it.corridor }
+        assertEquals(RamalItemState.TrackingIdle, requireNotNull(idle["RAMAL_SANTA_CRUZ"]).state)
+        assertEquals(RamalItemState.NoTrain, requireNotNull(idle["RAMAL_DEODORO"]).state)
+    }
+
+    @Test
     fun `switching ramal keeps trains, link and direction untouched`() {
         val train = LiveTrain("t1", 1000.0, 10.0, ConfidenceBand.High, 1L)
         val live =

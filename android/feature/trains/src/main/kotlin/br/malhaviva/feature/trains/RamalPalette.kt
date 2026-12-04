@@ -18,7 +18,13 @@ internal data class RamalPalette(
 )
 
 internal object RamalPalettes {
-    /** Fundo do mapa escuro; escurecer alem disso derruba o neon do Belford Roxo (3,20:1). */
+    /**
+     * Fundo do mapa escuro; escurecer alem disso derruba o neon do Belford Roxo (3,20:1).
+     *
+     * Excecao aprovada pela IRIS: o mesmo #03221C tambem e o contorno de 9 px sob a linha neon de 4 px do ramal
+     * rastreado ativo. O mapa e claro e o neon so rende sobre fundo escuro, entao o contorno recria esse fundo.
+     * Fora do ativo (apagado) a linha vai sem contorno. Ver [addTrackedLine].
+     */
     const val DARK_MAP = "#03221C"
     const val LIGHT_MAP = "#FFFFFF"
 

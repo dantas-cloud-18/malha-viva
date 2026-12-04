@@ -46,7 +46,8 @@ private fun itemState(
 ): RamalItemState =
     when {
         palette.corridor == state.selectedCorridor -> RamalItemState.Active
-        palette.corridor == RamalPalettes.TRACKED_CORRIDOR -> RamalItemState.TrackingIdle
+        // "rastreio inativo" (IRIS): ramal COM rastreio e sem trem recebido agora; os demais ficam "sem trem agora"
+        palette.corridor == RamalPalettes.TRACKED_CORRIDOR && state.trains.isEmpty() -> RamalItemState.TrackingIdle
         else -> RamalItemState.NoTrain
     }
 
