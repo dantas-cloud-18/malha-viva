@@ -51,6 +51,15 @@ internal fun addTrackedLine(style: Style) {
     )
 }
 
+/** O ramal selecionado e o rastreado: so nele ha trens para mostrar. */
+internal fun trackedActive(selected: String): Boolean = selected == RamalPalettes.TRACKED_CORRIDOR
+
+/** Vagoes extrudados do mapa: so no ramal rastreado e quando nao ha overlay 3D ([extrudedCars]). */
+internal fun carsLayerVisible(
+    selected: String,
+    extrudedCars: Boolean,
+): Boolean = extrudedCars && trackedActive(selected)
+
 /**
  * Ramal rastreado ativo = neon sobre contorno escuro e trens visiveis. Outro ramal selecionado = o rastreado volta
  * para a cor apagada, sem contorno e sem trens (nao ha rastreio nele), para nao misturar sinais.
@@ -58,12 +67,16 @@ internal fun addTrackedLine(style: Style) {
 internal fun applySelection(
     style: Style,
     selected: String,
+    extrudedCars: Boolean = false,
 ) {
-    val active = selected == RamalPalettes.TRACKED_CORRIDOR
+    val active = trackedActive(selected)
     val palette = RamalPalettes.tracked
     val shown = if (active) Property.VISIBLE else Property.NONE
     style.getLayer(LINE_CASING)?.setProperties(PropertyFactory.visibility(shown))
     style.getLayer("mv-train-dots")?.setProperties(PropertyFactory.visibility(shown))
+    // com o overlay 3D a extrusao fica sempre escondida; sem ele, acompanha o ramal rastreado
+    val carsShown = if (carsLayerVisible(selected, extrudedCars)) Property.VISIBLE else Property.NONE
+    style.getLayer(CARS_LAYER)?.setProperties(PropertyFactory.visibility(carsShown))
     style.getLayer("mv-line")?.setProperties(PropertyFactory.lineColor(if (active) palette.neon else palette.muted))
     style.getLayer("mv-stations")?.setProperties(
         PropertyFactory.circleStrokeColor(if (active) palette.neon else palette.muted),

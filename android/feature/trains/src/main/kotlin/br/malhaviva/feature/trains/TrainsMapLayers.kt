@@ -149,6 +149,22 @@ internal fun drawTrains(
     style.getSourceAs<GeoJsonSource>(SRC_DOTS)?.setGeoJson(FeatureCollection.fromFeatures(dots))
 }
 
+/** Vagoes do overlay 3D: vazio fora do ramal rastreado, para nao deixar trens congelados sobre outra linha. */
+internal fun overlayCars(
+    selected: String,
+    line: LineNetwork,
+    views: List<TrainView>,
+    shown: Map<String, Double>,
+    direction: Direction,
+): List<Pair<CarPose, String>> =
+    if (!trackedActive(selected)) {
+        emptyList()
+    } else {
+        views.flatMap { v ->
+            shown[v.id]?.let { a -> trainCarPoses(line, a, direction).map { it to trainColor(v) } }.orEmpty()
+        }
+    }
+
 internal fun trainColor(view: TrainView): String {
     if (view.situation == Situation.AtTerminal) return NO_SIGNAL_COLOR
     val doubtful = view.freshness == Freshness.Estimated || view.confidence < TrainsPolicy.LOW_CONFIDENCE
