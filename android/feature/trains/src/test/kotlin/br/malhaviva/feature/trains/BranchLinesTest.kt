@@ -64,7 +64,8 @@ class BranchLinesTest {
                 listOf(BranchStation("japeri", "Japeri", at), BranchStation("lages", "Lages", at)),
             )
         val marks = branchStationMarks(listOf(a, b), skip = setOf("deodoro"))
-        assertEquals(listOf("japeri", "lages"), marks.map { it.id })
+        assertEquals(listOf("japeri", "lages"), marks.map { it.station.id })
+        assertEquals(listOf("RAMAL_JAPERI", "RAMAL_PARACAMBI"), marks.map { it.corridor })
     }
 
     @Test

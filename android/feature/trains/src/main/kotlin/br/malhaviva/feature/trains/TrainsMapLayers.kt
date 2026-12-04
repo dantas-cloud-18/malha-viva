@@ -9,7 +9,6 @@ import org.maplibre.android.maps.Style
 import org.maplibre.android.style.expressions.Expression
 import org.maplibre.android.style.layers.CircleLayer
 import org.maplibre.android.style.layers.FillExtrusionLayer
-import org.maplibre.android.style.layers.LineLayer
 import org.maplibre.android.style.layers.Property
 import org.maplibre.android.style.layers.PropertyFactory
 import org.maplibre.android.style.layers.SymbolLayer
@@ -30,7 +29,6 @@ private const val SRC_STATIONS = "mv-stations"
 private const val SRC_CARS = "mv-cars"
 private const val SRC_DOTS = "mv-dots"
 internal const val CARS_LAYER = "mv-train-cars"
-private const val LINE_COLOR = "#1565C0"
 private const val ON_TIME_COLOR = "#2E7D32"
 private const val DOUBTFUL_COLOR = "#EF6C00"
 
@@ -38,7 +36,6 @@ private const val DOUBTFUL_COLOR = "#EF6C00"
 private const val ESTIMATED_COLOR = "#F5B27A"
 private const val NO_SIGNAL_COLOR = "#757575"
 private const val WHITE = "#FFFFFF"
-private const val LINE_WIDTH = 4f
 private const val STATION_RADIUS = 5f
 private const val STROKE = 2f
 private const val DOT_RADIUS = 7f
@@ -88,17 +85,12 @@ internal fun addLineLayers(
     style.addSource(GeoJsonSource(SRC_CARS, FeatureCollection.fromFeatures(emptyList())))
     style.addSource(GeoJsonSource(SRC_DOTS, FeatureCollection.fromFeatures(emptyList())))
     addBranchLayers(style)
-    style.addLayer(
-        LineLayer("mv-line", SRC_LINE).withProperties(
-            PropertyFactory.lineColor(LINE_COLOR),
-            PropertyFactory.lineWidth(LINE_WIDTH),
-        ),
-    )
+    addTrackedLine(style)
     style.addLayer(
         CircleLayer("mv-stations", SRC_STATIONS).withProperties(
             PropertyFactory.circleRadius(STATION_RADIUS),
             PropertyFactory.circleColor(WHITE),
-            PropertyFactory.circleStrokeColor(LINE_COLOR),
+            PropertyFactory.circleStrokeColor(RamalPalettes.tracked.neon),
             PropertyFactory.circleStrokeWidth(STROKE),
         ),
     )
@@ -156,6 +148,22 @@ internal fun drawTrains(
     if (withCars) style.getSourceAs<GeoJsonSource>(SRC_CARS)?.setGeoJson(FeatureCollection.fromFeatures(cars))
     style.getSourceAs<GeoJsonSource>(SRC_DOTS)?.setGeoJson(FeatureCollection.fromFeatures(dots))
 }
+
+/** Vagoes do overlay 3D: vazio fora do ramal rastreado, para nao deixar trens congelados sobre outra linha. */
+internal fun overlayCars(
+    selected: String,
+    line: LineNetwork,
+    views: List<TrainView>,
+    shown: Map<String, Double>,
+    direction: Direction,
+): List<Pair<CarPose, String>> =
+    if (!trackedActive(selected)) {
+        emptyList()
+    } else {
+        views.flatMap { v ->
+            shown[v.id]?.let { a -> trainCarPoses(line, a, direction).map { it to trainColor(v) } }.orEmpty()
+        }
+    }
 
 internal fun trainColor(view: TrainView): String {
     if (view.situation == Situation.AtTerminal) return NO_SIGNAL_COLOR
