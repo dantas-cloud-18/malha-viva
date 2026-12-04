@@ -181,8 +181,8 @@ def load():
     return rels, nodes
 
 
-def analyse_line(code, rels, nodes):
-    """Resultado de um ramal: estacoes com km e desvio lateral, lacunas e erros."""
+def line_and_stops(code, rels, nodes):
+    """(tracado encadeado, lacunas, nos stop_position em ordem) do ramal, no sentido das relacoes OSM."""
     ways, stops = [], []
     for rid in LINES[code]:
         r = rels[rid]
@@ -191,6 +191,12 @@ def analyse_line(code, rels, nodes):
             if m["type"] == "node" and m["role"] == "stop" and (not stops or stops[-1]["id"] != m["ref"]):
                 stops.append(nodes[m["ref"]])
     line, gaps = chain(ways)
+    return line, gaps, stops
+
+
+def analyse_line(code, rels, nodes):
+    """Resultado de um ramal: estacoes com km e desvio lateral, lacunas e erros."""
+    line, gaps, stops = line_and_stops(code, rels, nodes)
     cum = [0.0]
     for i in range(1, len(line)):
         cum.append(cum[-1] + dist(line[i - 1], line[i]))

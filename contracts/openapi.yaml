@@ -3,7 +3,7 @@ info:
   title: Malha Viva API
   version: 0.1.0
   description: >
-    Contrato da V1 (Ramal Santa Cruz). Dois planos separados: conta (identificada por @handle)
+    Contrato da V1 (rastreamento no Ramal Santa Cruz; malha estática com todos os ramais SuperVia). Dois planos separados: conta (identificada por @handle)
     e telemetria (anônima, sem vínculo com a conta).
 servers:
   - url: https://api.malhaviva.example/v1
@@ -41,14 +41,34 @@ paths:
                 properties:
                   status: { type: string, enum: [ok] }
 
+  /network/corridors:
+    get:
+      tags: [network]
+      operationId: listCorridors
+      summary: Ramais da malha
+      security: []
+      description: >
+        Todos os ramais SuperVia semeados no banco (dados OSM, ODbL), em ordem de `corridor`. `tracking` diz se o
+        ramal tem rastreamento ao vivo; nesta versão só o `RAMAL_SANTA_CRUZ`.
+      responses:
+        "200":
+          description: Lista de ramais.
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/CorridorList" }
+
   /network/corridors/{corridor}:
     get:
       tags: [network]
       operationId: getCorridor
       summary: Malha do corredor
       security: []
+      description: >
+        Estações na ordem do ramal (seq_order 1 = ponta de conexão: Central do Brasil, ou Japeri/Saracuruna nos
+        serviços de ponta) e trechos contíguos. `km` é medido ao longo do traçado do próprio ramal. Estações
+        compartilhadas entre ramais têm o mesmo `station_id`; `platform` é a do ramal pedido.
       parameters:
-        - $ref: "#/components/parameters/Corridor"
+        - $ref: "#/components/parameters/NetworkCorridor"
       responses:
         "200":
           description: Estações e trechos do corredor, com geometria em GeoJSON.
@@ -1162,6 +1182,11 @@ components:
       name: corridor
       required: true
       schema: { $ref: "#/components/schemas/Corridor" }
+    NetworkCorridor:
+      in: path
+      name: corridor
+      required: true
+      schema: { $ref: "#/components/schemas/NetworkCorridor" }
 
   responses:
     Problem:
@@ -1187,6 +1212,19 @@ components:
     Corridor:
       type: string
       enum: [RAMAL_SANTA_CRUZ]
+      description: Corredor com rastreamento ao vivo (trens, lotação, check-in, telemetria).
+    NetworkCorridor:
+      type: string
+      enum:
+        - RAMAL_BELFORD_ROXO
+        - RAMAL_DEODORO
+        - RAMAL_GUAPIMIRIM
+        - RAMAL_JAPERI
+        - RAMAL_PARACAMBI
+        - RAMAL_SANTA_CRUZ
+        - RAMAL_SARACURUNA
+        - RAMAL_VILA_INHOMIRIM
+      description: Ramal da malha (dados estáticos). Superconjunto de `Corridor`.
     Direction:
       type: string
       enum: [SANTA_CRUZ_TO_CENTRAL, CENTRAL_TO_SANTA_CRUZ]
@@ -1463,11 +1501,28 @@ components:
           type: array
           items: { $ref: "#/components/schemas/StationCrowding" }
 
+    CorridorList:
+      type: object
+      required: [corridors]
+      properties:
+        corridors:
+          type: array
+          items: { $ref: "#/components/schemas/CorridorSummary" }
+
+    CorridorSummary:
+      type: object
+      required: [corridor, name, station_count, tracking]
+      properties:
+        corridor: { $ref: "#/components/schemas/NetworkCorridor" }
+        name: { type: string, examples: ["Ramal Japeri"] }
+        station_count: { type: integer, minimum: 2 }
+        tracking: { type: boolean, description: Rastreamento ao vivo ativo neste ramal. }
+
     CorridorNetwork:
       type: object
       required: [corridor, stations, segments]
       properties:
-        corridor: { $ref: "#/components/schemas/Corridor" }
+        corridor: { $ref: "#/components/schemas/NetworkCorridor" }
         stations:
           type: array
           items:
@@ -1485,7 +1540,11 @@ components:
             type: object
             required: [segment_id, from_station_id, to_station_id, line]
             properties:
-              segment_id: { type: string }
+              segment_id:
+                type: string
+                description: >
+                  Estável. Santa Cruz: `<de>__<para>`; demais ramais: `<ramal>:<de>__<para>`
+                  (ex.: `japeri:central-do-brasil__sao-cristovao`).
               from_station_id: { type: string }
               to_station_id: { type: string }
               line: { type: object, description: GeoJSON LineString. }

@@ -1,6 +1,8 @@
 package br.malhaviva.feature.trains.net
 
 import br.malhaviva.feature.tracking.net.CorridorParser
+import br.malhaviva.feature.trains.BranchLine
+import br.malhaviva.feature.trains.BranchStation
 import br.malhaviva.feature.trains.ConfidenceBand
 import br.malhaviva.feature.trains.CrowdingLevel
 import br.malhaviva.feature.trains.LineNetwork
@@ -51,6 +53,35 @@ object TrainsWire {
                     stations = r.stationsAlong.map { (s, along) -> LineStation(s.id, names[s.id] ?: s.id, along) },
                     lengthM = r.lengthM,
                     shape = ShapeWire.parse(json),
+                )
+            }
+        } catch (_: JSONException) {
+            null
+        }
+
+    /** `CorridorList` -> IDs dos ramais SEM rastreamento (`tracking: false`), na ordem do servidor. */
+    fun parseUntrackedCorridors(json: String): List<String>? =
+        try {
+            val array = JSONObject(json).getJSONArray("corridors")
+            (0 until array.length())
+                .map { array.getJSONObject(it) }
+                .filterNot { it.optBoolean("tracking", false) }
+                .map { it.getString("corridor") }
+        } catch (_: JSONException) {
+            null
+        }
+
+    /** `CorridorNetwork` de um ramal so de malha -> tracado por trecho e estacoes; null sem geometria. */
+    fun parseBranch(json: String): BranchLine? =
+        try {
+            val shape = ShapeWire.parse(json)
+            val corridor = JSONObject(json).getString("corridor")
+            val names = stationNames(json)
+            shape?.takeIf { it.segments.isNotEmpty() }?.let { s ->
+                BranchLine(
+                    corridor = corridor,
+                    paths = s.segments.values.filter { it.size >= 2 },
+                    stations = names.mapNotNull { (id, name) -> s.stationPos[id]?.let { BranchStation(id, name, it) } },
                 )
             }
         } catch (_: JSONException) {

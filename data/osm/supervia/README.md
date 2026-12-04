@@ -13,6 +13,8 @@ Baixados via Overpass API em 2026-12-03 por `python -I scripts/osm_supervia.py f
 Conferencia: `python -I scripts/osm_supervia.py check` e `python3 scripts/test_osm_supervia.py`
 (tracado sem lacuna, estacao a ate 25 m do tracado, km crescente, nomes e ordem iguais ao mapa oficial da SuperVia).
 
-Ainda NAO ha migracao para estes ramais: o schema atual (V1) tem `stations.station_id` global com um unico
-`corridor_id`, e estacoes como Central do Brasil, Maracana, Deodoro e Saracuruna pertencem a varios ramais.
+Migracao: `V16__ramais_supervia_network.sql`, gerada por `python -I scripts/seed_supervia_ramais.py build`
+(nao editar a mao; `python3 scripts/test_seed_supervia_ramais.py` confere que o arquivo e o gerado). Modelo
+multi-ramal (estacao x ramal N:N em `corridor_stations`, sentidos em `corridor_directions`):
+`docs/design/2026-12-03-modelo-multi-ramal.md`.
 Base derivada de dados ODbL: manter a atribuicao acima e a mesma licenca.

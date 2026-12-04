@@ -49,13 +49,14 @@ private const val SOURCE_EVERY_NS = 66_000_000L
 private const val NS_PER_MS = 1_000_000L
 
 /** Mapa vetorial inclinado com a linha, as estacoes e cada trem em volume, deslizando entre as amostras. */
-@Suppress("LongMethod")
+@Suppress("LongMethod", "LongParameterList")
 @Composable
 internal fun TrainsMap(
     line: LineNetwork,
     views: List<TrainView>,
     direction: Direction,
     modifier: Modifier = Modifier,
+    branches: List<BranchLine> = emptyList(),
     onMapUnavailable: () -> Unit = {},
 ) {
     val path = remember(line) { line.path() }
@@ -110,6 +111,7 @@ internal fun TrainsMap(
         timedOut = true
     }
     val failed = mapFailed(style != null, listenerFailed, if (timedOut) MAP_LOAD_TIMEOUT_MS else 0L)
+    DrawBranches(style, line, branches)
     val m = map
     val s = style
     if (m != null && s != null) AnimateTrains(LoadedMap(m, s, overlay), line, views, direction, follow)
@@ -176,6 +178,18 @@ private class LoadedMap(
     val style: Style,
     val overlay: TrainModelOverlay?,
 )
+
+/** Demais ramais chegam depois da linha rastreada e de forma independente; as camadas ja existem no estilo. */
+@Composable
+private fun DrawBranches(
+    style: Style?,
+    line: LineNetwork,
+    branches: List<BranchLine>,
+) {
+    LaunchedEffect(style, branches) {
+        style?.let { drawBranches(it, branches, line.stations.mapTo(HashSet()) { st -> st.id }) }
+    }
+}
 
 /** Laco por quadro: suaviza as posicoes ([smoothTrains]), redesenha quando algo andou e move a camera a cada 1 s. */
 @Composable

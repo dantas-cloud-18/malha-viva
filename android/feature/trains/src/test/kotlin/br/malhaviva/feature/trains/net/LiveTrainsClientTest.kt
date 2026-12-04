@@ -215,6 +215,45 @@ class LiveTrainsClientTest {
             assertNull(client(Script(emptyList()), FakeTransport(snapshot = null, network = null)).network())
         }
 
+    /** Responde por URL exata; URL fora do mapa = sem rede. */
+    private class RoutedTransport(
+        private val bodies: Map<String, String>,
+    ) : HttpTransport {
+        val requests = mutableListOf<String>()
+
+        override suspend fun execute(request: HttpRequest): HttpResponse {
+            requests += request.url
+            return HttpResponse(HttpURLConnection.HTTP_OK, bodies[request.url] ?: throw IOException("sem rede"))
+        }
+    }
+
+    @Test
+    fun `branches fetch only the untracked corridors and skip the ones that fail`() =
+        runTest {
+            val base = "https://api.test/v1/network/corridors"
+            val transport =
+                RoutedTransport(
+                    mapOf(
+                        base to
+                            """{"corridors":[{"corridor":"RAMAL_DEODORO","name":"D","station_count":2,"tracking":false},
+                            {"corridor":"RAMAL_JAPERI","name":"J","station_count":2,"tracking":false},
+                            {"corridor":"RAMAL_SANTA_CRUZ","name":"S","station_count":2,"tracking":true}]}""",
+                        "$base/RAMAL_DEODORO" to
+                            """{"corridor":"RAMAL_DEODORO","stations":[
+                            {"station_id":"A","name":"Central","seq_order":1,"km":0,
+                             "platform":{"type":"Polygon","coordinates":[[[-43.19,-22.90],[-43.19,-22.91],[-43.20,-22.90],[-43.19,-22.90]]]}},
+                            {"station_id":"B","name":"Deodoro","seq_order":2,"km":20,
+                             "platform":{"type":"Polygon","coordinates":[[[-43.38,-22.85],[-43.38,-22.86],[-43.39,-22.85],[-43.38,-22.85]]]}}],
+                            "segments":[{"segment_id":"deodoro:A__B","from_station_id":"A","to_station_id":"B",
+                             "line":{"type":"LineString","coordinates":[[-43.19,-22.90],[-43.38,-22.85]]}}]}""",
+                    ),
+                )
+            val branches = requireNotNull(client(Script(emptyList()), transport).branches())
+            assertEquals(listOf("RAMAL_DEODORO"), branches.map { it.corridor })
+            assertEquals(listOf(base, "$base/RAMAL_DEODORO", "$base/RAMAL_JAPERI"), transport.requests)
+            assertNull(client(Script(emptyList()), RoutedTransport(emptyMap())).branches())
+        }
+
     @Test
     fun `check-in posts an anonymous body and cancel deletes by id`() =
         runTest {

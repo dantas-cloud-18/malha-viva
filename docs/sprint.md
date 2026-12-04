@@ -24,3 +24,6 @@
 ## Bloqueios externos
 - docs/trecho.md (lista de estações Realengo ↔ Santa Cruz) depende do Vinicius.
 - docs/testes/ receberá o primeiro registro hoje (2026-12-01), depois do teste do Hefesto (S-016).
+
+## Numeração de migrações
+- S-020 (telemetria "C reduzida"): a migração passa de V15 para **V17**, a próxima versão livre, porque a V16 é a malha multi-ramal (PR #14). Aprovado pelo Luciano em 2026-12-04, a pedido da Têmis. A linha completa da S-020 está em `feat/mapa-3d-motion` e precisa da mesma correção lá.
