@@ -15,16 +15,34 @@ import org.maplibre.geojson.Point
 private const val SRC_BRANCH_LINES = "mv-branch-lines"
 private const val SRC_BRANCH_STATIONS = "mv-branch-stations"
 
-// Demais ramais (so malha): cinza neutro e fino, abaixo da linha rastreada. Cor por ramal = decisao pendente
-// (docs/design/2026-12-03-modelo-multi-ramal.md).
-private const val BRANCH_COLOR = "#9E9E9E"
+// Demais ramais (so malha): cor APAGADA de cada ramal (RamalPalettes), abaixo da linha rastreada; o mapa e claro.
 private const val WHITE = "#FFFFFF"
 private const val BRANCH_WIDTH = 2.5f
+private const val BRANCH_WIDTH_SELECTED = 5f
+private const val SRC_LINE = "mv-line"
+private const val TRACKED_CASING_WIDTH = 9f
+private const val TRACKED_LINE_WIDTH = 4f
 private const val BRANCH_STATION_RADIUS = 3f
 private const val BRANCH_LABEL_MIN_ZOOM = 13f
 private const val TEXT_SIZE = 12f
 private const val LABEL_OFFSET_EM = 1.2f
 private val LABEL_FONT = arrayOf("Noto Sans Regular")
+
+/** Linha rastreada: neon so rende sobre fundo escuro e o mapa e claro, entao leva um contorno #03221C por baixo. */
+internal fun addTrackedLine(style: Style) {
+    style.addLayer(
+        LineLayer("mv-line-casing", SRC_LINE).withProperties(
+            PropertyFactory.lineColor(RamalPalettes.DARK_MAP),
+            PropertyFactory.lineWidth(TRACKED_CASING_WIDTH),
+        ),
+    )
+    style.addLayer(
+        LineLayer("mv-line", SRC_LINE).withProperties(
+            PropertyFactory.lineColor(RamalPalettes.tracked.neon),
+            PropertyFactory.lineWidth(TRACKED_LINE_WIDTH),
+        ),
+    )
+}
 
 private fun lngLat(p: LatLon): Point = Point.fromLngLat(p.lon, p.lat)
 
@@ -34,15 +52,15 @@ internal fun addBranchLayers(style: Style) {
     style.addSource(GeoJsonSource(SRC_BRANCH_STATIONS, FeatureCollection.fromFeatures(emptyList())))
     style.addLayer(
         LineLayer("mv-branch-lines", SRC_BRANCH_LINES).withProperties(
-            PropertyFactory.lineColor(BRANCH_COLOR),
-            PropertyFactory.lineWidth(BRANCH_WIDTH),
+            PropertyFactory.lineColor(Expression.get("color")),
+            PropertyFactory.lineWidth(Expression.get("width")),
         ),
     )
     style.addLayer(
         CircleLayer("mv-branch-stations", SRC_BRANCH_STATIONS).withProperties(
             PropertyFactory.circleRadius(BRANCH_STATION_RADIUS),
             PropertyFactory.circleColor(WHITE),
-            PropertyFactory.circleStrokeColor(BRANCH_COLOR),
+            PropertyFactory.circleStrokeColor(Expression.get("color")),
             PropertyFactory.circleStrokeWidth(1f),
         ),
     )
@@ -52,7 +70,7 @@ internal fun addBranchLayers(style: Style) {
                 PropertyFactory.textField(Expression.get("name")),
                 PropertyFactory.textFont(LABEL_FONT),
                 PropertyFactory.textSize(TEXT_SIZE),
-                PropertyFactory.textColor(BRANCH_COLOR),
+                PropertyFactory.textColor(Expression.get("color")),
                 PropertyFactory.textOffset(arrayOf(0f, LABEL_OFFSET_EM)),
                 PropertyFactory.textHaloColor(WHITE),
                 PropertyFactory.textHaloWidth(1f),
@@ -60,27 +78,48 @@ internal fun addBranchLayers(style: Style) {
     )
 }
 
-/** Preenche as fontes dos demais ramais. Estacoes ja desenhadas pela linha rastreada ([skip]) nao repetem. */
+/**
+ * Preenche as fontes dos demais ramais, cada um na sua cor apagada. O ramal [selected] ganha traco mais grosso.
+ * Estacoes ja desenhadas pela linha rastreada ([skip]) nao repetem.
+ */
 internal fun drawBranches(
     style: Style,
     branches: List<BranchLine>,
     skip: Set<String>,
+    selected: String = RamalPalettes.TRACKED_CORRIDOR,
 ) {
-    val lines = branches.flatMap { b -> b.paths.map { Feature.fromGeometry(LineString.fromLngLats(it.map(::lngLat))) } }
+    val lines =
+        branches.flatMap { b ->
+            b.paths.map { path ->
+                Feature.fromGeometry(LineString.fromLngLats(path.map(::lngLat))).also {
+                    it.addStringProperty("color", RamalPalettes.lineColor(b.corridor))
+                    it.addNumberProperty("width", if (b.corridor == selected) BRANCH_WIDTH_SELECTED else BRANCH_WIDTH)
+                }
+            }
+        }
     val stations =
-        branchStationMarks(branches, skip).map { st ->
-            Feature.fromGeometry(lngLat(st.at)).also { it.addStringProperty("name", st.name) }
+        branchStationMarks(branches, skip).map { mark ->
+            Feature.fromGeometry(lngLat(mark.station.at)).also {
+                it.addStringProperty("name", mark.station.name)
+                it.addStringProperty("color", RamalPalettes.lineColor(mark.corridor))
+            }
         }
     style.getSourceAs<GeoJsonSource>(SRC_BRANCH_LINES)?.setGeoJson(FeatureCollection.fromFeatures(lines))
     style.getSourceAs<GeoJsonSource>(SRC_BRANCH_STATIONS)?.setGeoJson(FeatureCollection.fromFeatures(stations))
 }
 
+/** Estacao fisica a desenhar e o ramal dono do marcador (define a cor). */
+internal data class BranchMark(
+    val station: BranchStation,
+    val corridor: String,
+)
+
 /** Um marcador por estacao fisica (`station_id`): a primeira ocorrencia vale e as de [skip] ficam de fora. */
 internal fun branchStationMarks(
     branches: List<BranchLine>,
     skip: Set<String>,
-): List<BranchStation> =
+): List<BranchMark> =
     branches
-        .flatMap { it.stations }
-        .distinctBy { it.id }
-        .filterNot { it.id in skip }
+        .flatMap { b -> b.stations.map { BranchMark(it, b.corridor) } }
+        .distinctBy { it.station.id }
+        .filterNot { it.station.id in skip }
