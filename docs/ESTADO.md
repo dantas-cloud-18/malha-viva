@@ -36,6 +36,15 @@ Conferido em 2026-12-02 12:35 UTC. Só fatos gravados no repo; [INFERÊNCIA] vem
 
 **7. Regras fixas.** Sem merge na `main` sem ordem do Luciano. `oracle-*` só com ordem dele. Trailer D-027: commits de agentes levam `Co-Authored-By: Claude <noreply@anthropic.com>`; manuais não. Aprovação só com texto literal do Luciano (id da mensagem). Nunca `git switch` na pasta principal. Fatos separados de [INFERÊNCIA]. Sem coordenadas, IP, token ou senha em documento.
 
+## Atualização 2026-12-04 (ATENA)
+- [FATO] PR #13 (dados OSM e teste de geometria) mesclado na `main` em 04/12 12:01Z, commit `9924393`, por ordem do Luciano. Sem job `check` (backend e Android) no PR.
+- [FATO] PR #14 (modelo multi-ramal, V16 aditiva) mesclado na `main` em 04/12 12:56Z, commit `111f048`, por ordem do Luciano.
+- [FATO] Parecer da TÊMIS, PR #14: APROVADO COM RESSALVAS. Ressalvas 1 e 2 fechadas no commit `2d8cf8a`; 3 e 4 aceitas pelo Luciano.
+- [FATO] PR #13: a TÊMIS revisou só os trechos tocados pelos critérios, não as 8906 linhas. Revisão parcial.
+- [FATO] Migrações na `main`: V1 a V14 e V16. V15 está livre e a S-020 usa V17.
+- [FATO] Decisões D-062 a D-066 e S-050 registradas (PROPOSTO → PARCIAL). Escopo: 8 ramais, rastreamento só no Ramal Santa Cruz.
+- Próximo: Luciano decide sobre o rastreamento nos demais ramais (D-065).
+
 ## Atualização 2026-12-02 (Atena)
 - [FATO, relatório do Hefesto, repassado pela Mímir às 12:16 UTC] `telemetry_points` = 0 foi desenho: a posição só existe em memória e o backend não grava telemetria bruta.
 - Gravar posição bruta ou não é decisão futura do Luciano (Bloco 3, S-020). Até lá, o expurgo do campo exclui `train_events` e sessões da janela (S-027), sem TTL de posição.
