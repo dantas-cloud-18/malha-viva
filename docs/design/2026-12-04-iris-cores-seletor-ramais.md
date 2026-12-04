@@ -66,6 +66,13 @@ Referência: artefato "Malha Viva em 3D". Copia-se o cartão superior com o nome
 - Backend, migrações e pertencimento de estações.
 - v2 de implantação de rastreio em todos os ramais ao mesmo tempo: consolidação da ATENA com MÍMIR.
 
+## 4.1 Decisões aprovadas pelo Luciano (04/12)
+
+- Regra de cor por fundo: base = identidade; neon sobre mapa escuro; apagado sobre mapa claro.
+- Hex base de Santa Cruz (#60A848, 2,92:1 sobre branco) fica como identidade no seletor, com anel escuro.
+- Exceção aceita: linha neon com contorno #03221C de 9 px quando o mapa está claro.
+- Pendente: conferir o tom contra a malha original em tamanho maior (não recebido ainda).
+
 ## 5. Próximo passo
 
 Hefesto implementa as cores e o seletor depois de aprovação do Luciano para execução. Antes do build, conferir os hex contra a imagem oficial em tamanho maior, se disponível.
