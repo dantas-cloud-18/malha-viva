@@ -43,8 +43,8 @@ Referência: artefato "Malha Viva em 3D". Copia-se o cartão superior com o nome
 | Estado | Visual | Comportamento |
 |---|---|---|
 | Ativo | cor neon, marcador de posição | ramal selecionado, traçado e estações no mapa |
-| Com rastreio inativo | hex base | disponível, sem trem recebido agora |
-| Sem trem agora | apagado | sem rastreio no momento; a troca é permitida |
+| Inativo (tem rastreio, sem trem agora) | hex base, com anel escuro | rastreio habilitado, nenhum trem recebido no momento |
+| Sem rastreio | apagado, com anel escuro | ramal sem rastreio; a troca é permitida, sem trens |
 | Carregando | esqueleto no lugar do nome | aguarda o traçado do ramal |
 | Erro de rede | texto + ação "tentar de novo" | não troca o ramal até o retorno |
 
