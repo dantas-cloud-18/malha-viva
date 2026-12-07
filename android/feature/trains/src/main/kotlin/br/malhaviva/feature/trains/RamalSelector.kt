@@ -90,7 +90,7 @@ private fun RamalItem(
     modifier: Modifier = Modifier,
 ) {
     val colors = MalhaVivaTheme.colors
-    val active = option.state == RamalItemState.Active
+    val active = option.state == RamalItemState.Active || option.state == RamalItemState.SelectedUntracked
     val stateLabel = ramalStateLabel(option.state)
     val description = stringResource(R.string.trains_ramal_option_description, option.name, stateLabel)
     Row(
@@ -152,14 +152,7 @@ private fun Swatch(
 }
 
 @Composable
-private fun ramalStateLabel(state: RamalItemState): String =
-    stringResource(
-        when (state) {
-            RamalItemState.Active -> R.string.trains_ramal_state_active
-            RamalItemState.TrackingIdle -> R.string.trains_ramal_state_tracking_idle
-            RamalItemState.NoTrain -> R.string.trains_ramal_state_no_train
-        },
-    )
+private fun ramalStateLabel(state: RamalItemState): String = stringResource(ramalStateLabelRes(state))
 
 @Composable
 private fun RamalSkeleton(modifier: Modifier) {

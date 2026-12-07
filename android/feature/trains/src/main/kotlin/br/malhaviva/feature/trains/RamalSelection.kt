@@ -1,13 +1,17 @@
 package br.malhaviva.feature.trains
 
-/** Estado de cada ramal no seletor (S-053). A cor sai do estado: neon, base ou apagado. */
-internal enum class RamalItemState { Active, TrackingIdle, NoTrain }
+/**
+ * Estado de cada ramal no seletor (S-053, decisao IRIS). Ativo: selecionado (neon). Tracking: rastreado, nao
+ * selecionado, com trem recebido agora (base). Inactive: rastreado, nao selecionado, sem trem agora (base).
+ * Untracked: sem rastreio (apagado). Tracking e Inactive dividem a cor; o rotulo os diferencia.
+ */
+internal enum class RamalItemState { Active, Tracking, Inactive, Untracked, SelectedUntracked }
 
 internal data class RamalOption(
     val corridor: String,
     val name: String,
     val state: RamalItemState,
-    /** Cor do marcador: neon (ativo), base (rastreio inativo) ou apagado (sem trem agora). */
+    /** Cor do marcador: neon (ativo), base (rastreado, com ou sem trem agora) ou apagado (sem rastreio). */
     val color: String,
 )
 
@@ -44,11 +48,23 @@ private fun itemState(
     state: TrainsState,
     palette: RamalPalette,
 ): RamalItemState =
-    when {
-        palette.corridor == state.selectedCorridor -> RamalItemState.Active
-        // "rastreio inativo" (IRIS): ramal COM rastreio e sem trem recebido agora; os demais ficam "sem trem agora"
-        palette.corridor == RamalPalettes.TRACKED_CORRIDOR && state.trains.isEmpty() -> RamalItemState.TrackingIdle
-        else -> RamalItemState.NoTrain
+       when {
+        palette.corridor == state.selectedCorridor ->
+            if (palette.corridor == RamalPalettes.TRACKED_CORRIDOR) RamalItemState.Active
+            else RamalItemState.SelectedUntracked
+        // state.trains so guarda trens do ramal rastreado: vazio = nenhum trem recebido agora.
+        palette.corridor == RamalPalettes.TRACKED_CORRIDOR ->
+            if (state.trains.isEmpty()) RamalItemState.Inactive else RamalItemState.Tracking
+        else -> RamalItemState.Untracked
+    }
+
+/** Rotulo textual de cada estado: a cor nao e o unico sinal. */
+internal fun ramalStateLabelRes(state: RamalItemState): Int =
+    when (state) {
+        RamalItemState.Active -> R.string.trains_ramal_state_active
+        RamalItemState.Tracking -> R.string.trains_ramal_state_tracking
+        RamalItemState.Inactive -> R.string.trains_ramal_state_inactive
+        RamalItemState.Untracked, RamalItemState.SelectedUntracked -> R.string.trains_ramal_state_untracked
     }
 
 private fun colorOf(
@@ -57,8 +73,8 @@ private fun colorOf(
 ): String =
     when (itemState(state, palette)) {
         RamalItemState.Active -> palette.neon
-        RamalItemState.TrackingIdle -> palette.base
-        RamalItemState.NoTrain -> palette.muted
+        RamalItemState.Tracking, RamalItemState.Inactive -> palette.base
+        RamalItemState.Untracked, RamalItemState.SelectedUntracked -> palette.muted
     }
 
 /** O ramal selecionado tem rastreio ao vivo (hoje só o Santa Cruz). */

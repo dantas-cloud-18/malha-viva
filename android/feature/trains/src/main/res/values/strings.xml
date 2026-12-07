@@ -2,8 +2,9 @@
 <resources>
     <string name="trains_ramal_selector_label">Ramal</string>
     <string name="trains_ramal_state_active">Ativo</string>
-    <string name="trains_ramal_state_tracking_idle">Com rastreio inativo</string>
-    <string name="trains_ramal_state_no_train">Sem trem agora</string>
+    <string name="trains_ramal_state_tracking">Rastreando</string>
+    <string name="trains_ramal_state_inactive">Sem trem agora</string>
+    <string name="trains_ramal_state_untracked">Sem rastreio</string>
     <string name="trains_ramal_option_description">Ramal %1$s, %2$s</string>
     <string name="trains_ramal_loading">Carregando ramais…</string>
     <string name="trains_ramal_error">Não foi possível carregar os ramais. Você continua no ramal atual.</string>

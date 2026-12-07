@@ -3,6 +3,7 @@ package br.malhaviva.feature.trains
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test
+import java.io.File
 
 /** Seletor de ramal (S-053): estados do seletor, cor por estado e troca sem reiniciar o rastreio. */
 class RamalSelectionTest {
@@ -32,48 +33,76 @@ class RamalSelectionTest {
     }
 
     @Test
-    fun `tracked ramal selected is active in neon and the others have no train in muted`() {
+    fun `tracked ramal selected is active in neon and the others are untracked in muted`() {
         val byCorridor = options(ready).associateBy { it.corridor }
         val santaCruz = requireNotNull(byCorridor["RAMAL_SANTA_CRUZ"])
         assertEquals(RamalItemState.Active, santaCruz.state)
         assertEquals(RamalPalettes.tracked.neon, santaCruz.color)
         val deodoro = requireNotNull(byCorridor["RAMAL_DEODORO"])
-        assertEquals(RamalItemState.NoTrain, deodoro.state)
+        assertEquals(RamalItemState.Untracked, deodoro.state)
         assertEquals(requireNotNull(RamalPalettes.of("RAMAL_DEODORO")).muted, deodoro.color)
     }
 
+    private val train = LiveTrain("t1", 1000.0, 10.0, ConfidenceBand.High, 1L)
+
+    private fun japeriSelected(withTrain: Boolean): Map<String, RamalOption> {
+        val base = if (withTrain) ready.copy(trains = mapOf("t1" to TrackedTrain(train, 5L))) else ready
+        return options(reduceTrains(base, TrainsIntent.RamalSelected("RAMAL_JAPERI"))).associateBy { it.corridor }
+    }
+
     @Test
-    fun `tracked ramal not selected shows tracking inactive in base color`() {
-        val state = reduceTrains(ready, TrainsIntent.RamalSelected("RAMAL_JAPERI"))
-        val byCorridor = options(state).associateBy { it.corridor }
-        val japeri = requireNotNull(byCorridor["RAMAL_JAPERI"])
-        assertEquals(RamalItemState.Active, japeri.state)
-        assertEquals(requireNotNull(RamalPalettes.of("RAMAL_JAPERI")).neon, japeri.color)
-        val santaCruz = requireNotNull(byCorridor["RAMAL_SANTA_CRUZ"])
-        assertEquals(RamalItemState.TrackingIdle, santaCruz.state)
+    fun `tracked ramal not selected with a train received now is tracking in base color`() {
+        val santaCruz = requireNotNull(japeriSelected(withTrain = true)["RAMAL_SANTA_CRUZ"])
+        assertEquals(RamalItemState.Tracking, santaCruz.state)
         assertEquals(RamalPalettes.tracked.base, santaCruz.color)
     }
 
     @Test
-    fun `tracking inactive needs a tracked ramal with no train received now`() {
-        val train = LiveTrain("t1", 1000.0, 10.0, ConfidenceBand.High, 1L)
-        val withTrain =
-            reduceTrains(
-                ready.copy(trains = mapOf("t1" to TrackedTrain(train, 5L))),
-                TrainsIntent.RamalSelected("RAMAL_JAPERI"),
+    fun `tracked ramal not selected without a train is inactive in base color`() {
+        val byCorridor = japeriSelected(withTrain = false)
+        val japeri = requireNotNull(byCorridor["RAMAL_JAPERI"])
+        assertEquals(RamalItemState.SelectedUntracked, japeri.state)
+        assertEquals(requireNotNull(RamalPalettes.of("RAMAL_JAPERI")).muted, japeri.color)
+        val santaCruz = requireNotNull(byCorridor["RAMAL_SANTA_CRUZ"])
+        assertEquals(RamalItemState.Inactive, santaCruz.state)
+        assertEquals(RamalPalettes.tracked.base, santaCruz.color)
+    }
+
+    @Test
+    fun `untracked ramais stay muted whether or not the tracked ramal has trains`() {
+        for (withTrain in listOf(true, false)) {
+            val deodoro = requireNotNull(japeriSelected(withTrain)["RAMAL_DEODORO"])
+            assertEquals(RamalItemState.Untracked, deodoro.state)
+            assertEquals(requireNotNull(RamalPalettes.of("RAMAL_DEODORO")).muted, deodoro.color)
+        }
+    }
+
+    @Test
+    fun `each state has its own label and tracking and inactive share only the color`() {
+        val expected =
+            mapOf(
+                RamalItemState.Active to "Ativo",
+                RamalItemState.Tracking to "Rastreando",
+                RamalItemState.Inactive to "Sem trem agora",
+                RamalItemState.Untracked to "Sem rastreio",
+                RamalItemState.SelectedUntracked to "Sem rastreio",
+
             )
-        val options = options(withTrain).associateBy { it.corridor }
-        // com trem recebido o rastreado nao esta "inativo"; os sem rastreio seguem apagados
-        assertEquals(RamalItemState.NoTrain, requireNotNull(options["RAMAL_SANTA_CRUZ"]).state)
-        assertEquals(RamalItemState.NoTrain, requireNotNull(options["RAMAL_DEODORO"]).state)
-        val idle = options(reduceTrains(ready, TrainsIntent.RamalSelected("RAMAL_JAPERI"))).associateBy { it.corridor }
-        assertEquals(RamalItemState.TrackingIdle, requireNotNull(idle["RAMAL_SANTA_CRUZ"]).state)
-        assertEquals(RamalItemState.NoTrain, requireNotNull(idle["RAMAL_DEODORO"]).state)
+        val xml = File("src/main/res/values/strings.xml").readText()
+        val labels =
+            expected.mapValues { (state, _) ->
+                val res = ramalStateLabelRes(state)
+                val field = R.string::class.java.fields.first { it.getInt(null) == res }
+                val name = field.name
+                val match = Regex("""<string name="$name">([^<]*)</string>""").find(xml)
+                requireNotNull(match).groupValues[1]
+            }
+        assertEquals(expected, labels)
+                assertEquals(RamalItemState.entries.size - 1, labels.values.toSet().size)
     }
 
     @Test
     fun `switching ramal keeps trains, link and direction untouched`() {
-        val train = LiveTrain("t1", 1000.0, 10.0, ConfidenceBand.High, 1L)
         val live =
             ready.copy(
                 trains = mapOf("t1" to TrackedTrain(train, 5L)),
