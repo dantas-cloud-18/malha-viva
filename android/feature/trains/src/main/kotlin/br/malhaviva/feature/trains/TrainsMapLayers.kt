@@ -26,8 +26,8 @@ import kotlin.math.cos
 internal const val STYLE_URL = "https://tiles.openfreemap.org/styles/liberty"
 private const val SRC_LINE = "mv-line"
 private const val SRC_STATIONS = "mv-stations"
-private const val SRC_CARS = "mv-cars"
-private const val SRC_DOTS = "mv-dots"
+internal const val SRC_CARS = "mv-cars"
+internal const val SRC_DOTS = "mv-dots"
 internal const val CARS_LAYER = "mv-train-cars"
 private const val ON_TIME_COLOR = "#2E7D32"
 private const val DOUBTFUL_COLOR = "#EF6C00"
@@ -123,18 +123,6 @@ internal fun addLineLayers(
     )
 }
 
-/**
- * Apaga tudo o que o ciclo anterior deixou desenhado (trem fantasma). Esvazia as duas fontes mesmo com a camada
- * oculta, o que [drawTrains] nao faz com `mv-cars`.
- */
-internal fun clearTrains(
-    clearSource: (String) -> Unit,
-    clearOverlay: () -> Unit,
-) {
-    listOf(SRC_DOTS, SRC_CARS).forEach(clearSource)
-    clearOverlay()
-}
-
 /** Vagoes em volume (perto) e um ponto por trem (de longe), na posicao suavizada [shown]. */
 internal fun drawTrains(
     style: Style,
@@ -176,13 +164,6 @@ internal fun overlayCars(
             shown[v.id]?.let { a -> trainCarPoses(line, a, direction).map { it to trainColor(v) } }.orEmpty()
         }
     }
-
-internal fun emptySource(
-    style: Style,
-    source: String,
-) {
-    style.getSourceAs<GeoJsonSource>(source)?.setGeoJson(FeatureCollection.fromFeatures(emptyList<Feature>()))
-}
 
 internal fun trainColor(view: TrainView): String {
     if (view.situation == Situation.AtTerminal) return NO_SIGNAL_COLOR
