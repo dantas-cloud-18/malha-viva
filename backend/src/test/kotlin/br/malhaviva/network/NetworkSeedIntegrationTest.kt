@@ -32,6 +32,7 @@ import kotlin.test.assertTrue
 private const val STATION_COUNT = 23
 private const val MAX_STATION_OFFSET_M = 50.0
 private const val SEGMENT_JOIN_TOLERANCE = 1e-9
+private const val METERS_PER_KM_TEST = 1_000.0
 
 /** Ramais da V11 + V16 e quantidade de estacoes (mapa oficial da SuperVia, conferido no OSM). */
 private val EXPECTED_CORRIDORS =
@@ -181,6 +182,39 @@ class NetworkSeedIntegrationTest {
         assertTrue(projected.all { it.second < MAX_STATION_OFFSET_M }, "lateral > 50 m: $projected")
         assertTrue(projected.zipWithNext().all { (a, b) -> b.first > a.first }, "along crescente: $projected")
         assertTrue(centres.none { geometry.offCorridor(it.first, it.second) })
+    }
+
+    @Test
+    fun `database geometry measures each station centre on the same scale as its km`() {
+        Database.migrate(dataSource)
+        val geometry = JdbcCorridorGeometry(dataSource, "RAMAL_SANTA_CRUZ")
+        val stations = mutableListOf<Triple<String, Pair<Double, Double>, Double>>()
+        dataSource.connection.use { c ->
+            c.createStatement().use { st ->
+                st
+                    .executeQuery(
+                        "SELECT station_id, km, ST_Y(ST_Centroid(platform)) AS lat, " +
+                            "ST_X(ST_Centroid(platform)) AS lon " +
+                            "FROM stations WHERE corridor_id = 'RAMAL_SANTA_CRUZ' ORDER BY seq_order",
+                    ).use { rs ->
+                        while (rs.next()) {
+                            stations +=
+                                Triple(
+                                    rs.getString("station_id"),
+                                    rs.getDouble("lat") to rs.getDouble("lon"),
+                                    rs.getDouble("km"),
+                                )
+                        }
+                    }
+            }
+        }
+        assertEquals(STATION_COUNT, stations.size)
+        val offsets =
+            stations.map { (id, centre, km) ->
+                val along = assertNotNull(geometry.alongTrack(centre.first, centre.second)).first
+                id to kotlin.math.abs(along - km * METERS_PER_KM_TEST)
+            }
+        assertTrue(offsets.all { it.second <= MAX_STATION_OFFSET_M }, "km convertido x km da estacao: $offsets")
     }
 
     /** Confere um ramal: ordem, km crescente a partir de 0, trechos contiguos e estacoes a ate 50 m do tracado. */
