@@ -218,11 +218,10 @@ private fun AnimateTrains(
     val (map, style) = loaded.map to loaded.style
     // ao trocar de ramal a suavizacao recomeca do zero: sinais anteriores nao vazam para o novo tracado
     LaunchedEffect(style, direction, selected) {
-        // sem rastreio no ramal selecionado: zera o overlay e nao anima (as camadas ja estao escondidas)
-        if (!trackedActive(selected)) {
-            loaded.overlay?.show(emptyList())
-            return@LaunchedEffect
-        }
+        // reinicio do zero: sem isto, um trem ja expirado continuaria desenhado ate chegar outro
+        clearTrains({ emptySource(style, it) }, { loaded.overlay?.show(emptyList()) })
+        // sem rastreio no ramal selecionado nao ha o que animar
+        if (!trackedActive(selected)) return@LaunchedEffect
         var shown = emptyMap<String, Double>()
         var drawn = emptyMap<String, Double>()
         var lastNs = 0L

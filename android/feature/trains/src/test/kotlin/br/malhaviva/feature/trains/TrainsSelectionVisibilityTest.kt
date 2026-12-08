@@ -53,6 +53,13 @@ class TrainsSelectionVisibilityTest {
     }
 
     @Test
+    fun `restarting the animation empties both train sources and the overlay`() {
+        val cleared = mutableListOf<String>()
+        clearTrains({ cleared += it }, { cleared += "overlay" })
+        assertEquals(listOf("mv-dots", "mv-cars", "overlay"), cleared)
+    }
+
+    @Test
     fun `tracked layers follow the selected ramal`() {
         assertTrue(trackedActive(RamalPalettes.TRACKED_CORRIDOR))
         assertFalse(trackedActive("RAMAL_JAPERI"))
