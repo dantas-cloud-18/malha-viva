@@ -21,7 +21,7 @@ Guarde o `.manifest` sempre junto do `.dump`.
    ```
 
    O script restaura num banco novo (`template0`), confere e só então troca os nomes. O anterior fica como `malhaviva_antes_<data>`; nada é apagado. Não use `pg_restore` direto no banco do compose (falha em `schema "tiger" already exists`).
-4. **Reaplique as exclusões de contas feitas depois do dump**, antes de religar o backend:
+4. **Reaplique as exclusões de contas feitas depois do dump**, antes de religar o backend. **NÃO execute este passo** se o banco `malhaviva_antes_<data>` não for o banco real em uso até a restauração:
 
    ```powershell
    docker cp .\scripts\backup\reapply-deletions.sql <container>:/tmp/

@@ -11,6 +11,8 @@ CREATE TEMP TABLE vivas (account_id uuid PRIMARY KEY) ON COMMIT DROP;
 \! rm -f /tmp/mv-contas-vivas.txt
 -- trava: lista vazia indica banco antigo errado, e apagaria tudo
 DO $$ BEGIN IF NOT EXISTS (SELECT 1 FROM vivas) THEN RAISE EXCEPTION 'banco antigo sem contas ativas: nada apagado'; END IF; END $$;
+-- trava: nenhuma conta em comum indica banco antigo que nao e a origem deste dump
+DO $$ BEGIN IF NOT EXISTS (SELECT 1 FROM vivas JOIN accounts USING (account_id)) THEN RAISE EXCEPTION 'banco antigo sem conta em comum com o restaurado: nada apagado'; END IF; END $$;
 CREATE TEMP TABLE apagar ON COMMIT DROP AS
     SELECT account_id FROM accounts WHERE status <> 'deleted' AND account_id NOT IN (SELECT account_id FROM vivas);
 SELECT count(*) AS contas_apagadas FROM apagar;
