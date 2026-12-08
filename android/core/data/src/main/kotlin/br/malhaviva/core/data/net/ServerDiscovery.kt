@@ -6,6 +6,9 @@ import kotlinx.coroutines.sync.withLock
 import java.io.IOException
 import java.net.URI
 
+/** Hosts aceitos no config remoto: dominio proprio e tunel rapido. O ponto inicial barra "xmalhaviva.com.br". */
+val SERVER_HOST_SUFFIXES = listOf(".malhaviva.com.br", ".trycloudflare.com")
+
 /**
  * Descoberta dinamica do servidor: le `{"baseUrl":"https://..."}` de [configUrl] (um Gist publico) e guarda o
  * endereco no cache de [store]. Sempre https; o host precisa terminar em um dos [allowedHostSuffixes] (lista vazia

@@ -10,6 +10,7 @@ import br.malhaviva.core.data.net.ApiBaseUrlStore
 import br.malhaviva.core.data.net.DiscoveringTransport
 import br.malhaviva.core.data.net.HealthProbe
 import br.malhaviva.core.data.net.HttpTransport
+import br.malhaviva.core.data.net.SERVER_HOST_SUFFIXES
 import br.malhaviva.core.data.net.ServerDiscovery
 import br.malhaviva.core.data.net.UrlConnectionTransport
 import br.malhaviva.core.data.secure.KeystoreSecretStore
@@ -110,7 +111,7 @@ object DiscoveryModule {
     @Provides
     @Singleton
     fun discovery(store: ApiBaseUrlStore): ServerDiscovery =
-        ServerDiscovery(store, UrlConnectionTransport(), BuildConfig.CONFIG_URL, listOf(".trycloudflare.com"))
+        ServerDiscovery(store, UrlConnectionTransport(), BuildConfig.CONFIG_URL, SERVER_HOST_SUFFIXES)
 
     /** Diagnostico: testa o endereco em uso direto, sem a redescoberta, e guarda o ultimo resultado. */
     @Provides
