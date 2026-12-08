@@ -206,10 +206,22 @@ class MessageGateway(
         subject: String,
         text: String,
         context: SendContext = SendContext(),
+    ): Boolean = deliverIfAllowed(accountId, channel, to, subject, context) { text }
+
+    /** Como [deliver], mas [text] so e montado se os limites liberarem o envio (nao reemite codigo a toa). */
+    @Suppress("LongParameterList")
+    suspend fun deliverIfAllowed(
+        accountId: UUID,
+        channel: Channel,
+        to: String,
+        subject: String,
+        context: SendContext,
+        text: () -> String,
     ): Boolean =
         if (limits.allow(accountId, channel, to, context)) {
             try {
-                if (channel == Channel.PHONE) sender.sendSms(to, text) else sender.sendEmail(to, subject, text)
+                val body = text()
+                if (channel == Channel.PHONE) sender.sendSms(to, body) else sender.sendEmail(to, subject, body)
                 true
             } catch (e: MessageDeliveryException) {
                 log.error("Falha ao enviar mensagem pelo canal {}: {}", channel.wire, e.message)
