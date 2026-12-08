@@ -78,6 +78,13 @@ class RamalSelectionTest {
     }
 
     @Test
+    fun `selected untracked ramal keeps the muted color off the dark disc`() {
+        val japeri = requireNotNull(japeriSelected(withTrain = false)["RAMAL_JAPERI"])
+        assertEquals(false, swatchOnDarkDisc(japeri.state))
+        assertEquals(listOf(RamalItemState.Active), RamalItemState.entries.filter(::swatchOnDarkDisc))
+    }
+
+    @Test
     fun `each state has its own label and tracking and inactive share only the color`() {
         val expected =
             mapOf(

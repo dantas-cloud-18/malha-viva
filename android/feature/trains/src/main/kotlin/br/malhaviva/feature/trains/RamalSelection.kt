@@ -61,6 +61,9 @@ private fun itemState(
         else -> RamalItemState.Untracked
     }
 
+/** Disco escuro so sob o neon: o apagado nunca e desenhado sobre fundo escuro. */
+internal fun swatchOnDarkDisc(state: RamalItemState): Boolean = state == RamalItemState.Active
+
 /** Rotulo textual de cada estado: a cor nao e o unico sinal. */
 internal fun ramalStateLabelRes(state: RamalItemState): Int =
     when (state) {

@@ -119,7 +119,7 @@ private fun RamalItem(
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(MalhaVivaSpacing.s),
     ) {
-        Swatch(option.color, dark = active)
+        Swatch(option.color, dark = swatchOnDarkDisc(option.state))
         Column {
             // sem maxLines: com fonte a 130% o rotulo quebra em duas linhas em vez de cortar
             Text(
