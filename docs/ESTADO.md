@@ -3,7 +3,7 @@
 ## HANDOFF 2026-12-02 (sessões novas leem só isto)
 Conferido em 2026-12-02 12:35 UTC. Só fatos gravados no repo; [INFERÊNCIA] vem marcado. Detalhes: `docs/decisoes.md`, `docs/sprint.md`.
 
-**1. Estado.** Campo de 02/12 concluído (Vinicius, 07:52 a 08:34 BRT). Fechamento: `docs/dossies/2026-12-02-fechamento-campo.md`; critérios: `docs/testes/2026-12-02-resultado-campo.md`. Causa da parada em Santa Cruz (manual ou automática): NÃO confirmada.
+**1. Estado.** Campo de 02/12 concluído (testador, 07:52 a 08:34 BRT). Fechamento: `docs/dossies/2026-12-02-fechamento-campo.md`; critérios: `docs/testes/2026-12-02-resultado-campo.md`. Causa da parada em Santa Cruz (manual ou automática): NÃO confirmada.
 
 **2. Branches e worktrees** (a `main` está em `a08ec07`, origin: o PR 3 de `feat/s-017-observabilidade` foi mesclado em 02/12 às 14:46 BRT e trouxe S-017, S-018 (`TrackingTest`), S-034, S-035, S-037 (contadores), S-039, S-040 e S-041; as demais branches não foram mescladas).
 - `feat/mapa-3d-motion` (origin `e8a5f00`): docs, sprint, decisões, estado. Só commitar por worktree separado.
@@ -22,12 +22,12 @@ Conferido em 2026-12-02 12:35 UTC. Só fatos gravados no repo; [INFERÊNCIA] vem
 
 **4. Sprint aberta (ordem da D-051).** S-018 (Portão 0, `TrackingTest` verde) primeiro; depois S-041, S-039, S-040, S-034, S-035, S-036, S-038; S-037 junto com o E8. S-028 a S-033 (UI) ficam PROPOSTO para a etapa da Íris; só o Luciano as aprova.
 
-**5. Pendências só do Luciano.** Merge das demais branches na `main` (o PR 3 já foi mesclado); parada automática (o Vini tocou em Parar?); Bloco 3 (gravar posição bruta, S-020); domínio (não); 4 notas do Graphify para revisar; rotação do log do `oracle` e qualquer mudança em `oracle-*`; aprovar S-028 a S-033.
+**5. Pendências só do Luciano.** Merge das demais branches na `main` (o PR 3 já foi mesclado); parada automática (o testador tocou em Parar?); Bloco 3 (gravar posição bruta, S-020); domínio (não); 4 notas do Graphify para revisar; rotação do log do `oracle` e qualquer mudança em `oracle-*`; aprovar S-028 a S-033.
 
 **6. O que cada papel faz a seguir.**
 - Hefesto: seguir a ordem da D-051 a partir da S-018; sem tocar em `oracle-*` sem ordem.
 - Têmis: parecer final da S-017 e revisão dos arquivos da Mímir antes de qualquer commit deles; E8 e E9 depois.
-- Heimdall: redefinir as classes do C3-T para 60 s, fechar o C8 (expurgo) e confirmar a parada com o Vini.
+- Heimdall: redefinir as classes do C3-T para 60 s, fechar o C8 (expurgo) e confirmar a parada com o testador.
 - Íris: retomar a UI só depois da S-018 e da aprovação; corrigir a frase "E1 a E4 cabem antes do reteste" (D-037).
 - Mímir: alinhar RIPD, `RETENCAO.md` e consentimento à D-044 (30 dias `train_events`, 7 dias bruto); sem commit antes da Têmis.
 - Atena: manter sprint, decisões e estado; registrar respostas do Luciano com a fonte literal; não aprovar por inferência.

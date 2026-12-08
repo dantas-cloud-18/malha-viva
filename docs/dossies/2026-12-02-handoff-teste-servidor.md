@@ -3,7 +3,7 @@ Origem: ATENA, 2026-12-01 22:00 BRT, por delegação do Luciano. Não implemente
 (Numeração: a tarefa deste handoff é a S-025 no `docs/sprint.md`; a S-023 é a infra do domínio.)
 
 ## Escopo e limites
-- É teste TÉCNICO (servidor local + 2º computador, GPS simulado). Sem teste de campo com o Vinicius (faltam termo M3, S-019, S-020, domínio, condições da D-029).
+- É teste TÉCNICO (servidor local + 2º computador, GPS simulado). Sem teste de campo com o testador (faltam termo M3, S-019, S-020, domínio, condições da D-029).
 - NÃO mexer nos containers oracle-*. Use a pilha local (backend-local.ps1 / compose mv-verifica) a partir da branch feat/s-017-observabilidade (da1558d).
 - Sem merge e sem push para main.
 
@@ -23,4 +23,4 @@ App Android → Cloudflare Tunnel → Docker Compose (backend Ktor, Postgres/Pos
 Os 7 itens com evidência. Falha não se esconde: diga o item e a causa. Termine com DECISÕES PENDENTES e PRÓXIMO PASSO.
 
 ## Fora do escopo
-S-018 (TrackingTest), S-019, S-020, domínio, teste com o Vinicius, APK novo.
+S-018 (TrackingTest), S-019, S-020, domínio, teste com o testador, APK novo.

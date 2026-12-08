@@ -4,7 +4,7 @@ PAPEL: HEFESTO
 
 ## Objetivo da sessão
 1. S-016: subir o backend local e deixá-lo acessível a um 2º computador.
-2. Gerar o APK 0.1.8 para o teste das 17h (celular do Vinicius, 4G), com descoberta dinâmica do servidor via túnel Cloudflare e Gist.
+2. Gerar o APK 0.1.8 para o teste das 17h (celular do testador, 4G), com descoberta dinâmica do servidor via túnel Cloudflare e Gist.
 
 ## Branch e commits
 Branch: `feat/mapa-3d-motion` (sem merge na main). Tag: `v0.1.8` no commit `0bec954`, o código que gerou o APK.
@@ -35,10 +35,10 @@ Branch: `feat/mapa-3d-motion` (sem merge na main). Tag: `v0.1.8` no commit `0bec
 
 ## Configuração de rede
 - Servidor local: `gradlew.bat run` na porta 8080, escutando em `0.0.0.0`; saúde em `/v1/health`.
-- Túnel: `scripts/tunnel.ps1 -GistId b204155adf4433c663783be8396100d0` (com `GH_TOKEN` na variável de ambiente). Sobe o cloudflared (imagem Docker `cloudflare/cloudflared:2025.11.1` apontando para `host.docker.internal:8080`, ou cloudflared local se estiver no PATH), extrai a URL `*.trycloudflare.com`, valida `/v1/health` = 200 e publica no Gist. Reinicia e republica se o túnel cair ou o health falhar 3 vezes seguidas.
-- Gist (público): https://gist.github.com/dantas-cloud-18/b204155adf4433c663783be8396100d0
-- CONFIG_URL: `https://gist.githubusercontent.com/dantas-cloud-18/b204155adf4433c663783be8396100d0/raw/config.json`
-- URL do túnel no fim da sessão (18:37Z): `https://transcript-nails-shoe-years.trycloudflare.com` (muda a cada reinício).
+- Túnel: `scripts/tunnel.ps1 -GistId <gist-id>` (com `GH_TOKEN` na variável de ambiente). Sobe o cloudflared (imagem Docker `cloudflare/cloudflared:2025.11.1` apontando para `host.docker.internal:8080`, ou cloudflared local se estiver no PATH), extrai a URL `*.trycloudflare.com`, valida `/v1/health` = 200 e publica no Gist. Reinicia e republica se o túnel cair ou o health falhar 3 vezes seguidas.
+- Gist (público): <url-do-gist>
+- CONFIG_URL: `<url-do-gist>`
+- URL do túnel no fim da sessão (18:37Z): `<url-do-tunel>` (muda a cada reinício).
 - App: busca o CONFIG_URL ao abrir (`?t=` contra o cache do raw), aceita só https e host `*.trycloudflare.com`, guarda em cache; em `IOException`, timeout, 502 ou 530 rebusca e repete a chamada uma vez, se o endereço mudou. Falha do CONFIG_URL mantém o último endereço.
 - Plano reserva [PROPOSTA, não implementado]: se o Gist ou o túnel falhar, subir `tunnel.ps1` de novo e, se o app não achar o servidor, gerar novo APK com `-Pmalhaviva.apiBaseUrl` apontando para a URL do momento. O release não tem o menu "Servidor".
 
@@ -58,13 +58,13 @@ Branch: `feat/mapa-3d-motion` (sem merge na main). Tag: `v0.1.8` no commit `0bec
 ## Pendências abertas
 - S-016: servidor no ar e `/v1/health` = 200 em `127.0.0.1` e no IP da LAN, mas **falta** a regra de firewall (admin, comando em `docs/runbook.md`, seção 7) e o teste a partir do 2º computador.
 - `.env.example`: não atualizado (regra de permissão); decisão do Dantas.
-- Conferir se a chave de assinatura é a mesma do build instalado no celular do Vinicius (senão não instala por cima).
+- Conferir se a chave de assinatura é a mesma do build instalado no celular do testador (senão não instala por cima).
 - Corrigir os 4 testes de `core:domain` (fora do escopo de hoje).
 - Risco (S-015): o túnel público expõe o servidor local com `MALHAVIVA_DEV_INTEGRITY` e `MALHAVIVA_DEV_CAPTCHA`; o Gist é público.
 - O teste só funciona com este PC ligado, o servidor local rodando e o `tunnel.ps1` ativo.
 
 ## Handoff para HEIMDALL: teste das 17h
-Participante: Vinicius, celular com 4G. Os critérios abaixo são [PROPOSTA] do Hefesto; ajuste conforme o roteiro.
+Participante: testador, celular com 4G. Os critérios abaixo são [PROPOSTA] do Hefesto; ajuste conforme o roteiro.
 
 Antes de sair (Luciano):
 1. Servidor local rodando, `tunnel.ps1` ativo e `https://gist.githubusercontent.com/.../config.json` com a URL atual.
