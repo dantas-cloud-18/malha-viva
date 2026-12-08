@@ -16,6 +16,7 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -42,6 +43,9 @@ private val SWATCH = 12.dp
 private val SWATCH_DISC = 20.dp
 private val ITEM_RADIUS = 12.dp
 private val SKELETON_WIDTH = 160.dp
+
+/** Teto da lista vertical: o resto rola, para o mapa abaixo do cartao nao sumir. */
+private val VERTICAL_MAX_HEIGHT = 200.dp
 
 /** A partir daqui o texto em fonte grande nao cabe em fila: o seletor vira lista vertical. */
 internal const val LARGE_FONT_SCALE = 1.3f
@@ -70,7 +74,14 @@ private fun RamalOptions(
     val vertical = LocalDensity.current.fontScale >= LARGE_FONT_SCALE
     val gap = Arrangement.spacedBy(MalhaVivaSpacing.s)
     if (vertical) {
-        Column(modifier.fillMaxWidth().padding(MalhaVivaSpacing.l), verticalArrangement = gap) {
+        Column(
+            modifier
+                .fillMaxWidth()
+                .heightIn(max = VERTICAL_MAX_HEIGHT)
+                .verticalScroll(rememberScrollState())
+                .padding(MalhaVivaSpacing.l),
+            verticalArrangement = gap,
+        ) {
             options.forEach { RamalItem(it, { onSelect(it.corridor) }, Modifier.fillMaxWidth()) }
         }
     } else {
