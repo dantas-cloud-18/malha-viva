@@ -1,6 +1,6 @@
 # S-025 itens 3 e 4: cliente externo simulado e GPS simulado
 
-Data: 2026-12-02 (execução em 2026-12-01, 22:17 a 22:25 BRT). Alvo: pilha local do Hefesto, projeto compose `mv-s025` (da1558d, dev, só LAN), em `http://192.168.0.208:8081`. Só contas e posições SINTÉTICAS. Nenhum segredo, token, coordenada ou IP real foi copiado para este arquivo. A pilha e os containers `oracle-*` não foram alterados (só `GET`/`POST` da API, `SELECT` e `docker logs`).
+Data: 2026-12-02 (execução em 2026-12-01, 22:17 a 22:25 BRT). Alvo: pilha local do Hefesto, projeto compose `mv-s025` (da1558d, dev, só LAN), em `http://<IP-da-LAN>:8081`. Só contas e posições SINTÉTICAS. Nenhum segredo, token, coordenada ou IP real foi copiado para este arquivo. A pilha e os containers `oracle-*` não foram alterados (só `GET`/`POST` da API, `SELECT` e `docker logs`).
 
 ## Resultado
 
