@@ -48,10 +48,13 @@ private fun itemState(
     state: TrainsState,
     palette: RamalPalette,
 ): RamalItemState =
-       when {
+    when {
         palette.corridor == state.selectedCorridor ->
-            if (palette.corridor == RamalPalettes.TRACKED_CORRIDOR) RamalItemState.Active
-            else RamalItemState.SelectedUntracked
+            if (palette.corridor == RamalPalettes.TRACKED_CORRIDOR) {
+                RamalItemState.Active
+            } else {
+                RamalItemState.SelectedUntracked
+            }
         // state.trains so guarda trens do ramal rastreado: vazio = nenhum trem recebido agora.
         palette.corridor == RamalPalettes.TRACKED_CORRIDOR ->
             if (state.trains.isEmpty()) RamalItemState.Inactive else RamalItemState.Tracking

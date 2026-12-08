@@ -86,7 +86,6 @@ class RamalSelectionTest {
                 RamalItemState.Inactive to "Sem trem agora",
                 RamalItemState.Untracked to "Sem rastreio",
                 RamalItemState.SelectedUntracked to "Sem rastreio",
-
             )
         val xml = File("src/main/res/values/strings.xml").readText()
         val labels =
@@ -98,7 +97,7 @@ class RamalSelectionTest {
                 requireNotNull(match).groupValues[1]
             }
         assertEquals(expected, labels)
-                assertEquals(RamalItemState.entries.size - 1, labels.values.toSet().size)
+        assertEquals(RamalItemState.entries.size - 1, labels.values.toSet().size)
     }
 
     @Test
