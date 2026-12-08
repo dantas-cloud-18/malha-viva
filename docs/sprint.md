@@ -20,6 +20,11 @@
 | S-016 | Meta: Primeiro teste do servidor hoje (local + 2º computador) | Hefesto | APROVADO (Luciano, 2026-12-01) |
 | S-017 | Backup diário do Postgres (obrigatório, ver D-026) | Hefesto | PROPOSTO |
 | S-018 | Deploy 100% em Docker, para migração futura à AWS (ver D-026) | Hefesto | PROPOSTO |
+| S-051 | Cores dos ramais: cor da malha; neon com rastreio, apagado sem rastreio (D-067, D-069). Contraste conferido pelo HUGIN | ÍRIS, Hefesto | APROVADO (Luciano, 2026-12-04); no PR #16, aberto, não testado em aparelho |
+| S-052 | Estações do Deodoro fora do Santa Cruz como "parada depende do trem", sem ETA (D-071); baseline 23/22 preservada (D-068); tabela corridor_service_stations; V18. Etapa 2, depois da S-055 | MÍMIR, MÍMIR-DADOS | APROVADO (Luciano, 2026-12-04 14:07 UTC) |
+| S-053 | Seletor de ramal como no artefato "Malha Viva em 3D" (depende de S-051) | ÍRIS, Hefesto-ANDROID | APROVADO (Luciano, 2026-12-04); no PR #16, aberto, não testado em aparelho |
+| S-054 | Backend do rastreio em todos os ramais (D-067), ramal declarado no seletor com conferência no servidor (D-070), lotação e check-in por ramal (D-072). Etapa 3; etapa 4 (ligar ramais) só com ordem do Luciano. Bloco 3 liberado em 2026-12-04 14:01 BRT; modelo Opus, troca feita pelo Luciano | MÍMIR, Hefesto | APROVADO (liberado, 2026-12-04) |
+| S-055 | Correção da escala km × along no backend (D-073): conversão por trecho, sem migração; teste de escala ≤ 50 m nas 23 estações do Santa Cruz. Etapa 1, pré-requisito da S-054 | MÍMIR, Hefesto | APROVADO (Luciano, 2026-12-04 14:07 UTC); código mesclado na main pelo PR #15 (72784e1), não publicado no servidor |
 
 ## Bloqueios externos
 - docs/trecho.md (lista de estações Realengo ↔ Santa Cruz) depende do Vinicius.
@@ -27,3 +32,6 @@
 
 ## Numeração de migrações
 - S-020 (telemetria "C reduzida"): a migração passa de V15 para **V17**, a próxima versão livre, porque a V16 é a malha multi-ramal (PR #14). Aprovado pelo Luciano em 2026-12-04, a pedido da Têmis. A linha completa da S-020 está em `feat/mapa-3d-motion` e precisa da mesma correção lá.
+
+## Atualizações de status (2026-12-08)
+- S-019 (segurança; linha completa ainda fora da main): PLANEJADA (handoff pendente). Dependência do domínio atendida (D-074); segue dependendo da S-017. Não iniciada por este registro: `api.malhaviva.com.br` ainda não existe (túnel não configurado).
