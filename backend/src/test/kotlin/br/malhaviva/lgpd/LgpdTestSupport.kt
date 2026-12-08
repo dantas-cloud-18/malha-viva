@@ -24,6 +24,7 @@ import br.malhaviva.auth.recovery.JdbcTotpRepository
 import br.malhaviva.auth.recovery.MessageGateway
 import br.malhaviva.auth.recovery.OtpService
 import br.malhaviva.auth.recovery.RecordingSecurityNotifier
+import br.malhaviva.auth.recovery.SendLimits
 import br.malhaviva.auth.recovery.TEST_OTP_KEY
 import br.malhaviva.auth.recovery.TotpService
 import br.malhaviva.auth.recovery.roomyLimits
@@ -39,6 +40,7 @@ class LgpdEnv(
     limiters: AuthLimiters = AuthLimiters(RateLimiter(1000.0, 1.0), RateLimiter(1000.0, 1.0), RateLimiter(1000.0, 1.0)),
     genderEnabled: Boolean = true,
     acceptedPolicyVersions: Set<String> = emptySet(),
+    sendLimits: SendLimits = roomyLimits(System::currentTimeMillis),
 ) {
     private val clock = System::currentTimeMillis
     private val accounts = JdbcAccountRepository(ds)
@@ -81,7 +83,7 @@ class LgpdEnv(
                         accounts,
                         JdbcParentalConsentRepository(ds),
                         OtpService(JdbcOtpRepository(ds), TEST_OTP_KEY),
-                        MessageGateway(sender, roomyLimits(clock)),
+                        MessageGateway(sender, sendLimits),
                         TEST_POLICY,
                     ),
                     accessLogs,

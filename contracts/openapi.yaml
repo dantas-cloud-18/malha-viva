@@ -849,7 +849,7 @@ paths:
         em memória por 10 min e nunca o IP nem a posição. Repetir o mesmo id só renova a validade. Conta como uma
         presença na lotação, somada às viagens paradas (a mesma pessoa pode estar nas duas fontes; não há como
         deduplicar sem quebrar o anonimato). O k-anonimato não muda: nível só com K presenças distintas, K padrão 5.
-        Limite por IP; excedido devolve 429.
+        Limite por IP; excedido devolve 429. Corpo acima de 1 KiB devolve 413.
       parameters:
         - $ref: "#/components/parameters/Corridor"
         - in: path
@@ -865,6 +865,7 @@ paths:
         "204": { description: Check-in registrado por 10 min. }
         "400": { $ref: "#/components/responses/Problem" }
         "404": { $ref: "#/components/responses/Problem" }
+        "413": { $ref: "#/components/responses/PayloadTooLarge" }
         "429": { $ref: "#/components/responses/TooManyRequests" }
   /corridors/{corridor}/stations/{station_id}/checkins/{checkin_id}:
     delete:

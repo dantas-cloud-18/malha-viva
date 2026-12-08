@@ -12,9 +12,13 @@ import br.malhaviva.auth.recovery.SendContext
 import br.malhaviva.auth.recovery.SendPurpose
 import br.malhaviva.auth.tx
 import br.malhaviva.auth.update
+import br.malhaviva.tracking.ingest.RateLimiter
 import java.time.Instant
 import java.util.UUID
 import javax.sql.DataSource
+
+private const val CONFIRM_ATTEMPTS = 10.0
+private const val CONFIRM_REFILL_PER_S = CONFIRM_ATTEMPTS / 86_400
 
 data class ParentalRecord(
     val guardian: Guardian,
@@ -115,6 +119,10 @@ class ParentalConsentService(
 ) {
     private fun now(): Instant = Instant.ofEpochMilli(clock())
 
+    // tentativas de confirmacao por conta, independentes do OTP: reenvio nao as renova
+    // shortcut: contador em memoria de um no, como os demais limitadores
+    private val attempts = RateLimiter(CONFIRM_ATTEMPTS, CONFIRM_REFILL_PER_S)
+
     suspend fun start(
         accountId: UUID,
         guardian: Guardian,
@@ -139,16 +147,16 @@ class ParentalConsentService(
         guardian: Guardian,
         ip: String,
     ) {
-        val code = otp.issue(accountId, OtpPurpose.PARENTAL_CONSENT, guardian.channel, guardian.value)
-        val text = "Malha Viva: codigo para autorizar a conta de uma crianca sob sua responsabilidade: $code"
-        gateway.deliver(
+        gateway.deliverIfAllowed(
             accountId,
             guardian.channel,
             guardian.value,
             "Codigo Malha Viva",
-            text,
             SendContext(SendPurpose.SIGNUP, ip),
-        )
+        ) {
+            val code = otp.issue(accountId, OtpPurpose.PARENTAL_CONSENT, guardian.channel, guardian.value)
+            "Malha Viva: codigo para autorizar a conta de uma crianca sob sua responsabilidade: $code"
+        }
     }
 
     /** True so com OTP correto numa conta pendente; erro, conta inexistente ou ja ativa dao o mesmo false. */
@@ -158,7 +166,7 @@ class ParentalConsentService(
     ): Boolean {
         val account = accounts.findByHandle(handle)?.takeIf { it.status == AccountStatus.PENDING_PARENTAL_CONSENT }
         val record = account?.let { repo.find(it.id) }
-        if (account == null || record == null) {
+        if (account == null || record == null || !attempts.tryAcquire("a:${account.id}", clock())) {
             otp.probe(Channel.PHONE, code)
             return false
         }

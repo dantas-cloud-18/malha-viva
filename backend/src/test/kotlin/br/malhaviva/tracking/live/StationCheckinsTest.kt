@@ -13,6 +13,7 @@ import io.ktor.server.plugins.contentnegotiation.ContentNegotiation
 import io.ktor.server.routing.route
 import io.ktor.server.routing.routing
 import io.ktor.server.testing.testApplication
+import io.ktor.utils.io.ByteReadChannel
 import java.util.UUID
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -106,6 +107,29 @@ class StationCheckinsTest {
             assertEquals(HttpStatusCode.NoContent, cancel.status)
             assertEquals("", cancel.bodyAsText())
             assertEquals(0, checkins.counts(key)["bangu"])
+        }
+
+    @Test
+    fun `oversized check-in body answers 413 with or without Content-Length`() =
+        testApplication {
+            application {
+                install(ContentNegotiation) { json() }
+                routing { route("/v1") { checkinRoutes(checkins, { listOf(bangu) }) } }
+            }
+            val url = "/v1/corridors/RAMAL_SANTA_CRUZ/stations/bangu/checkins"
+            val big = "{" + "x".repeat(CheckinPolicy.MAX_BODY_BYTES)
+            val declared =
+                client.post(url) {
+                    contentType(ContentType.Application.Json)
+                    setBody(big)
+                }
+            val chunked =
+                client.post(url) {
+                    contentType(ContentType.Application.Json)
+                    setBody(ByteReadChannel(big.toByteArray()))
+                }
+            assertEquals(HttpStatusCode.PayloadTooLarge, declared.status)
+            assertEquals(HttpStatusCode.PayloadTooLarge, chunked.status)
         }
 
     @Test
