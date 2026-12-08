@@ -113,7 +113,8 @@ internal fun TrainsMap(
     }
     val failed = mapFailed(style != null, listenerFailed, if (timedOut) MAP_LOAD_TIMEOUT_MS else 0L)
     DrawBranches(style, line, branches, selected, extrudedCars = overlay == null)
-    FocusRamal(map, style, selected, branches.firstOrNull { it.corridor == selected }) { m, branch ->
+    val selectedBranch = branches.firstOrNull { it.corridor == selected }
+    FocusRamal(map, style, selected, selectedBranch) { m, branch ->
         follow = focusCamera(m, branch, path)
     }
     val m = map
@@ -142,10 +143,11 @@ internal fun TrainsMap(
         if (!failed) {
             CameraToggle(
                 follow = follow,
+                showFollow = trackedActive(selected),
                 onFollow = { follow = true },
                 onOverview = {
                     follow = false
-                    map?.let { fitLine(it, path) }
+                    map?.let { focusCamera(it, selectedBranch, path) }
                 },
                 // canto esquerdo: o direito e da bussola do MapLibre quando o mapa gira
                 modifier = Modifier.align(Alignment.TopStart).padding(8.dp),
@@ -254,18 +256,21 @@ private fun AnimateTrains(
 @Composable
 private fun CameraToggle(
     follow: Boolean,
+    showFollow: Boolean,
     onFollow: () -> Unit,
     onOverview: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
     Row(modifier) {
         // fundos opacos: o rotulo do mapa (ex.: BR-493) nao passa por baixo do botao
-        MalhaVivaChip(selected = follow, onClick = onFollow, label = stringResource(R.string.trains_map_follow))
+        if (showFollow) {
+            MalhaVivaChip(selected = follow, onClick = onFollow, label = stringResource(R.string.trains_map_follow))
+        }
         MalhaVivaChip(
             selected = !follow,
             onClick = onOverview,
             label = stringResource(R.string.trains_map_overview),
-            modifier = Modifier.padding(start = 8.dp),
+            modifier = Modifier.padding(start = if (showFollow) 8.dp else 0.dp),
         )
     }
 }
