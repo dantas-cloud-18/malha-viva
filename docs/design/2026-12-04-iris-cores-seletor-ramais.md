@@ -42,11 +42,14 @@ Referência: artefato "Malha Viva em 3D". Copia-se o cartão superior com o nome
 
 | Estado | Visual | Comportamento |
 |---|---|---|
-| Ativo | cor neon, marcador de posição | ramal selecionado, traçado e estações no mapa |
-| Com rastreio inativo | hex base | disponível, sem trem recebido agora |
-| Sem trem agora | apagado | sem rastreio no momento; a troca é permitida |
+| Ativo (selecionado e rastreado) | cor neon, marcador de posição, rótulo "Ativo" | traçado neon e trens no mapa |
+| Rastreando (rastreado, não selecionado, trem recebido agora) | hex base, com anel escuro, rótulo "Rastreando" | no mapa, o traçado fica apagado e os trens não aparecem; só o seletor indica |
+| Inativo (rastreado, sem trem recebido agora) | hex base, com anel escuro, rótulo "Sem trem agora" | igual ao Rastreando; o rótulo muda |
+| Sem rastreio | apagado, com anel escuro, rótulo "Sem rastreio" | ramal sem rastreio; a troca é permitida, sem trens |
 | Carregando | esqueleto no lugar do nome | aguarda o traçado do ramal |
 | Erro de rede | texto + ação "tentar de novo" | não troca o ramal até o retorno |
+
+Regra: a cor não é o único sinal. Cada estado tem rótulo textual. "Rastreando" e "Inativo" usam a mesma cor e se diferenciam pelo texto, porque ambos são o mesmo ramal rastreado.
 
 **Troca sem reinício:**
 - A câmera vai para o novo ramal sem reiniciar o app.
@@ -65,6 +68,13 @@ Referência: artefato "Malha Viva em 3D". Copia-se o cartão superior com o nome
 - Login e identificação de usuário.
 - Backend, migrações e pertencimento de estações.
 - v2 de implantação de rastreio em todos os ramais ao mesmo tempo: consolidação da ATENA com MÍMIR.
+
+## 4.1 Decisões aprovadas pelo Luciano (04/12)
+
+- Regra de cor por fundo: base = identidade; neon sobre mapa escuro; apagado sobre mapa claro.
+- Hex base de Santa Cruz (#60A848, 2,92:1 sobre branco) fica como identidade no seletor, com anel escuro.
+- Exceção aceita: linha neon com contorno #03221C de 9 px quando o mapa está claro.
+- Pendente: conferir o tom contra a malha original em tamanho maior (não recebido ainda).
 
 ## 5. Próximo passo
 
