@@ -57,6 +57,7 @@ internal fun TrainsMap(
     direction: Direction,
     modifier: Modifier = Modifier,
     branches: List<BranchLine> = emptyList(),
+    selected: String = RamalPalettes.TRACKED_CORRIDOR,
     onMapUnavailable: () -> Unit = {},
 ) {
     val path = remember(line) { line.path() }
@@ -111,10 +112,14 @@ internal fun TrainsMap(
         timedOut = true
     }
     val failed = mapFailed(style != null, listenerFailed, if (timedOut) MAP_LOAD_TIMEOUT_MS else 0L)
-    DrawBranches(style, line, branches)
+    DrawBranches(style, line, branches, selected, extrudedCars = overlay == null)
+    val selectedBranch = branches.firstOrNull { it.corridor == selected }
+    FocusRamal(map, style, selected, selectedBranch) { m, branch ->
+        follow = focusCamera(m, branch, path)
+    }
     val m = map
     val s = style
-    if (m != null && s != null) AnimateTrains(LoadedMap(m, s, overlay), line, views, direction, follow)
+    if (m != null && s != null) AnimateTrains(LoadedMap(m, s, overlay), line, views, direction, follow, selected)
     Box(modifier) {
         // o overlay nao trata toque: o FrameLayout entrega os gestos ao mapa embaixo
         AndroidView(factory = {
@@ -138,10 +143,11 @@ internal fun TrainsMap(
         if (!failed) {
             CameraToggle(
                 follow = follow,
+                showFollow = trackedActive(selected),
                 onFollow = { follow = true },
                 onOverview = {
                     follow = false
-                    map?.let { fitLine(it, path) }
+                    map?.let { focusCamera(it, selectedBranch, path) }
                 },
                 // canto esquerdo: o direito e da bussola do MapLibre quando o mapa gira
                 modifier = Modifier.align(Alignment.TopStart).padding(8.dp),
@@ -185,13 +191,19 @@ private fun DrawBranches(
     style: Style?,
     line: LineNetwork,
     branches: List<BranchLine>,
+    selected: String,
+    extrudedCars: Boolean,
 ) {
-    LaunchedEffect(style, branches) {
-        style?.let { drawBranches(it, branches, line.stations.mapTo(HashSet()) { st -> st.id }) }
+    LaunchedEffect(style, branches, selected, extrudedCars) {
+        style?.let {
+            drawBranches(it, branches, line.stations.mapTo(HashSet()) { st -> st.id }, selected)
+            applySelection(it, selected, extrudedCars)
+        }
     }
 }
 
 /** Laco por quadro: suaviza as posicoes ([smoothTrains]), redesenha quando algo andou e move a camera a cada 1 s. */
+@Suppress("LongParameterList")
 @Composable
 private fun AnimateTrains(
     loaded: LoadedMap,
@@ -199,13 +211,19 @@ private fun AnimateTrains(
     views: List<TrainView>,
     direction: Direction,
     follow: Boolean,
+    selected: String,
 ) {
     val context = LocalContext.current
     val reduced = remember(context) { reducedMotion(context) }
     val latest by rememberUpdatedState(views)
     val following by rememberUpdatedState(follow)
     val (map, style) = loaded.map to loaded.style
-    LaunchedEffect(style, direction) {
+    // ao trocar de ramal a suavizacao recomeca do zero: sinais anteriores nao vazam para o novo tracado
+    LaunchedEffect(style, direction, selected) {
+        // reinicio do zero: sem isto, um trem ja expirado continuaria desenhado ate chegar outro
+        clearTrains({ emptySource(style, it) }, { loaded.overlay?.show(emptyList()) })
+        // sem rastreio no ramal selecionado nao ha o que animar
+        if (!trackedActive(selected)) return@LaunchedEffect
         var shown = emptyMap<String, Double>()
         var drawn = emptyMap<String, Double>()
         var lastNs = 0L
@@ -223,14 +241,7 @@ private fun AnimateTrains(
                         lastSourceNs = now
                         drawn = shown
                     }
-                    loaded.overlay?.show(
-                        latest.flatMap { v ->
-                            shown[v.id]
-                                ?.let { a ->
-                                    trainCarPoses(line, a, direction).map { it to trainColor(v) }
-                                }.orEmpty()
-                        },
-                    )
+                    loaded.overlay?.show(overlayCars(selected, line, latest, shown, direction))
                 }
                 val first = shown.values.firstOrNull()
                 if (following && first != null && now - lastCameraNs >= CAMERA_EVERY_NS) {
@@ -245,18 +256,21 @@ private fun AnimateTrains(
 @Composable
 private fun CameraToggle(
     follow: Boolean,
+    showFollow: Boolean,
     onFollow: () -> Unit,
     onOverview: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
     Row(modifier) {
         // fundos opacos: o rotulo do mapa (ex.: BR-493) nao passa por baixo do botao
-        MalhaVivaChip(selected = follow, onClick = onFollow, label = stringResource(R.string.trains_map_follow))
+        if (showFollow) {
+            MalhaVivaChip(selected = follow, onClick = onFollow, label = stringResource(R.string.trains_map_follow))
+        }
         MalhaVivaChip(
             selected = !follow,
             onClick = onOverview,
             label = stringResource(R.string.trains_map_overview),
-            modifier = Modifier.padding(start = 8.dp),
+            modifier = Modifier.padding(start = if (showFollow) 8.dp else 0.dp),
         )
     }
 }

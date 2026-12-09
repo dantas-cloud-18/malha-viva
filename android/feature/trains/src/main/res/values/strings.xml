@@ -1,6 +1,15 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="trains_line_name">Ramal Santa Cruz</string>
+    <string name="trains_ramal_selector_label">Ramal</string>
+    <string name="trains_ramal_state_active">Ativo</string>
+    <string name="trains_ramal_state_tracking">Rastreando</string>
+    <string name="trains_ramal_state_inactive">Sem trem agora</string>
+    <string name="trains_ramal_state_untracked">Sem rastreio</string>
+    <string name="trains_ramal_option_description">Ramal %1$s, %2$s</string>
+    <string name="trains_ramal_loading">Carregando ramais…</string>
+    <string name="trains_ramal_error">Não foi possível carregar os ramais. Você continua no ramal atual.</string>
+    <string name="trains_ramal_retry">Tentar de novo</string>
+    <string name="trains_ramal_no_tracking">Este ramal ainda não tem rastreio. Mostramos o traçado e as estações.</string>
     <string name="trains_direction_central_to_santa_cruz">Central do Brasil → Santa Cruz</string>
     <string name="trains_direction_santa_cruz_to_central">Santa Cruz → Central do Brasil</string>
     <string name="trains_direction_short_central_to_santa_cruz">Para Santa Cruz</string>

@@ -27,6 +27,8 @@ data class TrainsState(
     val checkIn: StationCheckIn? = null,
     /** Demais ramais (so malha), ao fundo do mapa; vazio enquanto nao chegam ou se o servidor nao os tiver. */
     val branches: List<BranchLine> = emptyList(),
+    /** Ramal em foco (S-053). So o [RamalPalettes.TRACKED_CORRIDOR] tem rastreio; trocar nao reinicia a sessao. */
+    val selectedCorridor: String = RamalPalettes.TRACKED_CORRIDOR,
 )
 
 sealed interface TrainsIntent {
@@ -39,6 +41,11 @@ sealed interface TrainsIntent {
     ) : TrainsIntent
 
     data object NetworkFailed : TrainsIntent
+
+    /** Troca de ramal; ignorada sem o tracado do ramal (ainda carregando ou erro de rede). */
+    data class RamalSelected(
+        val corridor: String,
+    ) : TrainsIntent
 
     data class BranchesLoaded(
         val branches: List<BranchLine>,
@@ -87,6 +94,7 @@ fun reduceTrains(
 ): TrainsState =
     when (intent) {
         is TrainsIntent.DirectionSelected -> selectDirection(state, intent.direction)
+        is TrainsIntent.RamalSelected -> selectRamal(state, intent.corridor)
         is TrainsIntent.NetworkLoaded, TrainsIntent.NetworkFailed, is TrainsIntent.BranchesLoaded ->
             reduceNetwork(state, intent)
         TrainsIntent.Paused -> state.copy(link = Link.Idle)
@@ -121,6 +129,22 @@ private fun reduceNetwork(
         TrainsIntent.NetworkFailed -> state.copy(networkError = true)
         is TrainsIntent.BranchesLoaded -> state.copy(branches = intent.branches)
         else -> state
+    }
+
+/**
+ * Troca o ramal em foco sem mexer no rastreio: trens, ligacao e check-in seguem como estao (o trem mantem o ultimo
+ * estado conhecido ate chegar sinal novo); so a tela troca de tracado, estacoes e camera.
+ */
+private fun selectRamal(
+    state: TrainsState,
+    corridor: String,
+): TrainsState =
+    if (corridor == state.selectedCorridor ||
+        !state.hasGeometry(corridor)
+    ) {
+        state
+    } else {
+        state.copy(selectedCorridor = corridor)
     }
 
 private fun selectDirection(

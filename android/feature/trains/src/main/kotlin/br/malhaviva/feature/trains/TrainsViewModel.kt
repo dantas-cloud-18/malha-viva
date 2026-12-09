@@ -36,6 +36,9 @@ class TrainsViewModel(
         if (session?.isActive == true) start()
     }
 
+    /** Troca o ramal em foco sem reiniciar a sessao de rastreio (o fluxo, o tick e a malha seguem). */
+    fun selectRamal(corridor: String) = onIntent(TrainsIntent.RamalSelected(corridor))
+
     /** Marca presenca na estacao por 10 min; troca o check-in anterior, se houver. So vale se o servidor aceitar. */
     fun checkIn(stationId: String) {
         cancelCheckIn()

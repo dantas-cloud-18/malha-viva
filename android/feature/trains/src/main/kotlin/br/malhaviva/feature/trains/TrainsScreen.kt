@@ -82,10 +82,11 @@ fun TrainsScreen(
         modifier,
         viewModel::checkIn,
         viewModel::cancelCheckIn,
+        viewModel::selectRamal,
     )
 }
 
-// callbacks da tela (direcao, retry, check-in) sao parametros de proposito: estado sobe, eventos descem
+// callbacks da tela (direcao, ramal, retry, check-in) sao parametros de proposito: estado sobe, eventos descem
 @Suppress("LongParameterList")
 @Composable
 fun TrainsContent(
@@ -95,21 +96,24 @@ fun TrainsContent(
     modifier: Modifier = Modifier,
     onCheckIn: (String) -> Unit = {},
     onCancelCheckIn: () -> Unit = {},
+    onRamal: (String) -> Unit = {},
 ) {
-    val views = remember(state) { state.views() }
+    // fora do ramal rastreado nao ha trens a mostrar; o estado dos trens segue guardado no ViewModel
+    val views = remember(state) { if (state.selectedTracked) state.views() else emptyList() }
     var showMap by rememberSaveable { mutableStateOf(true) }
     val line = state.line
     if (showMap && line != null) {
         Column(modifier.fillMaxWidth()) {
             ViewToggle(showMap) { showMap = it }
             TrainsStatusStrip(state, onRetry)
-            TrainsHeader(state, views, onDirection)
+            TrainsHeader(state, views, onDirection, onRamal, onRetry)
             TrainsMap(
                 line,
                 views,
                 state.direction,
                 Modifier.fillMaxWidth().weight(1f),
                 branches = state.branches,
+                selected = state.selectedCorridor,
                 onMapUnavailable = { showMap = false },
             )
         }
@@ -118,8 +122,9 @@ fun TrainsContent(
     Column(modifier.fillMaxWidth().verticalScroll(rememberScrollState())) {
         ViewToggle(showMap) { showMap = it }
         TrainsStatusStrip(state, onRetry)
-        TrainsHeader(state, views, onDirection)
+        TrainsHeader(state, views, onDirection, onRamal, onRetry)
         when {
+            line != null && !state.selectedTracked -> Unit
             line != null -> LineContent(state, line, views, onCheckIn, onCancelCheckIn)
             state.networkError -> NetworkError(onRetry)
             else ->
