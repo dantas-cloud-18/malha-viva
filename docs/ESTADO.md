@@ -64,3 +64,10 @@ Os scripts de apoio estão em `C:\dev\mv-ferramentas-locais\`:
 No app, o mapa precisa estar em "Para Central" para mostrar o trem simulado. O container do banco está parado, não removido. `backend-local.ps1` agora atualiza a senha do banco a cada execução, porque o volume guarda a senha da primeira criação.
 
 Para testar num celular real (Android 8.1), o `adb reverse` não funciona pelo Wi-Fi. A saída é a URL da LAN: `-Pmalhaviva.apiBaseUrl=http://<IP do PC>:8080`, mais uma linha temporária com esse IP em `app/src/debug/res/xml/network_security_config.xml`, que precisa ser desfeita depois do build. O GPS simulado roda no emulador (`ANDROID_SERIAL=emulator-5554`), e o celular só exibe o trem que vem do servidor. Scripts novos: `build-celular.ps1` (build pela LAN, desfaz a edição de rede e instala), `fps-mapa.ps1` (fps pelo SurfaceFlinger) e `ab-mapa.ps1` (compara as chaves `debug.mv.*`).
+
+## Atualização 2026-12-09 (S-025b, backup diário)
+- [FATO] Entregue: backup diário cifrado (age) com cópia externa (rclone), alerta e retenção 14 diários + 8 semanais (`scripts/backup/`, `docs/backup-restauracao.md`). Teste com dados sintéticos OK (dump, cifra, envio, hashes, falha simulada, retenção).
+- [PENDENTE] Restauração real a partir da cópia externa com a chave privada (`restore-offsite-test.ps1 -Mode Full`) e reaplicar exclusões LGPD no cenário real.
+- [PENDENTE] Teste do e-mail de alerta com SMTP real (hoje só o `alerts.log` foi verificado).
+- [PENDENTE] Configurar o destino do Google Drive no rclone e o arquivo de configuração fora do repo (modelo local, sem segredos).
+- [PENDENTE] Criar a tarefa agendada 03:30 (backup) e 09:00 (verificação) no PC; depois migrar para a VM.
