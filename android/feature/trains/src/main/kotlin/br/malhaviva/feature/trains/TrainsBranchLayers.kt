@@ -27,7 +27,7 @@ private const val FIT_PADDING_PX = 64
 private const val TRACKED_CASING_WIDTH = 9f
 private const val TRACKED_LINE_WIDTH = 4f
 private const val BRANCH_STATION_RADIUS = 3f
-private const val BRANCH_LABEL_MIN_ZOOM = 13f
+private const val BRANCH_LABEL_MIN_ZOOM = 14f
 private const val TEXT_SIZE = 12f
 private const val LABEL_OFFSET_EM = 1.2f
 private val LABEL_FONT = arrayOf("Noto Sans Regular")
@@ -50,6 +50,15 @@ internal fun addTrackedLine(style: Style) {
 
 /** O ramal selecionado e o rastreado: so nele ha trens para mostrar. */
 internal fun trackedActive(selected: String): Boolean = selected == RamalPalettes.TRACKED_CORRIDOR
+
+/**
+ * Estacoes e nomes dos demais ramais so aparecem no ramal selecionado: menos camadas desenhadas por quadro no
+ * pan e no zoom (aparelhos antigos). A linha de cada ramal continua sempre visivel, com cor fixa por camada.
+ */
+internal fun branchDetailVisible(
+    group: String,
+    selected: String,
+): Boolean = group == selected
 
 /** Vagoes extrudados do mapa: so no ramal rastreado e quando nao ha overlay 3D ([extrudedCars]). */
 internal fun carsLayerVisible(
@@ -74,6 +83,11 @@ internal fun applySelection(
     // com o overlay 3D a extrusao fica sempre escondida; sem ele, acompanha o ramal rastreado
     val carsShown = if (carsLayerVisible(selected, extrudedCars)) Property.VISIBLE else Property.NONE
     style.getLayer(CARS_LAYER)?.setProperties(PropertyFactory.visibility(carsShown))
+    branchGroups().forEach { g ->
+        val detail = if (branchDetailVisible(g, selected)) Property.VISIBLE else Property.NONE
+        style.getLayer(stationsId(g))?.setProperties(PropertyFactory.visibility(detail))
+        style.getLayer(namesId(g))?.setProperties(PropertyFactory.visibility(detail))
+    }
     style.getLayer("mv-line")?.setProperties(PropertyFactory.lineColor(if (active) palette.neon else palette.muted))
     style.getLayer("mv-stations")?.setProperties(
         PropertyFactory.circleStrokeColor(if (active) palette.neon else palette.muted),

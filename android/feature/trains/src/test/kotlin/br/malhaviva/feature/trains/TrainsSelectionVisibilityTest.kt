@@ -64,4 +64,18 @@ class TrainsSelectionVisibilityTest {
         assertTrue(trackedActive(RamalPalettes.TRACKED_CORRIDOR))
         assertFalse(trackedActive("RAMAL_JAPERI"))
     }
+
+    @Test
+    fun `stations and names show only for the selected ramal`() {
+        assertTrue(branchDetailVisible("RAMAL_JAPERI", "RAMAL_JAPERI"))
+        assertFalse(branchDetailVisible("RAMAL_DEODORO", "RAMAL_JAPERI"))
+        assertFalse(branchDetailVisible(RamalPalettes.TRACKED_CORRIDOR, "RAMAL_JAPERI"))
+    }
+
+    @Test
+    fun `exactly one group shows its stations and names for each selected ramal`() {
+        branchGroups().filter { it != FALLBACK_GROUP }.forEach { selected ->
+            assertEquals(1, branchGroups().count { branchDetailVisible(it, selected) })
+        }
+    }
 }
