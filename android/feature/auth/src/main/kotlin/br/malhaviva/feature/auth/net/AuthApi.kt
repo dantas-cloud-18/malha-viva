@@ -10,6 +10,8 @@ import org.json.JSONObject
 class AuthApi(
     baseUrl: () -> String,
     transport: HttpTransport,
+    /** Convite do piloto fechado (S-015), injetado no build; vazio = nao envia. */
+    private val inviteCode: String = "",
 ) {
     private val client = JsonClient(transport, baseUrl)
     private val restoreClient = JsonClient(transport, baseUrl, mapOf("X-Auth-Reason" to "restore"))
@@ -66,6 +68,7 @@ class AuthApi(
             account.email?.let { put("email", it) }
             account.gender?.let { put("gender", it) }
             captchaToken?.let { put("captcha_token", it) }
+            if (inviteCode.isNotBlank()) put("invite_code", inviteCode)
         }
 
     suspend fun confirmParentalConsent(

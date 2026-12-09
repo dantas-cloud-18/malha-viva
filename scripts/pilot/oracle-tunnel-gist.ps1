@@ -12,7 +12,8 @@
 # pelo Luciano, D-041), registrando o uso em %USERPROFILE%\malhaviva-backups\gist-publish.log. Nunca imprime o token.
 # So o oracle-tunnel-1 e tocado, e so com -Restart. O oracle-backend e o oracle-db nao sao tocados.
 param(
-    [string]$GistId = 'b204155adf4433c663783be8396100d0',
+    # ID do Gist fora do repositorio publico: -GistId ou $env:MALHAVIVA_GIST_ID (malhaviva-tunnel.env)
+    [string]$GistId = $env:MALHAVIVA_GIST_ID,
     [string]$File = 'config.json',
     [string]$Tunnel = 'oracle-tunnel-1',
     [switch]$Restart,
@@ -26,6 +27,7 @@ $urlRegex = 'https://[a-z0-9-]+\.trycloudflare\.com'
 $t = [ordered]@{}
 function Mark([string]$name) { $t[$name] = [DateTimeOffset]::UtcNow; Write-Host ("{0:HH:mm:ss.fff}Z  {1}" -f $t[$name], $name) }
 
+if (-not $GistId) { throw 'Defina -GistId ou $env:MALHAVIVA_GIST_ID (o ID nao fica mais no repositorio).' }
 if ($Restart -and $DryRun) { throw '-Restart e -DryRun juntos nao fazem sentido.' }
 if ($Restart -and $ConfirmRestart -ne 'REINICIAR-ORACLE-TUNNEL') { throw "-Restart exige -ConfirmRestart REINICIAR-ORACLE-TUNNEL (a URL publica vai mudar)." }
 

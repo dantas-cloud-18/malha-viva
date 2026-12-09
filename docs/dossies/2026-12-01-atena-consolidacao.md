@@ -105,7 +105,7 @@ Nota I-11: **[FATO]** o arquivo existe em `docs/prompts/extracao-thread-antiga.m
 |---|---|---|---|
 | S-001 | Decidir hospedagem (I-1) e registrar em decisoes.md | Luciano | C-1 |
 | S-002 | Criar VM Oracle quando houver capacidade; IP público, portas 80/443, `setup.sh` | Luciano | F1 |
-| S-003 | Testar APK 0.1.4 em campo (mapa, silhueta, envio 5 s); confirmar posições no banco | Luciano/Vinicius | F1 |
+| S-003 | Testar APK 0.1.4 em campo (mapa, silhueta, envio 5 s); confirmar posições no banco | Luciano/<TESTADOR> | F1 |
 | S-004 | Gravar paradas em `train_events` (tabela vazia) | Hefesto | F1 |
 | S-005 | Atualizar `docs/fase7/PARIDADE.md` (15 s → 5 s) | Hefesto | F1, C-7 |
 | S-006 | Backup do `malhaviva-piloto.jks` e da senha | Luciano | F1 |
@@ -143,7 +143,7 @@ Ordem sugerida de prioridade (INFERÊNCIA, confiança M): S-001, S-009, S-003, S
 
 | Dado | Impacto | Como obter | Resp. |
 |---|---|---|---|
-| Lista de estações Realengo ↔ Santa Cruz (`docs/trecho.md` vazio) | Bloqueia análise de campo | Vinicius envia ordem das estações | Luciano |
+| Lista de estações Realengo ↔ Santa Cruz (`docs/trecho.md` vazio) | Bloqueia análise de campo | <TESTADOR> envia ordem das estações | Luciano |
 | Custo mensal real da AWS | Define C-1 | Estimativa Terraform/calculadora | Hefesto |
 | Resultado dos testes de campo (n de viagens, 1 testador, 1 trecho) | Conclusões só locais | Registros em `docs/testes/` (hoje só `.gitkeep`) | Heimdall |
 
@@ -192,7 +192,7 @@ Datas: o arquivo de extrações não traz datas das decisões. Preencher com sua
  |---|---|---|---|
 +| S-001 | Decidir hospedagem (AWS vs Oracle/túnel) e registrar | Luciano | PROPOSTO |
 +| S-002 | Criar VM Oracle; IP público, portas 80/443, setup.sh | Luciano | PROPOSTO |
-+| S-003 | Testar APK 0.1.4 em campo; confirmar posições no banco | Luciano/Vinicius | PROPOSTO |
++| S-003 | Testar APK 0.1.4 em campo; confirmar posições no banco | Luciano/<TESTADOR> | PROPOSTO |
 +| S-004 | Gravar paradas em train_events | Hefesto | PROPOSTO |
 +| S-005 | Atualizar PARIDADE.md (15 s → 5 s) | Hefesto | PROPOSTO |
 +| S-006 | Backup do .jks e da senha | Luciano | PROPOSTO |

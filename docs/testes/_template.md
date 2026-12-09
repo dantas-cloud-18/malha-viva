@@ -1,4 +1,4 @@
-# Teste — [AAAA-MM-DD] — Vinicius — [manhã|tarde]
+# Teste — [AAAA-MM-DD] — <TESTADOR> — [manhã|tarde]
 - Tipo: [assistido|registrado]
 - Versão do app:
 - Celular/sistema:
