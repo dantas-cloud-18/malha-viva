@@ -33,6 +33,7 @@ import kotlinx.serialization.json.jsonPrimitive
 import org.slf4j.LoggerFactory
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertFailsWith
 import kotlin.test.assertFalse
 import kotlin.test.assertNotNull
 import kotlin.test.assertNull
@@ -523,6 +524,18 @@ class RecoveryRoutesTest {
                     null
                 }
             } is LoggingMessageSender,
+        )
+    }
+
+    @Test
+    fun `show otp so sobe com o servidor preso a 127_0_0_1`() {
+        val show = "MALHAVIVA_DEV_SHOW_OTP" to "true"
+        assertFailsWith<IllegalStateException> { RecoveryConfig.senderFromEnv(mapOf(show)::get) }
+        assertFailsWith<IllegalStateException> {
+            RecoveryConfig.senderFromEnv(mapOf(show, "MALHAVIVA_BIND" to "0.0.0.0")::get)
+        }
+        assertTrue(
+            RecoveryConfig.senderFromEnv(mapOf(show, "MALHAVIVA_BIND" to "127.0.0.1")::get) is LoggingMessageSender,
         )
     }
 

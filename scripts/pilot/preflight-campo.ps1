@@ -3,7 +3,8 @@
 #   powershell -ExecutionPolicy Bypass -File .\scripts\pilot\preflight-campo.ps1 [-OutFile relatorio.txt]
 # Cada item sai como OK, FALHA ou AVISO. Codigo de saida 0 = sem nenhuma FALHA; 1 = ha FALHA.
 param(
-    [string]$GistId = 'b204155adf4433c663783be8396100d0',
+    # ID do Gist fora do repositorio publico: -GistId ou $env:MALHAVIVA_GIST_ID
+    [string]$GistId = $env:MALHAVIVA_GIST_ID,
     [string]$Backend = 'oracle-backend-1',
     [string]$Db = 'oracle-db-1',
     [string]$Tunnel = 'oracle-tunnel-1',

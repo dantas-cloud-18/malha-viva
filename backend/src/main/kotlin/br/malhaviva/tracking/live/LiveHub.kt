@@ -56,11 +56,15 @@ class LiveHub(
     ) {
         val changed =
             synchronized(this) {
+                // 1 token = 1 trem por vez: o id efemero sai de qualquer outro corredor/sentido antes de entrar neste
+                val moved = positions.keys.filter { it != key && positions[it]?.remove(ephemeralId) != null }
                 positions.getOrPut(key) { HashMap() }[ephemeralId] = position
-                val before = trains[key].orEmpty()
-                recompute(key).filter { it !in before }
+                (moved + key).flatMap { k ->
+                    val before = trains[k].orEmpty()
+                    recompute(k).filter { it !in before }.map { TrainChange(k, it) }
+                }
             }
-        changed.forEach { flow.tryEmit(TrainChange(key, it)) }
+        changed.forEach { flow.tryEmit(it) }
         flushEvents()
     }
 

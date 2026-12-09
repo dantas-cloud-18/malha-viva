@@ -23,6 +23,7 @@ import java.time.ZoneOffset
 import java.util.UUID
 
 private const val RETRY_AFTER_LIMIT_S = "60"
+private const val RETRY_AFTER_CEILING_S = "3600"
 
 // campos do contrato de cadastro; agrupar quebraria o JSON
 @Suppress("LongParameterList")
@@ -40,6 +41,8 @@ private class CreateAccountDto(
     val guardian: GuardianDto? = null,
     // opcional: so estatistica agregada anonima; ausente = nao informado
     val gender: String? = null,
+    // convite do piloto fechado (S-015); exigido quando o servidor tem MALHAVIVA_INVITE_CODE
+    @SerialName("invite_code") val inviteCode: String? = null,
 )
 
 @Serializable
@@ -112,10 +115,14 @@ private suspend fun signupRoute(
         call.throttled()
     } else {
         call.withBody<CreateAccountDto> { dto ->
-            if (c.genderEnabled && dto?.gender != null && Gender.fromWire(dto.gender) == null) {
-                call.problem(HttpStatusCode.BadRequest, "Invalid gender", "invalid_gender")
-            } else {
-                respondSignup(call, c, dto)
+            val gate = dto?.let { c.signupGate.check(it.inviteCode) }
+            when {
+                gate == SignupGateResult.INVITE_REQUIRED ->
+                    call.problem(HttpStatusCode.Forbidden, "Invite required", "invite_required")
+                gate == SignupGateResult.DAILY_CEILING -> call.throttled(RETRY_AFTER_CEILING_S)
+                c.genderEnabled && dto?.gender != null && Gender.fromWire(dto.gender) == null ->
+                    call.problem(HttpStatusCode.BadRequest, "Invalid gender", "invalid_gender")
+                else -> respondSignup(call, c, dto)
             }
         }
     }
