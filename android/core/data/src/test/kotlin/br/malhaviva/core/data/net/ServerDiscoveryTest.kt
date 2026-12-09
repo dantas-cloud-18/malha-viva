@@ -48,7 +48,7 @@ class ServerDiscoveryTest {
     private fun discovery(
         store: FakeStore,
         transport: HttpTransport,
-        suffixes: List<String> = listOf(".trycloudflare.com"),
+        suffixes: List<String> = SERVER_HOST_SUFFIXES,
     ) = ServerDiscovery(store, transport, CONFIG, suffixes, now = { 1_000_000L }, minIntervalMs = 0)
 
     @Test
@@ -86,6 +86,40 @@ class ServerDiscoveryTest {
             assertFalse(discovery(store, FakeTransport { json("https://evil.example.com") }).refresh())
             assertFalse(discovery(store, FakeTransport { json("https://eviltrycloudflare.com") }).refresh())
             assertEquals(OLD, store.url)
+        }
+
+    @Test
+    fun acceptsOwnDomainAndQuickTunnelHosts() =
+        runBlocking {
+            listOf(
+                "https://api.malhaviva.com.br",
+                "https://API.MalhaViva.com.br",
+                "https://staging.malhaviva.com.br",
+                NEW,
+            ).forEach { url ->
+                val store = FakeStore(OLD)
+                assertTrue(url, discovery(store, FakeTransport { json(url) }).refresh())
+                assertEquals(url, store.url)
+            }
+        }
+
+    @Test
+    fun rejectsLookalikesOfOwnDomain() =
+        runBlocking {
+            listOf(
+                "http://api.malhaviva.com.br",
+                "https://malhaviva.com.br",
+                "https://xmalhaviva.com.br",
+                "https://malhaviva.com.br.evil.com",
+                "https://api.malhaviva.com.br.evil.com",
+                "https://api.malhaviva.com.br@evil.com",
+                "https://evil.com/api.malhaviva.com.br",
+                "https://evil.com?h=api.malhaviva.com.br",
+            ).forEach { url ->
+                val store = FakeStore(OLD)
+                assertFalse(url, discovery(store, FakeTransport { json(url) }).refresh())
+                assertEquals(OLD, store.url)
+            }
         }
 
     @Test
