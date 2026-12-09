@@ -134,3 +134,10 @@ Para testar num celular real (Android 8.1), o `adb reverse` não funciona pelo W
 
 ## Papéis
 - 2026-12-07: **Nêmesis** é papel definitivo do Luciano, com controle total da operação. Checagem ao fim de cada passo mantida como verificação, sem caráter de bloqueio.
+
+## Atualização 2026-12-09 (S-025b, backup diário)
+- [FATO] Entregue: backup diário cifrado (age) com cópia externa (rclone), alerta e retenção 14 diários + 8 semanais (`scripts/backup/`, `docs/backup-restauracao.md`). Teste com dados sintéticos OK (dump, cifra, envio, hashes, falha simulada, retenção).
+- [PENDENTE] Restauração real a partir da cópia externa com a chave privada (`restore-offsite-test.ps1 -Mode Full`) e reaplicar exclusões LGPD no cenário real.
+- [PENDENTE] Teste do e-mail de alerta com SMTP real (hoje só o `alerts.log` foi verificado).
+- [PENDENTE] Configurar o destino do Google Drive no rclone e o arquivo de configuração fora do repo (modelo local, sem segredos).
+- [PENDENTE] Criar a tarefa agendada 03:30 (backup) e 09:00 (verificação) no PC; depois migrar para a VM.
