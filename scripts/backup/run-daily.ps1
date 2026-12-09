@@ -24,6 +24,8 @@ param(
     [string]$Config = $env:MV_BACKUP_CONFIG
 )
 $ErrorActionPreference = 'Stop'
+# Destino em pasta do Google Drive para computador: sem pre-alocacao o rclone grava arquivo com zeros ate o bloco (hash errado).
+$env:RCLONE_LOCAL_NO_PREALLOCATE = 'true'
 . (Join-Path $PSScriptRoot '_comum.ps1')
 $outDir = $null
 try {
