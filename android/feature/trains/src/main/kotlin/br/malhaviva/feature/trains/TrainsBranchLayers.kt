@@ -104,15 +104,16 @@ internal fun addBranchLayers(style: Style) {
     style.addSource(GeoJsonSource(SRC_BRANCH_STATIONS, FeatureCollection.fromFeatures(emptyList())))
     style.addLayer(
         LineLayer("mv-branch-lines", SRC_BRANCH_LINES).withProperties(
-            PropertyFactory.lineColor(Expression.get("color")),
-            PropertyFactory.lineWidth(Expression.get("width")),
+            // Conversao explicita: aparelhos antigos (Android 8.1) nao pintavam com Expression.get cru.
+            PropertyFactory.lineColor(Expression.toColor(Expression.get("color"))),
+            PropertyFactory.lineWidth(Expression.toNumber(Expression.get("width"))),
         ),
     )
     style.addLayer(
         CircleLayer("mv-branch-stations", SRC_BRANCH_STATIONS).withProperties(
             PropertyFactory.circleRadius(BRANCH_STATION_RADIUS),
             PropertyFactory.circleColor(WHITE),
-            PropertyFactory.circleStrokeColor(Expression.get("color")),
+            PropertyFactory.circleStrokeColor(Expression.toColor(Expression.get("color"))),
             PropertyFactory.circleStrokeWidth(1f),
         ),
     )
@@ -122,7 +123,7 @@ internal fun addBranchLayers(style: Style) {
                 PropertyFactory.textField(Expression.get("name")),
                 PropertyFactory.textFont(LABEL_FONT),
                 PropertyFactory.textSize(TEXT_SIZE),
-                PropertyFactory.textColor(Expression.get("color")),
+                PropertyFactory.textColor(Expression.toColor(Expression.get("color"))),
                 PropertyFactory.textOffset(arrayOf(0f, LABEL_OFFSET_EM)),
                 PropertyFactory.textHaloColor(WHITE),
                 PropertyFactory.textHaloWidth(1f),
