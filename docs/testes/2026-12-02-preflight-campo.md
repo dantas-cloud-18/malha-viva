@@ -20,10 +20,10 @@ powershell -ExecutionPolicy Bypass -File C:\dev\malha-viva\.worktrees\s-017\scri
 | OK | Container `oracle-db-1` | running, healthy, 0 reinícios, iniciado em 2026-12-01T18:08:02Z |
 | OK | Container `oracle-backend-1` | running, 0 reinícios, iniciado em 2026-12-02T01:31:04Z (o deploy da S-026) |
 | OK | Container `oracle-tunnel-1` | running, 0 reinícios, iniciado em 2026-12-01T18:08:02Z |
-| OK | URL atual lida do Gist | `https://pharmaceutical-scale-stylish-class.trycloudflare.com` (atualizado em 2026-12-02T01:41:08Z) |
+| OK | URL atual lida do Gist | `<TUNEL>` (atualizado em 2026-12-02T01:41:08Z) |
 | OK | Gist = URL do `oracle-tunnel-1` | o Gist aponta para a URL que o túnel do oracle usa agora |
 | OK | `GET /v1/health` pela URL do Gist | 200 |
-| OK | `GET /v1/health` no IP da LAN (`192.168.0.208:8081`, pilha local) | 200; só prova que a pilha local escuta fora do loopback, não o firewall nem outro aparelho |
+| OK | `GET /v1/health` no IP da LAN (`<IP_LAN>:8081`, pilha local) | 200; só prova que a pilha local escuta fora do loopback, não o firewall nem outro aparelho |
 | OK | Imagem do backend = a esperada (S-017) | `sha256:19d2485122ea12917814dd34b2caca7ae6576256bb4ee7541e2af7501ef051f4` |
 | OK | Banco na V14 com `session_audit` | Flyway 14, `session_audit` existe |
 | OK | TTL da telemetria bruta = 168 h | `MALHAVIVA_POSITION_TTL_HOURS=168` |
@@ -40,7 +40,7 @@ O `oracle-tunnel-gist.ps1 -Restart` reiniciava o túnel **antes** de checar a cr
 - **Testes** (a ordem foi provada com um container descartável, `mv-s025-cache-1`, nunca o `oracle-tunnel-1`): `-Restart` sem credencial abortou sem reiniciar; `-Restart` com `GH_TOKEN` inválido (HTTP 401) abortou sem reiniciar; `-DryRun` sem credencial falhou; `-DryRun -AceitarTokenAmplo` validou o login do `gh`, não gravou no Gist e não escreveu o log de risco. O `oracle-tunnel-1` seguiu com 0 reinícios.
 
 ## O que ele NÃO prova (para ninguém tomar "PRONTO" por mais do que é)
-- **Celular do Vinicius:** health em 4G, horário automático, permissões, bateria, versão do app (prints do roteiro, com o Heimdall).
+- **Celular do <TESTADOR>:** health em 4G, horário automático, permissões, bateria, versão do app (prints do roteiro, com o Heimdall).
 - **Termo, maioridade, 2FA e escopo do token do Gist** (G1, G2): não verificados por mim.
 - **Firewall e outro aparelho na LAN:** o `oracle-backend` não publica porta; só o túnel o alcança. O teste do IP da LAN usa a pilha local S-025 e só indica que ela escuta fora do loopback.
 - **Sincronização de relógio:** o PC usa o relógio local (`Local CMOS Clock`), sem servidor de horário; o item confere o fuso, não a precisão. Conferir `w32tm /query /status` se o G8 exigir mais.
