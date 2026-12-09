@@ -1,0 +1,17 @@
+# Tunel NOMEADO (api.malhaviva.com.br). Substitui o docker-compose.tunnel.yml (quick tunnel): nunca suba os dois.
+# Segredos ficam FORA do repo; informe os caminhos no ambiente (ou no .env da maquina):
+#   CF_CREDENTIALS_FILE=<caminho do JSON de credencial do tunel>
+#   CF_CONFIG_FILE=<caminho do config.yml local, copiado de cloudflared/config.example.yml>
+# Uso (so depois do checklist em docs/dominio-api-tunel-nomeado.md):
+#   docker compose -f docker-compose.yml -f docker-compose.tunnel-nomeado.yml up -d db backend tunnel-nomeado
+# Sem "caddy" na lista: o Caddy nao participa deste caminho.
+services:
+  tunnel-nomeado:
+    image: cloudflare/cloudflared:2025.11.1
+    restart: unless-stopped
+    command: tunnel --no-autoupdate --config /etc/cloudflared/config.yml run
+    depends_on:
+      - backend
+    volumes:
+      - ${CF_CONFIG_FILE:?defina CF_CONFIG_FILE}:/etc/cloudflared/config.yml:ro
+      - ${CF_CREDENTIALS_FILE:?defina CF_CREDENTIALS_FILE}:/etc/cloudflared/credentials.json:ro

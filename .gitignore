@@ -57,3 +57,7 @@ ios/*.xcodeproj/
 # Pilha local do teste tecnico (S-025): segredos gerados e backups
 infra/local/.runtime/
 infra/local/backups/
+
+# tunel nomeado: config local e credenciais nunca vao ao git
+infra/oracle/cloudflared/config.yml
+infra/oracle/cloudflared/*.json

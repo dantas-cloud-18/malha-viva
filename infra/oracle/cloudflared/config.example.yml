@@ -1,0 +1,14 @@
+# Tunel Cloudflare NOMEADO para api.malhaviva.com.br (D-074). NAO aplicado: so preparado.
+# Uso: copie para config.yml (ignorado pelo git) e troque os dois placeholders.
+# A credencial (JSON) NUNCA entra no repo: fica fora dele e e montada pelo compose (ver docs/dominio-api-tunel-nomeado.md).
+tunnel: <ID-DO-TUNEL>
+credentials-file: /etc/cloudflared/credentials.json
+
+ingress:
+  - hostname: api.malhaviva.com.br
+    # direto no backend (sem Caddy): a Cloudflare ja entrega o HTTPS; o IP do cliente vem em X-Forwarded-For,
+    # como no teste do teto de tokens (Etapa 8). Nao ponha o Caddy no meio: ele acrescentaria o proprio IP.
+    service: http://backend:8080
+    originRequest:
+      connectTimeout: 10s
+  - service: http_status:404
