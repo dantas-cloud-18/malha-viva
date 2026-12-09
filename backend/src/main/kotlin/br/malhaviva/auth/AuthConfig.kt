@@ -78,6 +78,8 @@ object AuthConfig {
             error("Nenhum CaptchaVerifier real configurado; defina $DEV_CAPTCHA_ENV=true apenas em desenvolvimento")
         }
 
+    // montagem linear das dependencias de producao; dividir so espalharia a ordem de construcao
+    @Suppress("LongMethod")
     fun fromEnv(
         dataSource: DataSource,
         env: (String) -> String? = System::getenv,
@@ -137,6 +139,14 @@ object AuthConfig {
                 accounts,
                 contacts,
             )
-        return AuthComponents(auth, sessions, access, recovery = recovery, lgpd = lgpd, genderEnabled = genderOn(env))
+        return AuthComponents(
+            auth,
+            sessions,
+            access,
+            recovery = recovery,
+            lgpd = lgpd,
+            genderEnabled = genderOn(env),
+            signupGate = SignupGate.fromEnv(env),
+        )
     }
 }

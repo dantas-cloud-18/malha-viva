@@ -4,7 +4,7 @@
 |---|---|---|---|
 | S-001 | Decidir hospedagem (AWS vs Oracle/túnel) e registrar | Luciano | FEITO (evidência: D-026 registrada em docs/decisoes.md, commit ca3274b) |
 | S-002 | Criar VM Oracle ARM; IP público, portas 80/443, setup.sh (pendente; não bloqueia o teste local de 2026-12-01) | Luciano | PROPOSTO |
-| S-003 | Testar APK 0.1.4 em campo; confirmar posições no banco | Luciano/Vinicius | PROPOSTO |
+| S-003 | Testar APK 0.1.4 em campo; confirmar posições no banco | Luciano/<TESTADOR> | PROPOSTO |
 | S-004 | Gravar paradas em train_events | Hefesto | PROPOSTO |
 | S-005 | Atualizar PARIDADE.md (15 s → 5 s) | Hefesto | PROPOSTO |
 | S-006 | Backup do .jks e da senha | Luciano | PROPOSTO |
@@ -64,7 +64,7 @@
 ## Bloqueios externos
 - Reteste Santa Cruz → Central: depois de S-017, S-019, S-020 e do domínio (previsto após 10/12). Plano reserva: build dev com URL fixa do túnel.
 - RIPD v0.2 e termo de consentimento (MÍMIR): sem commit e sem aprovação do Encarregado.
-- docs/trecho.md (lista de estações Realengo ↔ Santa Cruz) depende do Vinicius.
+- docs/trecho.md (lista de estações Realengo ↔ Santa Cruz) depende do <TESTADOR>.
 - docs/testes/ receberá o primeiro registro hoje (2026-12-01), depois do teste do Hefesto (S-016).
 
 ## Numeração de migrações

@@ -8,7 +8,7 @@ Responsável: Hefesto. Executado em 2026-12-01, 22:30 a 22:35 BRT (2026-12-02 01
 ## Antes
 - Containers: `oracle-backend-1` (imagem `oracle-backend`, criada em 2026-11-26), `oracle-tunnel-1` (`cloudflare/cloudflared:2025.11.1`) e `oracle-db-1` (`imresamu/postgis:17-3.5`, healthy), todos de pé há 7 h.
 - Banco (só contagens): Flyway na versão 13; `accounts` 1; `devices` 5; `telemetry_points` 0; `train_events` 72; `access_logs` 6; `session_audit` inexistente.
-- Baseline: `GET https://pharmaceutical-scale-stylish-class.trycloudflare.com/v1/health` = 200.
+- Baseline: `GET <TUNEL>/v1/health` = 200.
 
 ## Backup e rollback
 - **pg_dump completo** do `oracle-db-1` (formato custom), guardado **fora do repositório**: `C:\Users\Usuario\malhaviva-backups\oracle-pre-s026-20261201-222958.dump`, 117,7 KB, SHA-256 `E3C3BE56C5FC3262716CFED351FAF45D6005608F3F97647ADA51B0B427990ABE`. O sumário foi lido com `pg_restore -l` (212 itens). **Não fiz restauração desse dump**; só provei que o arquivo é legível. Contém dado real do piloto: **nunca commitar**. O arquivo temporário dentro do container foi apagado.
@@ -22,7 +22,7 @@ Responsável: Hefesto. Executado em 2026-12-01, 22:30 a 22:35 BRT (2026-12-02 01
 ## Deploy
 - Comando: `docker compose -p oracle -f <worktree>\infra\oracle\docker-compose.yml -f <worktree>\infra\oracle\docker-compose.tunnel.yml --env-file C:\dev\malha-viva\infra\oracle\.env up -d --no-deps --build backend` (o `.env` do piloto foi só referenciado pelo caminho; não li nem imprimi seu conteúdo).
 - Código: commit `b770f23` da `feat/s-017-observabilidade`. O diretório `backend/` é **idêntico** ao `da1558d` (`git diff da1558d HEAD -- backend` vazio); o `b770f23` só acrescenta a variável de retenção da S-027 ao compose do piloto.
-- **Só o `oracle-backend-1` foi recriado.** `oracle-tunnel-1` e `oracle-db-1` não reiniciaram (`StartedAt` de 2026-12-01T18:08:02Z e 0 reinícios nos dois). A URL do túnel continua `https://pharmaceutical-scale-stylish-class.trycloudflare.com`. A pilha S-025 (8081), o servidor antigo da 8080, o `mv-tunnel` e o Gist ficaram intactos (8081 e 8080 seguem com health 200).
+- **Só o `oracle-backend-1` foi recriado.** `oracle-tunnel-1` e `oracle-db-1` não reiniciaram (`StartedAt` de 2026-12-01T18:08:02Z e 0 reinícios nos dois). A URL do túnel continua `<TUNEL>`. A pilha S-025 (8081), o servidor antigo da 8080, o `mv-tunnel` e o Gist ficaram intactos (8081 e 8080 seguem com health 200).
 - Os nomes das variáveis do container antigo (DB_*, `MALHAVIVA_DEV_CAPTCHA`, `MALHAVIVA_DEV_INTEGRITY`, `MALHAVIVA_JWT_SECRET`, `MALHAVIVA_MESSAGE_SENDER`, `MALHAVIVA_OTP_KEY`, `MALHAVIVA_PEPPER`, `PORT`) batem com as do compose; só a de retenção é nova.
 
 ## Verificação
@@ -35,9 +35,9 @@ Responsável: Hefesto. Executado em 2026-12-01, 22:30 a 22:35 BRT (2026-12-02 01
 - [FATO] Retenção: `MALHAVIVA_POSITION_TTL_HOURS=168` está no container (ver `2026-12-02-s027-retencao-7d.md`).
 
 ## Ressalva: o APK 0.1.8 NÃO usa o túnel do oracle hoje
-- **[FATO] O caminho do APK 0.1.8 é: Gist → `https://transcript-nails-shoe-years.trycloudflare.com` (container `mv-tunnel`) → servidor antigo da porta 8080 do PC.** Esse servidor é o build da V13, com o banco local `malha-viva-db-1`, e **não é o `oracle-backend`**. Chamei o health por essa URL do Gist: 200. Este deploy não alterou esse caminho.
+- **[FATO] O caminho do APK 0.1.8 é: Gist → `<TUNEL>` (container `mv-tunnel`) → servidor antigo da porta 8080 do PC.** Esse servidor é o build da V13, com o banco local `malha-viva-db-1`, e **não é o `oracle-backend`**. Chamei o health por essa URL do Gist: 200. Este deploy não alterou esse caminho.
 - Por isso **não consegui confirmar o login do APK 0.1.8 no oracle**: o APK não fala com ele. O que confirmei foi a mesma chamada de login contra a URL pública do oracle, por script. Login com o aparelho real **não foi verificado**.
-- Consequência para o teste de campo de amanhã: do jeito que está, o celular do Vinicius gravaria no servidor antigo da 8080 e no banco local, não no piloto atualizado.
+- Consequência para o teste de campo de amanhã: do jeito que está, o celular do <TESTADOR> gravaria no servidor antigo da 8080 e no banco local, não no piloto atualizado.
 
 ## O que NÃO foi verificado (não afirmar)
 Termo de consentimento (M3), maioridade do testador, 2FA das contas e escopo do token do Gist (condições da D-029): **nenhum foi verificado por mim**.
@@ -48,7 +48,7 @@ Termo de consentimento (M3), maioridade do testador, 2FA das contas e escopo do 
 3. A URL do `oracle-tunnel` é um túnel rápido: muda se o container do túnel reiniciar. Não reiniciou.
 
 ## DECISÕES PENDENTES
-1. **Para qual servidor o APK deve apontar amanhã?** Opção A: repontar o Gist (`config.json`) para a URL do oracle (`pharmaceutical-scale-stylish-class`), para o campo gravar no piloto com a S-017. Opção B: manter como está (servidor antigo da 8080). Não mexi no Gist (ordem do Luciano). Recomendo A, depois de confirmar as condições da D-029 e o termo M3.
+1. **Para qual servidor o APK deve apontar amanhã?** Opção A: repontar o Gist (`config.json`) para a URL do oracle (`<TUNEL>`), para o campo gravar no piloto com a S-017. Opção B: manter como está (servidor antigo da 8080). Não mexi no Gist (ordem do Luciano). Recomendo A, depois de confirmar as condições da D-029 e o termo M3.
 2. **Prazo do dump `pre-s026`** (e do `pre-purge` que o script de exclusão gera): ele guarda dado real e contraria um expurgo se ficar para sempre. Sugiro apagar após o teste e a exclusão por janela, com confirmação do Luciano.
 3. Se o `oracle-tunnel` reiniciar, a URL muda e o Gist (ou o APK) precisa apontar para a nova; definir quem confere isso antes do campo.
 

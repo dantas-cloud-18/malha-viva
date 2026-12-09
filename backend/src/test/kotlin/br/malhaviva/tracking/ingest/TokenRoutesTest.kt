@@ -21,8 +21,11 @@ import kotlinx.serialization.json.jsonObject
 import kotlinx.serialization.json.jsonPrimitive
 import java.time.Instant
 import java.util.Base64
+import javax.crypto.Mac
+import javax.crypto.spec.SecretKeySpec
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertFailsWith
 import kotlin.test.assertFalse
 import kotlin.test.assertNotEquals
 import kotlin.test.assertTrue
@@ -149,8 +152,75 @@ class TokenRoutesTest {
 
     @Test
     fun `verificador vem do ambiente e e recusa por padrao`() {
-        assertTrue(integrityVerifierFromEnv { null } === RejectAllIntegrityVerifier)
-        assertTrue(integrityVerifierFromEnv { "false" } === RejectAllIntegrityVerifier)
-        assertTrue(integrityVerifierFromEnv { "true" } === DevIntegrityVerifier)
+        fun env(vararg pairs: Pair<String, String>): (String) -> String? = mapOf(*pairs)::get
+        assertTrue(integrityVerifierFromEnv(env()) === RejectAllIntegrityVerifier)
+        assertTrue(integrityVerifierFromEnv(env("MALHAVIVA_DEV_INTEGRITY" to "false")) === RejectAllIntegrityVerifier)
+        // literal de teste so com o servico preso ao proprio computador
+        assertTrue(
+            integrityVerifierFromEnv(env("MALHAVIVA_DEV_INTEGRITY" to "true", "HOST" to "127.0.0.1")) ===
+                DevIntegrityVerifier,
+        )
+        assertTrue(
+            integrityVerifierFromEnv(env("MALHAVIVA_DEV_INTEGRITY" to "true", "MALHAVIVA_BIND" to "127.0.0.1")) ===
+                DevIntegrityVerifier,
+        )
+        assertTrue(integrityVerifierFromEnv(env("MALHAVIVA_DEV_INTEGRITY" to "true")) === RejectAllIntegrityVerifier)
+        assertTrue(
+            integrityVerifierFromEnv(env("MALHAVIVA_DEV_INTEGRITY" to "true", "MALHAVIVA_BIND" to "0.0.0.0")) ===
+                RejectAllIntegrityVerifier,
+        )
+        // segredo do piloto tem prioridade; curto demais derruba a subida
+        assertTrue(integrityVerifierFromEnv(env(PILOT_SECRET_ENV to secret)) is PilotIntegrityVerifier)
+        assertFailsWith<IllegalArgumentException> { integrityVerifierFromEnv(env(PILOT_SECRET_ENV to "curto")) }
     }
+
+    private val secret = "s".repeat(40)
+
+    private fun pilotToken(
+        tsSeconds: Long = now / 1000,
+        nonce: String = "0123456789abcdef0123456789abcdef",
+        key: String = secret,
+        platform: String = "android",
+    ): String {
+        val mac =
+            Mac.getInstance("HmacSHA256").run {
+                init(SecretKeySpec(key.toByteArray(), "HmacSHA256"))
+                doFinal(PilotAttestation.message(platform, tsSeconds, nonce).toByteArray())
+            }
+        return "pilot1.$tsSeconds.$nonce.${Base64.getUrlEncoder().withoutPadding().encodeToString(mac)}"
+    }
+
+    private fun pilotBody(token: String) = """{"platform":"android","integrity_token":"$token"}"""
+
+    @Test
+    fun `piloto aceita HMAC valido e recusa replay, carimbo velho, segredo errado e literal de teste`() =
+        testApplication {
+            setup(PilotIntegrityVerifier(secret, clock = { now }), limiter = RateLimiter(100.0, 0.0))
+            assertEquals(HttpStatusCode.Created, issue(pilotBody(pilotToken())).status)
+            // mesmo nonce de novo: replay
+            assertEquals(HttpStatusCode.Unauthorized, issue(pilotBody(pilotToken())).status)
+            val n2 = "1".repeat(32)
+            assertEquals(HttpStatusCode.Unauthorized, issue(pilotBody(pilotToken(now / 1000 - 301, n2))).status)
+            assertEquals(HttpStatusCode.Unauthorized, issue(pilotBody(pilotToken(now / 1000 + 301, n2))).status)
+            val wrongKey = pilotToken(nonce = n2, key = "x".repeat(40))
+            assertEquals(HttpStatusCode.Unauthorized, issue(pilotBody(wrongKey)).status)
+            // assinado para outra plataforma
+            val otherPlatform = pilotToken(nonce = n2, platform = "ios")
+            assertEquals(HttpStatusCode.Unauthorized, issue(pilotBody(otherPlatform)).status)
+            assertEquals(HttpStatusCode.Unauthorized, issue(devBody).status)
+            assertEquals(HttpStatusCode.Unauthorized, issue(pilotBody("pilot1.x.y.z")).status)
+            // dentro da janela e nonce novo passa
+            assertEquals(HttpStatusCode.Created, issue(pilotBody(pilotToken(now / 1000 - 299, n2))).status)
+        }
+
+    @Test
+    fun `teto de 3 tokens emitidos por IP e tentativa recusada nao gasta`() =
+        testApplication {
+            setup(limiter = RateLimiter(100.0, 0.0))
+            repeat(5) { assertEquals(HttpStatusCode.Unauthorized, issue(devBody.replace("dev-integrity", "x")).status) }
+            repeat(3) { assertEquals(HttpStatusCode.Created, issue().status) }
+            val capped = issue()
+            assertEquals(HttpStatusCode.TooManyRequests, capped.status)
+            assertEquals("7200", capped.headers[HttpHeaders.RetryAfter])
+        }
 }

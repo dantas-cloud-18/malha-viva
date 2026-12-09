@@ -144,12 +144,15 @@ sealed interface GrantResult {
     data object PolicyMismatch : GrantResult
 
     data object MarketingForbiddenForMinors : GrantResult
+
+    data object LocationForbiddenForMinors : GrantResult
 }
 
 /**
- * Regras do consentimento. Nada comeca concedido (opt-in explicito). `marketing` e proibido a menores de 18
- * (LGPD art. 14, ECA Digital). Revogar `location` so registra o evento: conta, sessoes e a ingestao anonima
- * seguem como estavam, porque nada aqui conhece a telemetria.
+ * Regras do consentimento. Nada comeca concedido (opt-in explicito). `marketing` e `location` sao
+ * proibidos a menores de 18 (LGPD art. 14, ECA Digital; localizacao de menor fora do piloto).
+ * Revogar `location` so registra o evento: conta, sessoes e a ingestao anonima seguem como estavam,
+ * porque nada aqui conhece a telemetria.
  */
 class ConsentService(
     private val repo: ConsentRepository,
@@ -183,6 +186,8 @@ class ConsentService(
         return when {
             !accepts(version) -> GrantResult.PolicyMismatch
             purpose == ConsentPurpose.MARKETING && minor -> GrantResult.MarketingForbiddenForMinors
+            // localizacao de menor fica fora do piloto (S-014): o app ja barra, o servidor agora tambem
+            purpose == ConsentPurpose.LOCATION && minor -> GrantResult.LocationForbiddenForMinors
             else -> {
                 repo.grant(accountId, purpose, version, now())
                 GrantResult.Granted(list(accountId).first { it.purpose == purpose })

@@ -1,6 +1,6 @@
 # S-025: servidor pronto para teste técnico (02/12, manhã)
 
-Responsável: Hefesto (itens 1, 2 e 6 e este registro); itens 3, 4 e 5 executados por outras sessões (divisão pedida pelo Luciano via ATENA), com registros próprios em `feat/s-025-backup`: `docs/testes/2026-12-02-s025-cliente-externo.md` (8ed9ce0) e `docs/testes/2026-12-02-s025-backup.md` (c446ecb). Branch desta pilha: `feat/s-017-observabilidade` (base `da1558d`). É teste TÉCNICO (D-033): sem teste de campo com o Vinicius, sem merge, sem tocar nos `oracle-*`. Só dados sintéticos.
+Responsável: Hefesto (itens 1, 2 e 6 e este registro); itens 3, 4 e 5 executados por outras sessões (divisão pedida pelo Luciano via ATENA), com registros próprios em `feat/s-025-backup`: `docs/testes/2026-12-02-s025-cliente-externo.md` (8ed9ce0) e `docs/testes/2026-12-02-s025-backup.md` (c446ecb). Branch desta pilha: `feat/s-017-observabilidade` (base `da1558d`). É teste TÉCNICO (D-033): sem teste de campo com o <TESTADOR>, sem merge, sem tocar nos `oracle-*`. Só dados sintéticos.
 
 ## Resumo
 | Item | Resultado |
@@ -15,7 +15,7 @@ Responsável: Hefesto (itens 1, 2 e 6 e este registro); itens 3, 4 e 5 executado
 ## Item 1: pilha limpa só com compose
 - Comando único, sem passo manual: `infra/local/up.ps1` (arquivos novos em `infra/local/`). Gera os segredos uma vez em `infra/local/.runtime/stack.env` (ignorado pelo git; confirmado com `git check-ignore`), constrói o backend e roda `docker compose up -d --build --wait`.
 - [FATO] Projeto compose `mv-s025`, volume e rede novos; containers `mv-s025-db-1` (`postgis/postgis:17-3.5`), `mv-s025-cache-1` (`valkey/valkey:8`, só cache) e `mv-s025-backend-1`, os três `healthy`/`Up`. Banco e cache sem porta publicada; backend em `0.0.0.0:8081` (a 8080 do servidor antigo ficou intacta).
-- [FATO] `GET /v1/health` = 200 `{"status":"ok"}` em `http://127.0.0.1:8081` e em `http://192.168.0.208:8081` (IP da LAN, chamado do próprio PC).
+- [FATO] `GET /v1/health` = 200 `{"status":"ok"}` em `http://127.0.0.1:8081` e em `http://<IP_LAN>:8081` (IP da LAN, chamado do próprio PC).
 - [FATO] Nenhum segredo apareceu no log da subida (0 ocorrências de `PASSWORD=`, `SECRET=`, `PEPPER=`, `OTP_KEY=`).
 - A pilha estava vazia quando subiu. **Depois ela recebeu dados sintéticos dos itens 3 e 4** (ver "Dados de teste na pilha").
 - A primeira subida inclui o build do backend e o download das imagens. Os containers têm `restart: unless-stopped`.
@@ -28,7 +28,7 @@ Responsável: Hefesto (itens 1, 2 e 6 e este registro); itens 3, 4 e 5 executado
 - [FATO] TTL da telemetria bruta: o padrão do código é 24 h; o compose define `MALHAVIVA_POSITION_TTL_HOURS=168` (7 dias, D-028).
 
 ## Item 3: cliente externo (registro completo na `feat/s-025-backup`, 8ed9ce0)
-- **O que foi:** container descartável `nginx:alpine` numa rede docker própria, acessando o IP da LAN `http://192.168.0.208:8081`. O tráfego sai do mesmo PC. **Não é um segundo computador nem um celular; prova a API pela LAN, não o firewall nem um aparelho real.**
+- **O que foi:** container descartável `nginx:alpine` numa rede docker própria, acessando o IP da LAN `http://<IP_LAN>:8081`. O tráfego sai do mesmo PC. **Não é um segundo computador nem um celular; prova a API pela LAN, não o firewall nem um aparelho real.**
 - Resultado: health 200; cadastro 201; login 200; refresh sem cabeçalho 200; refresh com `X-Auth-Reason: restore` 200; token desconhecido 401. O `smoke.ps1` completo passou 7 de 7 (com uma cópia corrigida, ver "Falhas").
 - `session_audit` (colunas sem IP nem token): REFRESH OK ×2, REFRESH REUSE ×1, REFRESH REVOKED ×1, REFRESH UNKNOWN ×2 (com `device_id` nulo), RESTORE OK ×2; bate com o que foi executado.
 - **2º computador na LAN: PENDENTE.** Causa: o Luciano informou que não haverá 2º computador (2026-12-02 01:08 UTC).
@@ -60,7 +60,7 @@ Os itens 3 e 4 deixaram dados **sintéticos** na pilha, que eu não apaguei (apa
 ## Falhas e riscos (nada escondido)
 1. **`LgpdRoutesTest > signup requires a valid birth date ...` falhou nesta noite.** Causa: o teste calcula "amanhã" com `LocalDate.now()` (fuso do PC, BRT, `LgpdRoutesTest.kt:78`), mas o servidor valida a data de nascimento pela data UTC (`AuthRoutes.kt:139`). Entre 21h e 23h59 BRT o "amanhã" do teste é o "hoje" do servidor, e a data não é rejeitada. Passou à tarde. [INFERÊNCIA forte; não confirmei trocando o relógio.] Correção provável de uma linha (`LocalDate.now(ZoneOffset.UTC)`), **não aplicada** (fora do escopo).
 2. **`infra/local/smoke.ps1` não rodava no PowerShell 5.1** (meu defeito): `"$What: esperado"` era lido como variável de drive. Corrigido para `"${What}:"` e a sintaxe dos quatro scripts conferida; a sessão que executou usou uma cópia corrigida e passou 7 de 7. A versão corrigida está nesta branch, mas **eu não reexecutei o script inteiro**.
-3. **Exposição pública que continua ligada (anterior a esta pilha).** O servidor antigo da 8080 (build V13) e o `scripts/tunnel.ps1` + container `mv-tunnel` seguem de pé há horas. O Gist aponta para `https://transcript-nails-shoe-years.trycloudflare.com`, que leva a esse servidor antigo, com captcha e integridade de mentira. Não é a pilha S-025 e eu não mexi, mas é o risco da S-015 e da D-029 acontecendo agora.
+3. **Exposição pública que continua ligada (anterior a esta pilha).** O servidor antigo da 8080 (build V13) e o `scripts/tunnel.ps1` + container `mv-tunnel` seguem de pé há horas. O Gist aponta para `<TUNEL>`, que leva a esse servidor antigo, com captcha e integridade de mentira. Não é a pilha S-025 e eu não mexi, mas é o risco da S-015 e da D-029 acontecendo agora.
 4. A pilha S-025 também sobe com captcha e integridade de mentira (`MALHAVIVA_DEV_*`), em `0.0.0.0:8081`: só LAN.
 5. O log da subida tem uma linha `ERROR` esperada do captcha de teste ("NoopCaptchaVerifier ativo") e um `WARN` de recuperação sem provedor de SMS/e-mail (fail-closed). Não são falhas.
 

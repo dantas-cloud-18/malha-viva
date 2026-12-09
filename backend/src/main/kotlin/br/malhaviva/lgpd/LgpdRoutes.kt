@@ -184,6 +184,8 @@ private suspend fun grantConsent(
                         call.problem(HttpStatusCode.Conflict, "Policy version mismatch", "policy_version_mismatch")
                     GrantResult.MarketingForbiddenForMinors ->
                         call.problem(HttpStatusCode.Forbidden, "Forbidden", "marketing_forbidden_for_minors")
+                    GrantResult.LocationForbiddenForMinors ->
+                        call.problem(HttpStatusCode.Forbidden, "Forbidden", "location_forbidden_for_minors")
                 }
             }
         }

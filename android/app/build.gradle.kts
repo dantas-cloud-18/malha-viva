@@ -41,6 +41,20 @@ fun signingValue(name: String): String? =
     providers.environmentVariable(name).orNull?.takeIf { it.isNotBlank() }
         ?: providers.gradleProperty(name).orNull?.takeIf { it.isNotBlank() }
 
+// Segredo do piloto (atestacao HMAC) e convite do cadastro (S-014/S-015): SO do ambiente ou de ~/.gradle, nunca no
+// repositorio. Entram no BuildConfig do APK; o segredo e extraivel do APK, por isso o servidor tambem limita tokens.
+fun buildSecret(name: String): String =
+    signingValue(name).orEmpty().trim().also {
+        check(Regex("""[A-Za-z0-9._~+/=-]*""").matches(it)) { "$name: use so letras, numeros e -_.~+/=" }
+    }
+
+val pilotBuild: Boolean = providers.gradleProperty("malhaviva.pilot").getOrElse("false").toBoolean()
+val pilotSecret: String = buildSecret("MALHAVIVA_PILOT_SECRET")
+val inviteCode: String = buildSecret("MALHAVIVA_INVITE_CODE")
+check(!(buildsRelease && pilotBuild) || pilotSecret.length >= 32) {
+    "build de piloto exige MALHAVIVA_PILOT_SECRET (>= 32 caracteres) no ambiente; o literal de teste foi aposentado"
+}
+
 val keystorePath = signingValue("MALHAVIVA_KEYSTORE_PATH")
 val keystorePassword = signingValue("MALHAVIVA_KEYSTORE_PASSWORD")
 val signKeyAlias = signingValue("MALHAVIVA_KEY_ALIAS")
@@ -119,6 +133,7 @@ android {
         // Cada envio ao Play exige versionCode maior: -Pmalhaviva.versionCode=N no CI.
         versionCode = providers.gradleProperty("malhaviva.versionCode").map { it.toInt() }.getOrElse(10)
         versionName = providers.gradleProperty("malhaviva.versionName").getOrElse("0.1.9")
+        buildConfigField("String", "INVITE_CODE", "\"$inviteCode\"")
     }
 
     signingConfigs {
@@ -142,13 +157,10 @@ android {
         release {
             buildConfigField("String", "API_BASE_URL", "\"$releaseApiBaseUrl\"")
             buildConfigField("String", "CONFIG_URL", "\"$configUrl\"")
-            // Piloto (-Pmalhaviva.pilot=true): sem Play Integrity, envia o token de teste que o servidor de piloto
-            // aceita com MALHAVIVA_DEV_INTEGRITY=true. Build de loja deixa false: nenhum lote sai sem atestacao real.
-            buildConfigField(
-                "boolean",
-                "PILOT_INTEGRITY",
-                providers.gradleProperty("malhaviva.pilot").getOrElse("false"),
-            )
+            // Piloto (-Pmalhaviva.pilot=true): sem Play Integrity, atesta com HMAC do segredo do piloto
+            // (MALHAVIVA_PILOT_SECRET no ambiente). Build de loja deixa false: nenhum lote sai sem atestacao real.
+            buildConfigField("boolean", "PILOT_INTEGRITY", pilotBuild.toString())
+            buildConfigField("String", "PILOT_SECRET", "\"${if (pilotBuild) pilotSecret else ""}\"")
             isDebuggable = false
             signingConfig = signingConfigs.findByName("release")
             isMinifyEnabled = true
