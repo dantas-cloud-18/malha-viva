@@ -50,3 +50,9 @@ Decisoes do Luciano (09/12/2026): roda no PC (VM depois), 03:30, alerta por e-ma
 ## Dumps `pre-purge*`
 
 Os scripts `scripts/pilot/purge-*.ps1` podem gerar `pre-purge*.dump` em `~/malhaviva-backups/purge-logs`. São dumps **completos** (com telemetria), sem manifesto e **fora da retenção automática**. Apague em até 24 horas e registre a remoção. O `run-daily.ps1` só ALERTA por e-mail quando houver algum com mais de 24 h; não apaga. Não os use como backup.
+
+## Decisões de agenda e retenção (S-025b, 2026-12-09)
+
+- Backup diário às 03:30; verificação `-CheckOnly` às 09:00.
+- Retenção no destino externo: 14 diários + 8 semanais. O `run-daily.ps1` hoje aplica só os 14 diários (`KeepDays`); a retenção semanal ainda precisa ser implementada.
+- Tarefa agendada ainda NÃO criada.
