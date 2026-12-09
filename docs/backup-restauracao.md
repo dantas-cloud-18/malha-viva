@@ -54,5 +54,5 @@ Os scripts `scripts/pilot/purge-*.ps1` podem gerar `pre-purge*.dump` em `~/malha
 ## Decisões de agenda e retenção (S-025b, 2026-12-09)
 
 - Backup diário às 03:30; verificação `-CheckOnly` às 09:00.
-- Retenção no destino externo: 14 diários + 8 semanais. O `run-daily.ps1` hoje aplica só os 14 diários (`KeepDays`); a retenção semanal ainda precisa ser implementada.
+- Retenção no destino externo: 14 diários + 8 semanais. O `run-daily.ps1` aplica `KeepDays` (14) e `KeepWeeks` (8): mantém todos os dos últimos 14 dias e o mais recente de cada semana (seg-dom) das últimas 8, no destino e na pasta local. Teste sintético: `scriptsackupetention-test.ps1` (sem Docker nem Drive). A lógica real contra o Drive ainda não foi exercitada.
 - Tarefa agendada ainda NÃO criada.

@@ -45,3 +45,29 @@ function Invoke-Native {
     & $exe @rest
     if ($LASTEXITCODE -ne 0) { throw "$exe falhou (codigo $LASTEXITCODE)" }
 }
+
+# Retencao diaria + semanal. Recebe nomes de arquivo (malhaviva-yyyyMMdd-HHmmss.*) e devolve os STEMS a apagar.
+# Mantem: todos dos ultimos KeepDays dias; e o mais recente de cada semana (seg-dom) das ultimas KeepWeeks semanas.
+# Nomes fora do padrao nunca sao apagados. O stem mais recente nunca e apagado.
+function Get-BkStemsToDelete([string[]]$Names, [datetime]$Now, [int]$KeepDays = 14, [int]$KeepWeeks = 8) {
+    $stems = @{}
+    foreach ($n in $Names) {
+        if ($n -match '^(malhaviva-(\d{8})-(\d{6}))\.') {
+            $stems[$Matches[1]] = [datetime]::ParseExact("$($Matches[2])$($Matches[3])", 'yyyyMMddHHmmss', $null)
+        }
+    }
+    if ($stems.Count -eq 0) { return @() }
+    $keep = @{}
+    $newest = ($stems.GetEnumerator() | Sort-Object Value -Descending | Select-Object -First 1).Key
+    $keep[$newest] = $true
+    $limitDay = $Now.AddDays(-$KeepDays)
+    $thisMonday = $Now.Date.AddDays(-(([int]$Now.DayOfWeek + 6) % 7))
+    $limitWeek = $thisMonday.AddDays(-7 * ($KeepWeeks - 1))
+    $weeks = @{}
+    foreach ($e in ($stems.GetEnumerator() | Sort-Object Value -Descending)) {
+        if ($e.Value -ge $limitDay) { $keep[$e.Key] = $true }
+        $monday = $e.Value.Date.AddDays(-(([int]$e.Value.DayOfWeek + 6) % 7))
+        if ($monday -ge $limitWeek -and -not $weeks.ContainsKey($monday)) { $weeks[$monday] = $e.Key; $keep[$e.Key] = $true }
+    }
+    @($stems.Keys | Where-Object { -not $keep.ContainsKey($_) } | Sort-Object)
+}

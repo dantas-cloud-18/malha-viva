@@ -20,6 +20,7 @@ param(
     [switch]$CheckOnly,
     [int]$MaxAgeHours = 26,
     [int]$KeepDays = 14,
+    [int]$KeepWeeks = 8,
     [switch]$NoHeartbeat,
     [string]$Config = $env:MV_BACKUP_CONFIG
 )
@@ -104,12 +105,18 @@ try {
         $h = (Get-FileHash -Algorithm SHA256 $enc).Hash.ToLower()
         Add-Content -Path $hashes -Value "$name|$h"
     }
-    # retencao no destino (mesmos KeepDays)
-    Invoke-Native rclone delete $dest --min-age "${KeepDays}d" --include 'malhaviva-*.age'
+    # retencao no destino: KeepDays diarios + KeepWeeks semanais (so apaga stems fora das duas regras)
+    $remoteNames = @(& rclone lsf $dest --include 'malhaviva-*.age')
+    if ($LASTEXITCODE -ne 0) { throw 'rclone lsf falhou ao listar o destino para a retencao.' }
+    $nowLocal = Get-Date
+    $delStems = @(Get-BkStemsToDelete $remoteNames $nowLocal $KeepDays $KeepWeeks)
+    foreach ($n in $remoteNames) { if ($n -match '^(malhaviva-\d{8}-\d{6})\.' -and $delStems -contains $Matches[1]) { Invoke-Native rclone deletefile "$dest/$n" } }
 
     # 6) sem arquivo em claro depois do envio; .age local segue a retencao
     $plain | ForEach-Object { Remove-Item -Force -ErrorAction SilentlyContinue $_ }
-    Get-ChildItem -Path $outDir -Filter 'malhaviva-*.age' | Where-Object { $_.LastWriteTime -lt (Get-Date).AddDays(-$KeepDays) } | Remove-Item -Force
+    $localAge = @(Get-ChildItem -Path $outDir -Filter 'malhaviva-*.age')
+    $localDel = @(Get-BkStemsToDelete @($localAge.Name) $nowLocal $KeepDays $KeepWeeks)
+    $localAge | Where-Object { $_.Name -match '^(malhaviva-\d{8}-\d{6})\.' -and $localDel -contains $Matches[1] } | Remove-Item -Force
 
     # 7) dumps pre-expurgo fora da retencao: so ALERTA (apagar e decisao do Luciano)
     $pp = Join-Path $outDir 'purge-logs'
