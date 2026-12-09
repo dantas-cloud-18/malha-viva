@@ -12,7 +12,7 @@ Responsável: Hefesto. Procedimento: `docs/runbook.md`.
 | `gradlew.bat test` | BUILD SUCCESSFUL (2 min 7 s) |
 | Servidor (`gradlew.bat run`) | Subiu em 3,8 s, 13 migrações Flyway aplicadas (v13) |
 | `GET /v1/health` em 127.0.0.1:8080 | 200 `{"status":"ok"}` |
-| `GET /v1/health` em 192.168.0.208:8080 (IP da LAN, do próprio PC) | 200 `{"status":"ok"}` |
+| `GET /v1/health` em <IP_LAN>:8080 (IP da LAN, do próprio PC) | 200 `{"status":"ok"}` |
 | Escuta em todas as interfaces | Sim (`::`:8080, java) |
 | 2º computador | **PENDENTE**: precisa da regra de firewall (admin) e do teste manual |
 
@@ -24,14 +24,14 @@ Responsável: Hefesto. Procedimento: `docs/runbook.md`.
 - [PENDENTE] `.env.example`: a permissão da sessão bloqueia ler/escrever `.env*`. O modelo de variáveis está em `docs/runbook.md`, seção 3.
 - [PENDENTE] Contagem exata de testes não registrada (leitura de `build/test-results` bloqueada); só o status do Gradle.
 
-## APK 0.1.8 e túnel (teste das 17h, celular do Vinicius, 4G)
+## APK 0.1.8 e túnel (teste das 17h, celular do <TESTADOR>, 4G)
 
 ### Túnel
 - [FATO] `oracle-tunnel-1` é túnel rápido (`tunnel --url http://backend:8080`), sem domínio fixo nem rota configurável. Por isso foi usado `scripts/tunnel.ps1`.
 - [FATO] O script sobe o cloudflared (local ou pela imagem Docker `cloudflare/cloudflared:2025.11.1`, apontando para `host.docker.internal:8080`), extrai a URL `*.trycloudflare.com`, valida `GET {url}/v1/health` = 200 e publica `{"baseUrl","updatedAt"}` no Gist público (`GH_TOKEN` só em variável de ambiente). Se o túnel cair ou o health falhar 3 vezes seguidas, reinicia e republica, em loop.
-- [FATO] Gist: https://gist.github.com/dantas-cloud-18/b204155adf4433c663783be8396100d0
-- [FATO] CONFIG_URL (sempre a versão mais recente): `https://gist.githubusercontent.com/dantas-cloud-18/b204155adf4433c663783be8396100d0/raw/config.json`
-- [FATO] Validação: túnel derrubado de propósito às 15:37:24 (local); o script reiniciou, validou o health e atualizou o Gist com a nova URL em cerca de 23 s (de `regard-indexed-showing-employ` para `transcript-nails-shoe-years`). O raw do Gist já devolvia a nova URL.
+- [FATO] Gist: <GIST>
+- [FATO] CONFIG_URL (sempre a versão mais recente): `<GIST>`
+- [FATO] Validação: túnel derrubado de propósito às 15:37:24 (local); o script reiniciou, validou o health e atualizou o Gist com a nova URL em cerca de 23 s (de `<TUNEL>` para `<TUNEL>`). O raw do Gist já devolvia a nova URL.
 - [FATO] Bug achado e corrigido na validação: no PowerShell 5.1 o stderr do `docker inspect` encerrava o loop quando o container sumia. As chamadas ao Docker agora passam por `cmd /c`.
 
 ### App (descoberta dinâmica)

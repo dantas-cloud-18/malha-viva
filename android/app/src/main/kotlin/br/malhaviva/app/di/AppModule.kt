@@ -79,7 +79,7 @@ object AppModule {
     fun authApi(
         baseUrl: ApiBaseUrlStore,
         transport: HttpTransport,
-    ): AuthApi = AuthApi(baseUrl::current, transport)
+    ): AuthApi = AuthApi(baseUrl::current, transport, BuildConfig.INVITE_CODE)
 
     @Provides
     @Singleton

@@ -213,7 +213,7 @@ class LgpdRoutesTest : PostgresIntegrationTest() {
         }
 
     @Test
-    fun `teenagers get protective defaults and cannot consent to marketing`() =
+    fun `teenagers get protective defaults and cannot consent to marketing nor location`() =
         authApp(LgpdEnv(ds).components) {
             assertEquals(HttpStatusCode.Created, signup("@teen_002", TEEN_BIRTH).status)
             val token = login("@teen_002")
@@ -221,13 +221,14 @@ class LgpdRoutesTest : PostgresIntegrationTest() {
                 send(HttpMethod.Put, "/me/consents/marketing", token, """{"policy_version":"$TEST_POLICY"}""")
             assertEquals(HttpStatusCode.Forbidden, marketing.status)
             assertEquals("marketing_forbidden_for_minors", marketing.json().text("detail"))
-            assertEquals(
-                HttpStatusCode.OK,
-                send(HttpMethod.Put, "/me/consents/location", token, """{"policy_version":"$TEST_POLICY"}""").status,
-            )
+            // S-014: o servidor tambem barra localizacao de menor (antes so o app barrava)
+            val location =
+                send(HttpMethod.Put, "/me/consents/location", token, """{"policy_version":"$TEST_POLICY"}""")
+            assertEquals(HttpStatusCode.Forbidden, location.status)
+            assertEquals("location_forbidden_for_minors", location.json().text("detail"))
             val states = httpGet("/me/consents", token).json().getValue("consents").jsonArray
             assertEquals(
-                listOf(true, false),
+                listOf(false, false),
                 states.map {
                     it.jsonObject
                         .getValue("granted")

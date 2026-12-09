@@ -5,6 +5,7 @@ import br.malhaviva.auth.CaptchaVerifier
 import br.malhaviva.auth.PasswordHasher
 import br.malhaviva.auth.PasswordPolicy
 import br.malhaviva.auth.SessionService
+import br.malhaviva.platform.isLocalBind
 import kotlinx.coroutines.CoroutineExceptionHandler
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -32,6 +33,8 @@ private const val EMAIL_SIGNUP_CEILING_ENV = "MALHAVIVA_EMAIL_SIGNUP_CEILING"
 object RecoveryConfig {
     fun senderFromEnv(env: (String) -> String?): MessageSender {
         val show = env(SHOW_OTP_ENV) == "true"
+        // OTP no log num servidor exposto vaza codigos de terceiros: a subida falha (fail-closed)
+        check(!show || isLocalBind(env)) { "$SHOW_OTP_ENV=true so e permitido com o servidor em 127.0.0.1" }
         return if (show || env(SENDER_ENV) == "log") {
             if (show) log.warn("$SHOW_OTP_ENV ligado: OTPs aparecem no log. Somente desenvolvimento")
             LoggingMessageSender(show)

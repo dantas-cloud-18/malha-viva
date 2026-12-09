@@ -1,11 +1,22 @@
 # Estado do trabalho
 
+## Atualização 2026-12-09 (Etapa 8, segurança S-014/S-015, branch `seg-s014`)
+- [FEITO] Integridade do piloto: `PilotIntegrityVerifier` (HMAC-SHA256 do segredo `MALHAVIVA_PILOT_SECRET`, carimbo de ±5 min, nonce de uso único). O literal `dev-integrity` só vale com o serviço preso a 127.0.0.1 (`MALHAVIVA_BIND`/`HOST`); no servidor exposto é recusado. O release de piloto atesta com o segredo injetado no build pelo ambiente (nunca no repositório).
+- [FEITO] Tokens: teto de 3 tokens emitidos por IP a cada 6 h (tentativa recusada não gasta); 1 token = 1 trem por vez (o id sai do outro sentido ao entrar num novo). `MALHAVIVA_TRAIN_MIN_CONTRIBUTORS` não foi alterado (decisão 3).
+- [FEITO] Cadastro: `invite_code` comparado em tempo constante com `MALHAVIVA_INVITE_CODE` (403 `invite_required`) e teto diário global (`MALHAVIVA_SIGNUP_DAILY_CEILING`, padrão 50, 429). O app manda o convite injetado no build.
+- [FEITO] LGPD: o servidor recusa consentimento de `location` para menor de 18 (403 `location_forbidden_for_minors`).
+- [FEITO] `MALHAVIVA_DEV_SHOW_OTP=true` derruba a subida fora de 127.0.0.1; `infra/local` publica em 127.0.0.1 por padrão (`up.ps1 -Lan` para abrir).
+- [FEITO] Docs públicos sem endereço de túnel, ID do Gist, IP da LAN e nome do testador (marcadores `<TUNEL>`, `<GIST>`, `<IP_LAN>`, `<TESTADOR>`). Os scripts do Gist leem o ID de `MALHAVIVA_GIST_ID`. O histórico do git continua com os valores antigos: por isso a rotação é obrigatória.
+- [JÁ ESTAVA NA MAIN] Teto de corpo no check-in e limite de tentativas do OTP parental (PR 18); o código parental só é gerado se o envio for permitido.
+- [PENDENTE, USUÁRIO] Gerar segredo do piloto e convite localmente e pôr no `.env` do servidor; trocar o token do Gist (escopo só `gist`) e o túnel; instalar o APK novo no celular do testador (o APK antigo deixa de enviar posição); conferir que `MALHAVIVA_DEV_SHOW_OTP` não está ligado.
+- [LIMITE] `MALHAVIVA_DEV_CAPTCHA` continua necessário para o servidor subir (não há CAPTCHA real); o convite cobre o cadastro até o Turnstile na publicação.
+
 ## Atualização 2026-12-01 (Atena)
 - [FATO] Repo oficial: `C:\dev\malha-viva`, privado, remoto `dantas-cloud-18/malha-viva`. `C:\Projetos\malha-viva` está arquivado: não usar.
 - [FATO] Branch `feat/mapa-3d-motion`, HEAD `38eab29` no início desta consolidação, árvore limpa e em sincronia com `origin`.
 - [FATO] Criados `docs/decisoes.md` (D-001 a D-027) e `docs/sprint.md` (S-001 a S-016, todos PROPOSTO exceto S-016) a partir de `docs/dossies/2026-12-01-atena-consolidacao.md`.
 - [DECIDIDO 2026-12-01] D-026: Oracle Always Free (ARM) + Cloudflare Tunnel, 100% Docker, backup diário do Postgres obrigatório, revisar com tráfego real ou receita. D-027: agentes mantêm o trailer Co-Authored-By; commits manuais sem trailer.
-- [BLOQUEIO EXTERNO] `docs/trecho.md` (lista de estações Realengo ↔ Santa Cruz) depende do Vinicius. `docs/testes/` recebe o primeiro registro hoje, depois do teste do Hefesto (S-016).
+- [BLOQUEIO EXTERNO] `docs/trecho.md` (lista de estações Realengo ↔ Santa Cruz) depende do <TESTADOR>. `docs/testes/` recebe o primeiro registro hoje, depois do teste do Hefesto (S-016).
 - Sprint: S-001 FEITO (evidência: D-026, commit `ca3274b`). S-017 (backup diário do Postgres) e S-018 (deploy 100% Docker) criadas como PROPOSTO, responsável Hefesto, ligadas a D-026. S-002 (VM Oracle ARM) pendente e não bloqueia o teste local de hoje.
 - Meta do dia (APROVADO, Hefesto): S-016, primeiro teste do servidor hoje, local + 2º computador. Faltam registros de campo e `docs/trecho.md` (ver bloqueio externo acima).
 - [FATO] S-017 (Hefesto, branch `feat/s-017-observabilidade`, a partir da tag `v0.1.8`, `0bec954`): .1 log em `POST /v1/telemetry/*` (`token_ref`, sem coordenadas nem token); .2 auditoria de refresh em `session_audit` (V14 aditiva, sem IP e sem token; o app envia só o cabeçalho `X-Auth-Reason: restore` e o `device_id` vem do servidor; resultado OK, UNKNOWN, EXPIRED, REVOKED, REUSE ou FAIL reservado; retenção de 30 dias, D-028); .3 diagnóstico no diálogo Servidor (0.1.9, versionCode 10); .4 docs (o release TEM o menu Servidor oculto). Fora: .5, .6 e `TrackingTest` (S-018), que já falha na própria tag `v0.1.8` (4 testes).
@@ -34,7 +45,7 @@ Atualizado em 2026-11-26. Branch `feat/mapa-3d-motion` (a partir de `feat/fase-1
 ## Pendências
 - No trecho denso, o mapa ainda fica abaixo de 60 fps (22 a 30) mesmo no modo leve. Os próximos suspeitos são os rótulos e POIs do estilo e a câmera em movimento contínuo.
 - Ainda falta medir no celular real o atraso da câmera ao girar e o tamanho do APK release por ABI.
-- O celular de teste está com a build atual, apontando para 192.168.0.208.
+- O celular de teste está com a build atual, apontando para <IP_LAN>.
 - O chip "Visão geral" fica sem fundo por cima do nome da estação; resolver na repaginação.
 - Fonte e licença do modelo glTF real (etapa 4): [A PREENCHER]. O modelo atual é `assets/models/vagao_provisorio.glb`, gerado por script.
 - Outros [A PREENCHER]: papel de Expo, Instant e Nhost, logo v05 final, macOS para o iOS, planilha e Supabase (P2).
@@ -53,3 +64,10 @@ Os scripts de apoio estão em `C:\dev\mv-ferramentas-locais\`:
 No app, o mapa precisa estar em "Para Central" para mostrar o trem simulado. O container do banco está parado, não removido. `backend-local.ps1` agora atualiza a senha do banco a cada execução, porque o volume guarda a senha da primeira criação.
 
 Para testar num celular real (Android 8.1), o `adb reverse` não funciona pelo Wi-Fi. A saída é a URL da LAN: `-Pmalhaviva.apiBaseUrl=http://<IP do PC>:8080`, mais uma linha temporária com esse IP em `app/src/debug/res/xml/network_security_config.xml`, que precisa ser desfeita depois do build. O GPS simulado roda no emulador (`ANDROID_SERIAL=emulator-5554`), e o celular só exibe o trem que vem do servidor. Scripts novos: `build-celular.ps1` (build pela LAN, desfaz a edição de rede e instala), `fps-mapa.ps1` (fps pelo SurfaceFlinger) e `ab-mapa.ps1` (compara as chaves `debug.mv.*`).
+
+## Atualização 2026-12-09 (S-025b, backup diário)
+- [FATO] Entregue: backup diário cifrado (age) com cópia externa (rclone), alerta e retenção 14 diários + 8 semanais (`scripts/backup/`, `docs/backup-restauracao.md`). Teste com dados sintéticos OK (dump, cifra, envio, hashes, falha simulada, retenção).
+- [PENDENTE] Restauração real a partir da cópia externa com a chave privada (`restore-offsite-test.ps1 -Mode Full`) e reaplicar exclusões LGPD no cenário real.
+- [PENDENTE] Teste do e-mail de alerta com SMTP real (hoje só o `alerts.log` foi verificado).
+- [PENDENTE] Configurar o destino do Google Drive no rclone e o arquivo de configuração fora do repo (modelo local, sem segredos).
+- [PENDENTE] Criar a tarefa agendada 03:30 (backup) e 09:00 (verificação) no PC; depois migrar para a VM.

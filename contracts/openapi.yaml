@@ -91,6 +91,10 @@ paths:
         caracteres, Unicode NFKC, sem regras de composição; recusa senhas vazadas e fracas).
         Corpo JSON de até 8 KiB (413 acima disso).
 
+        Piloto fechado: com `MALHAVIVA_INVITE_CODE` no servidor, `invite_code` é obrigatório e comparado em tempo
+        constante (403 `invite_required`); há também teto diário global de cadastros
+        (`MALHAVIVA_SIGNUP_DAILY_CEILING`, padrão 50; acima dele 429).
+
         Portão de idade (Fase 5, LGPD art. 14 e ECA Digital, Lei 15.211/2025; proposta autodeclarada):
         `birth_date` é obrigatório (400 `birth_date_required` / `invalid_birth_date`); o servidor deriva a faixa
         `under_12`, `teen_12_17` ou `adult` e descarta a data. Menor de 12: exige `guardian` (400
@@ -112,7 +116,9 @@ paths:
               schema: { $ref: "#/components/schemas/Account" }
         "400": { $ref: "#/components/responses/Problem" }
         "403":
-          description: CAPTCHA ausente ou inválido num cadastro com telefone ou e-mail (`captcha_required`).
+          description: >
+            Convite ausente ou errado (`invite_required`) ou CAPTCHA ausente ou inválido num cadastro com
+            telefone ou e-mail (`captcha_required`).
           content:
             application/problem+json:
               schema: { $ref: "#/components/schemas/Problem" }
@@ -634,7 +640,9 @@ paths:
       security: []
       description: >
         Emite token anônimo curto para uma viagem, só para cliente atestado
-        (Play Integrity ou App Attest). Não aceita nem grava token de conta.
+        (Play Integrity ou App Attest; no piloto, `pilot1.<segundos>.<nonce>.<hmac>` com o segredo do piloto,
+        válido 5 minutos e uma única vez). Não aceita nem grava token de conta. Teto de 3 tokens emitidos por IP a
+        cada 6 horas (429 com `Retry-After`). Um token alimenta um único trem por vez.
       requestBody:
         required: true
         content:
@@ -1011,7 +1019,8 @@ paths:
         ou, durante uma transição, uma das versões anteriores que o servidor aceita
         (`MALHAVIVA_POLICY_VERSIONS_ACCEPTED`); a versão gravada é a que o cliente enviou. Qualquer outra
         responde 409 `policy_version_mismatch` (o app mostrou texto antigo). `marketing` é consentimento separado e
-        é proibido para menores de 18 anos (403 `marketing_forbidden_for_minors`). Sem perfilamento de
+        é proibido para menores de 18 anos (403 `marketing_forbidden_for_minors`). `location` também é proibido
+        para menores de 18 anos no piloto (403 `location_forbidden_for_minors`). Sem perfilamento de
         adolescentes: nenhuma finalidade os inclui.
       security:
         - bearerAuth: []
@@ -1248,6 +1257,7 @@ components:
         phone: { type: string, pattern: "^\\+[1-9][0-9]{7,14}$", description: E.164. }
         email: { type: string, format: email, maxLength: 254 }
         captcha_token: { type: string, description: Exigido quando há telefone ou e-mail (o cadastro envia mensagem). }
+        invite_code: { type: string, maxLength: 128, description: "Convite do piloto; exigido quando o servidor tem `MALHAVIVA_INVITE_CODE` (403 `invite_required`)." }
     DeviceLabel:
       type: string
       maxLength: 64

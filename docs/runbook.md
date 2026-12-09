@@ -63,7 +63,7 @@ cd backend
 ```
 
 ## 7. Acessar de um 2º computador na mesma rede
-1. No PC servidor, descubra o IP: `ipconfig` (IPv4 do Wi-Fi/Ethernet; em 2026-12-01 era 192.168.0.208).
+1. No PC servidor, descubra o IP: `ipconfig` (IPv4 do Wi-Fi/Ethernet; em 2026-12-01 era <IP_LAN>).
 2. Libere a porta no firewall (PowerShell **como administrador**). Limitado à sub-rede local:
 ```powershell
 New-NetFirewallRule -DisplayName "Malha Viva backend 8080" -Direction Inbound -Protocol TCP -LocalPort 8080 -Action Allow -RemoteAddress LocalSubnet -Profile Any

@@ -8,7 +8,7 @@ Dados 100% coletados por nós. Nenhuma fonte de empresa.
 ## Equipe
 
 * Luciano: único usuário do Claude. Coordena e aprova todas as decisões.
-* Vinicius: único testador de campo. Não usa o Claude. Registros chegam pelo Luciano.
+* <TESTADOR>: único testador de campo. Não usa o Claude. Registros chegam pelo Luciano.
 
 ## Agentes (1 papel por thread, declarado na 1ª linha: "PAPEL: NOME")
 
@@ -43,6 +43,6 @@ Dados 100% coletados por nós. Nenhuma fonte de empresa.
 3. Nada é implementado sem status APROVADO em docs/sprint.md.
 4. Decisões ficam em docs/decisoes.md. Não reabrir sem fato novo.
 5. Respostas curtas, em português, sem repetir este contexto.
-6. LGPD: localização do Vinicius é dado pessoal. Mínimo necessário, anonimizar.
+6. LGPD: localização do <TESTADOR> é dado pessoal. Mínimo necessário, anonimizar.
 7. Toda thread termina com o bloco CONTRIBUIÇÃO (modelo em docs/dossies/\_contribuicao.md).
 
