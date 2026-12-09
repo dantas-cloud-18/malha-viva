@@ -18,7 +18,10 @@ import org.maplibre.geojson.LineString
 import org.maplibre.geojson.Point
 
 // Demais ramais (so malha): cor APAGADA de cada ramal (RamalPalettes), abaixo da linha rastreada; o mapa e claro.
-private const val WHITE = "#FFFFFF"
+internal const val STATION_FILL = "#FFFFFF"
+private const val BRANCH_STATIONS_SRC = "mv-branch-stations"
+private const val BRANCH_STATIONS_LAYER = "mv-branch-stations"
+private const val BRANCH_NAMES_LAYER = "mv-branch-station-names"
 private const val BRANCH_WIDTH = 2.5f
 private const val BRANCH_WIDTH_SELECTED = 5f
 private const val SRC_LINE = "mv-line"
@@ -26,10 +29,13 @@ private const val LINE_CASING = "mv-line-casing"
 private const val FIT_PADDING_PX = 64
 private const val TRACKED_CASING_WIDTH = 9f
 private const val TRACKED_LINE_WIDTH = 4f
-private const val BRANCH_STATION_RADIUS = 3f
+private const val BRANCH_STATION_RADIUS = 3.5f
+private const val STATION_STROKE_WIDTH = 1.5f
 private const val BRANCH_LABEL_MIN_ZOOM = 14f
 private const val TEXT_SIZE = 12f
 private const val LABEL_OFFSET_EM = 1.2f
+internal const val STATION_STROKE = RamalPalettes.DARK_MAP
+internal const val STATION_TEXT = RamalPalettes.DARK_MAP
 private val LABEL_FONT = arrayOf("Noto Sans Regular")
 
 /** Linha rastreada: neon so rende sobre fundo escuro e o mapa e claro, entao leva um contorno #03221C por baixo. */
@@ -50,15 +56,6 @@ internal fun addTrackedLine(style: Style) {
 
 /** O ramal selecionado e o rastreado: so nele ha trens para mostrar. */
 internal fun trackedActive(selected: String): Boolean = selected == RamalPalettes.TRACKED_CORRIDOR
-
-/**
- * Estacoes e nomes dos demais ramais so aparecem no ramal selecionado: menos camadas desenhadas por quadro no
- * pan e no zoom (aparelhos antigos). A linha de cada ramal continua sempre visivel, com cor fixa por camada.
- */
-internal fun branchDetailVisible(
-    group: String,
-    selected: String,
-): Boolean = group == selected
 
 /** Vagoes extrudados do mapa: so no ramal rastreado e quando nao ha overlay 3D ([extrudedCars]). */
 internal fun carsLayerVisible(
@@ -83,11 +80,6 @@ internal fun applySelection(
     // com o overlay 3D a extrusao fica sempre escondida; sem ele, acompanha o ramal rastreado
     val carsShown = if (carsLayerVisible(selected, extrudedCars)) Property.VISIBLE else Property.NONE
     style.getLayer(CARS_LAYER)?.setProperties(PropertyFactory.visibility(carsShown))
-    branchGroups().forEach { g ->
-        val detail = if (branchDetailVisible(g, selected)) Property.VISIBLE else Property.NONE
-        style.getLayer(stationsId(g))?.setProperties(PropertyFactory.visibility(detail))
-        style.getLayer(namesId(g))?.setProperties(PropertyFactory.visibility(detail))
-    }
     style.getLayer("mv-line")?.setProperties(PropertyFactory.lineColor(if (active) palette.neon else palette.muted))
     style.getLayer("mv-stations")?.setProperties(
         PropertyFactory.circleStrokeColor(if (active) palette.neon else palette.muted),
@@ -111,15 +103,17 @@ private fun lngLat(p: LatLon): Point = Point.fromLngLat(p.lon, p.lat)
 
 /**
  * Fontes vazias e camadas dos demais ramais; ficam por baixo da linha rastreada (adicionadas antes dela).
- * Uma fonte e uma camada por ramal, cada uma com cor e largura FIXAS: aparelhos antigos (Android 8.1) nao pintavam
- * quando a cor vinha de uma expressao por feicao (Expression.get), mesmo com toColor.
+ * Uma fonte e uma camada de LINHA por ramal, cada uma com cor e largura FIXAS: aparelhos antigos (Android 8.1) nao
+ * pintavam quando a cor vinha de uma expressao por feicao (Expression.get). Estacoes e nomes dividem UMA fonte e DUAS
+ * camadas (circulo e simbolo), sem cor por ramal, e so carregam as estacoes do ramal selecionado: menos camadas por
+ * quadro no pan e no zoom.
  */
 internal fun addBranchLayers(style: Style) {
     val groups = branchGroups()
     groups.forEach { g ->
         style.addSource(GeoJsonSource(linesId(g), FeatureCollection.fromFeatures(emptyList())))
-        style.addSource(GeoJsonSource(stationsId(g), FeatureCollection.fromFeatures(emptyList())))
     }
+    style.addSource(GeoJsonSource(BRANCH_STATIONS_SRC, FeatureCollection.fromFeatures(emptyList())))
     groups.forEach { g ->
         style.addLayer(
             LineLayer(linesId(g), linesId(g)).withProperties(
@@ -128,35 +122,32 @@ internal fun addBranchLayers(style: Style) {
             ),
         )
     }
-    groups.forEach { g ->
-        style.addLayer(
-            CircleLayer(stationsId(g), stationsId(g)).withProperties(
-                PropertyFactory.circleRadius(BRANCH_STATION_RADIUS),
-                PropertyFactory.circleColor(WHITE),
-                PropertyFactory.circleStrokeColor(groupColor(g)),
-                PropertyFactory.circleStrokeWidth(1f),
-            ),
-        )
-    }
-    groups.forEach { g ->
-        style.addLayer(
-            SymbolLayer(namesId(g), stationsId(g))
-                .withProperties(
-                    PropertyFactory.textField(Expression.get("name")),
-                    PropertyFactory.textFont(LABEL_FONT),
-                    PropertyFactory.textSize(TEXT_SIZE),
-                    PropertyFactory.textColor(groupColor(g)),
-                    PropertyFactory.textOffset(arrayOf(0f, LABEL_OFFSET_EM)),
-                    PropertyFactory.textHaloColor(WHITE),
-                    PropertyFactory.textHaloWidth(1f),
-                ).also { it.minZoom = BRANCH_LABEL_MIN_ZOOM },
-        )
-    }
+    style.addLayer(
+        CircleLayer(BRANCH_STATIONS_LAYER, BRANCH_STATIONS_SRC).withProperties(
+            PropertyFactory.circleRadius(BRANCH_STATION_RADIUS),
+            PropertyFactory.circleColor(STATION_FILL),
+            PropertyFactory.circleStrokeColor(STATION_STROKE),
+            PropertyFactory.circleStrokeWidth(STATION_STROKE_WIDTH),
+        ),
+    )
+    style.addLayer(
+        SymbolLayer(BRANCH_NAMES_LAYER, BRANCH_STATIONS_SRC)
+            .withProperties(
+                PropertyFactory.textField(Expression.get("name")),
+                PropertyFactory.textFont(LABEL_FONT),
+                PropertyFactory.textSize(TEXT_SIZE),
+                PropertyFactory.textColor(STATION_TEXT),
+                PropertyFactory.textOffset(arrayOf(0f, LABEL_OFFSET_EM)),
+                PropertyFactory.textHaloColor(STATION_FILL),
+                PropertyFactory.textHaloWidth(1f),
+            ).also { it.minZoom = BRANCH_LABEL_MIN_ZOOM },
+    )
 }
 
 /**
- * Preenche as fontes dos demais ramais, cada um na sua cor apagada. O ramal [selected] ganha traco mais grosso.
- * Estacoes ja desenhadas pela linha rastreada ([skip]) nao repetem.
+ * Preenche as fontes: uma de linhas por ramal (cor apagada fixa; o ramal [selected] ganha traco mais grosso) e a fonte
+ * unica de estacoes, so com as do ramal [selected]. Estacoes ja desenhadas pela linha rastreada ([skip]) nao repetem.
+ * Roda uma vez por troca de selecao ou de dados, nunca por quadro.
  */
 internal fun drawBranches(
     style: Style,
@@ -165,23 +156,29 @@ internal fun drawBranches(
     selected: String = RamalPalettes.TRACKED_CORRIDOR,
 ) {
     val linesByGroup = branches.groupBy { groupOf(it.corridor) }
-    val marksByGroup = branchStationMarks(branches, skip).groupBy { groupOf(it.corridor) }
     branchGroups().forEach { g ->
         val lines =
             linesByGroup[g].orEmpty().flatMap { b ->
                 b.paths.map { path -> Feature.fromGeometry(LineString.fromLngLats(path.map(::lngLat))) }
             }
-        val stations =
-            marksByGroup[g].orEmpty().map { mark ->
-                Feature.fromGeometry(lngLat(mark.station.at)).also { it.addStringProperty("name", mark.station.name) }
-            }
         style.getSourceAs<GeoJsonSource>(linesId(g))?.setGeoJson(FeatureCollection.fromFeatures(lines))
-        style.getSourceAs<GeoJsonSource>(stationsId(g))?.setGeoJson(FeatureCollection.fromFeatures(stations))
         style
             .getLayer(linesId(g))
             ?.setProperties(PropertyFactory.lineWidth(if (g == selected) BRANCH_WIDTH_SELECTED else BRANCH_WIDTH))
     }
+    val stations =
+        selectedStationMarks(branches, skip, selected).map { mark ->
+            Feature.fromGeometry(lngLat(mark.station.at)).also { it.addStringProperty("name", mark.station.name) }
+        }
+    style.getSourceAs<GeoJsonSource>(BRANCH_STATIONS_SRC)?.setGeoJson(FeatureCollection.fromFeatures(stations))
 }
+
+/** Marcadores de estacao a mostrar: so os do ramal selecionado (visao geral e ramal rastreado ficam sem nenhum). */
+internal fun selectedStationMarks(
+    branches: List<BranchLine>,
+    skip: Set<String>,
+    selected: String,
+): List<BranchMark> = branchStationMarks(branches, skip).filter { it.corridor == selected }
 
 /** Estacao fisica a desenhar e o ramal dono do marcador (define a cor). */
 internal data class BranchMark(

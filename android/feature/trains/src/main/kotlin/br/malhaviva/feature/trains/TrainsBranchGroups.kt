@@ -12,7 +12,3 @@ internal fun groupColor(group: String): String =
     if (group == FALLBACK_GROUP) RamalPalettes.FALLBACK_MUTED else RamalPalettes.lineColor(group)
 
 internal fun linesId(group: String) = "mv-branch-lines-$group"
-
-internal fun stationsId(group: String) = "mv-branch-stations-$group"
-
-internal fun namesId(group: String) = "mv-branch-station-names-$group"

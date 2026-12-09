@@ -22,7 +22,7 @@ class BranchGroupsTest {
 
     @Test
     fun layerIdsAreDistinctPerGroup() {
-        val ids = branchGroups().flatMap { listOf(linesId(it), stationsId(it), namesId(it)) }
+        val ids = branchGroups().flatMap { listOf(linesId(it)) }
         assertEquals(ids.size, ids.toSet().size)
     }
 }

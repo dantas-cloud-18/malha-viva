@@ -65,17 +65,38 @@ class TrainsSelectionVisibilityTest {
         assertFalse(trackedActive("RAMAL_JAPERI"))
     }
 
+    private val at = LatLon(0.0, 0.0)
+    private val japeri =
+        BranchLine(
+            "RAMAL_JAPERI",
+            emptyList(),
+            listOf(BranchStation("deodoro", "Deodoro", at), BranchStation("japeri", "Japeri", at)),
+        )
+    private val paracambi =
+        BranchLine("RAMAL_PARACAMBI", emptyList(), listOf(BranchStation("paracambi", "Paracambi", at)))
+
     @Test
     fun `stations and names show only for the selected ramal`() {
-        assertTrue(branchDetailVisible("RAMAL_JAPERI", "RAMAL_JAPERI"))
-        assertFalse(branchDetailVisible("RAMAL_DEODORO", "RAMAL_JAPERI"))
-        assertFalse(branchDetailVisible(RamalPalettes.TRACKED_CORRIDOR, "RAMAL_JAPERI"))
+        val marks = selectedStationMarks(listOf(japeri, paracambi), emptySet(), "RAMAL_JAPERI")
+        assertEquals(listOf("deodoro", "japeri"), marks.map { it.station.id })
+        val other = selectedStationMarks(listOf(japeri, paracambi), emptySet(), "RAMAL_PARACAMBI")
+        assertEquals(listOf("paracambi"), other.map { it.station.id })
     }
 
     @Test
-    fun `exactly one group shows its stations and names for each selected ramal`() {
-        branchGroups().filter { it != FALLBACK_GROUP }.forEach { selected ->
-            assertEquals(1, branchGroups().count { branchDetailVisible(it, selected) })
-        }
+    fun `overview and the tracked ramal show no branch stations`() {
+        val skip = setOf("deodoro", "japeri", "paracambi")
+        assertTrue(selectedStationMarks(listOf(japeri, paracambi), skip, RamalPalettes.TRACKED_CORRIDOR).isEmpty())
+        assertTrue(
+            selectedStationMarks(listOf(japeri, paracambi), emptySet(), RamalPalettes.TRACKED_CORRIDOR).isEmpty(),
+        )
+        assertTrue(selectedStationMarks(listOf(japeri), skip, "RAMAL_JAPERI").isEmpty())
+    }
+
+    @Test
+    fun `station circle and name keep at least 3 to 1 contrast on the light map`() {
+        assertTrue(contrastRatio(STATION_STROKE, RamalPalettes.LIGHT_MAP) >= RamalPalettes.MIN_CONTRAST)
+        assertTrue(contrastRatio(STATION_STROKE, STATION_FILL) >= RamalPalettes.MIN_CONTRAST)
+        assertTrue(contrastRatio(STATION_TEXT, STATION_FILL) >= RamalPalettes.MIN_CONTRAST)
     }
 }
