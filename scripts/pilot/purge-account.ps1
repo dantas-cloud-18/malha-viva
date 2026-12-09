@@ -11,7 +11,7 @@
 # papel diferente de 'user'; -Execute exige -ConfirmHandle igual ao handle; SEM dump previo por padrao (o termo promete
 # apagar; use -WithDump so se precisar, e apague o dump em ate 24 h, registrando); uma transacao unica; log so com
 # contagens e o handle mascarado (nunca o handle inteiro, senha ou token).
-# E o PLANO B: o caminho normal e o Vinicius excluir a conta no app (Conta/Privacidade > Excluir conta).
+# E o PLANO B: o caminho normal e o <TESTADOR> excluir a conta no app (Conta/Privacidade > Excluir conta).
 param(
     [Parameter(Mandatory)][string]$Handle,
     [Parameter(Mandatory)][string]$CreatedAfter,

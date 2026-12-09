@@ -35,4 +35,6 @@ class AuthComponents(
     val lgpd: LgpdComponents? = null,
     /** Genero opcional em stand-by (MALHAVIVA_GENDER_ENABLED); desligado ignora no cadastro e recusa no PATCH. */
     val genderEnabled: Boolean = false,
+    /** Convite do piloto e teto diario de cadastros (MALHAVIVA_INVITE_CODE, MALHAVIVA_SIGNUP_DAILY_CEILING). */
+    val signupGate: SignupGate = SignupGate.OPEN,
 )

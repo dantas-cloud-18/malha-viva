@@ -39,13 +39,18 @@ services:
       MALHAVIVA_PEPPER: ${MALHAVIVA_PEPPER}
       MALHAVIVA_JWT_SECRET: ${MALHAVIVA_JWT_SECRET}
       MALHAVIVA_OTP_KEY: ${MALHAVIVA_OTP_KEY}
-      # SO PARA TESTE TECNICO NA LAN: captcha e integridade de mentira. Nunca expor esta pilha na internet.
+      # SO PARA TESTE TECNICO: captcha e integridade de mentira. Nunca expor esta pilha na internet.
+      # O literal de integridade so vale com a porta publicada em 127.0.0.1 (MALHAVIVA_BIND); na LAN (up.ps1 -Lan)
+      # o app precisa do segredo do piloto (MALHAVIVA_PILOT_SECRET, opcional, vindo do ambiente).
       MALHAVIVA_DEV_CAPTCHA: "true"
       MALHAVIVA_DEV_INTEGRITY: "true"
+      MALHAVIVA_BIND: ${BACKEND_BIND:-127.0.0.1}
+      MALHAVIVA_PILOT_SECRET: ${MALHAVIVA_PILOT_SECRET:-}
+      MALHAVIVA_INVITE_CODE: ${MALHAVIVA_INVITE_CODE:-}
       # D-028 (beta interno): telemetria bruta por 7 dias (o padrao do codigo e 24 h)
       MALHAVIVA_POSITION_TTL_HOURS: "168"
     ports:
-      - "${BACKEND_BIND:-0.0.0.0}:${BACKEND_PORT:-8081}:8080"
+      - "${BACKEND_BIND:-127.0.0.1}:${BACKEND_PORT:-8081}:8080"
     healthcheck:
       test: ["CMD-SHELL", "curl -fsS http://localhost:8080/v1/health || exit 1"]
       interval: 5s

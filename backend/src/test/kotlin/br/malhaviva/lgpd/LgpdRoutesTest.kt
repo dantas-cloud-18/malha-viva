@@ -7,7 +7,9 @@ import br.malhaviva.auth.httpGet
 import br.malhaviva.auth.httpPost
 import br.malhaviva.auth.json
 import br.malhaviva.auth.recovery.Channel
+import br.malhaviva.auth.recovery.SendLimits
 import br.malhaviva.auth.text
+import br.malhaviva.tracking.ingest.RateLimiter
 import io.ktor.client.request.header
 import io.ktor.client.request.request
 import io.ktor.client.request.setBody
@@ -211,7 +213,7 @@ class LgpdRoutesTest : PostgresIntegrationTest() {
         }
 
     @Test
-    fun `teenagers get protective defaults and cannot consent to marketing`() =
+    fun `teenagers get protective defaults and cannot consent to marketing nor location`() =
         authApp(LgpdEnv(ds).components) {
             assertEquals(HttpStatusCode.Created, signup("@teen_002", TEEN_BIRTH).status)
             val token = login("@teen_002")
@@ -219,13 +221,14 @@ class LgpdRoutesTest : PostgresIntegrationTest() {
                 send(HttpMethod.Put, "/me/consents/marketing", token, """{"policy_version":"$TEST_POLICY"}""")
             assertEquals(HttpStatusCode.Forbidden, marketing.status)
             assertEquals("marketing_forbidden_for_minors", marketing.json().text("detail"))
-            assertEquals(
-                HttpStatusCode.OK,
-                send(HttpMethod.Put, "/me/consents/location", token, """{"policy_version":"$TEST_POLICY"}""").status,
-            )
+            // S-014: o servidor tambem barra localizacao de menor (antes so o app barrava)
+            val location =
+                send(HttpMethod.Put, "/me/consents/location", token, """{"policy_version":"$TEST_POLICY"}""")
+            assertEquals(HttpStatusCode.Forbidden, location.status)
+            assertEquals("location_forbidden_for_minors", location.json().text("detail"))
             val states = httpGet("/me/consents", token).json().getValue("consents").jsonArray
             assertEquals(
-                listOf(true, false),
+                listOf(false, false),
                 states.map {
                     it.jsonObject
                         .getValue("granted")
@@ -270,6 +273,48 @@ class LgpdRoutesTest : PostgresIntegrationTest() {
             )
             assertEquals(HttpStatusCode.OK, httpPost("/auth/token", loginBody("@crianca_1")).status)
             assertEquals(1L, scalars("SELECT count(*) FROM parental_consents WHERE verified_at IS NOT NULL").single())
+        }
+    }
+
+    private suspend fun ApplicationTestBuilder.childSignup(handle: String) {
+        val guardian = ""","captcha_token":"ok","guardian":{"channel":"phone","value":"$GUARDIAN_PHONE"}"""
+        assertEquals(HttpStatusCode.Created, signup(handle, CHILD_BIRTH, guardian).status)
+    }
+
+    private suspend fun ApplicationTestBuilder.resend(handle: String) {
+        val body = """{"handle":"$handle","captcha_token":"ok"}"""
+        assertEquals(HttpStatusCode.Accepted, httpPost("/auth/parental-consent/resend", body).status)
+    }
+
+    private suspend fun ApplicationTestBuilder.confirm(
+        handle: String,
+        code: String,
+    ) = httpPost("/auth/parental-consent/confirm", """{"handle":"$handle","code":"$code"}""").status
+
+    @Test
+    fun `resending the guardian code does not renew the attempts of the account`() {
+        val env = LgpdEnv(ds)
+        authApp(env.components) {
+            childSignup("@crianca_2")
+            repeat(2) {
+                resend("@crianca_2")
+                val wrong = if (env.sender.lastCode(Channel.PHONE) == "000000") "000001" else "000000"
+                repeat(5) { assertEquals(HttpStatusCode.BadRequest, confirm("@crianca_2", wrong)) }
+            }
+            resend("@crianca_2")
+            assertEquals(HttpStatusCode.BadRequest, confirm("@crianca_2", env.sender.lastCode(Channel.PHONE)))
+        }
+    }
+
+    @Test
+    fun `a suppressed resend keeps the delivered guardian code valid`() {
+        val env = LgpdEnv(ds, sendLimits = SendLimits(openTarget = RateLimiter(1.0, 0.0001)))
+        authApp(env.components) {
+            childSignup("@crianca_3")
+            val code = env.sender.lastCode(Channel.PHONE)
+            resend("@crianca_3")
+            assertEquals(1, env.sender.to(GUARDIAN_PHONE).size)
+            assertEquals(HttpStatusCode.NoContent, confirm("@crianca_3", code))
         }
     }
 

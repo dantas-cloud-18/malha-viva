@@ -31,4 +31,4 @@ Preparação: 3 linhas de `telemetry_points` e 4 de `train_events` sintéticas, 
 ## Limites (nada escondido)
 - É a pilha **local**, não uma pilha descartável nova: usei janelas de 2001 para não encostar nos dados sintéticos que as outras sessões deixaram (2 contas, 8 `session_audit`, 2 `train_events`).
 - As linhas de `train_events` do ensaio têm `station_id` e `segment_id` nulos; com chaves estrangeiras reais o `DELETE` não muda de natureza, mas não foi exercitado.
-- Não foi executado nos `oracle-*` e **não deve ser** antes do aviso do Heimdall e da ordem na sequência do roteiro (exportar, o Vinicius apaga a conta no app, purgar a janela).
+- Não foi executado nos `oracle-*` e **não deve ser** antes do aviso do Heimdall e da ordem na sequência do roteiro (exportar, o <TESTADOR> apaga a conta no app, purgar a janela).

@@ -210,7 +210,7 @@ Bloco 1: extrair e organizar o que já está na conversa, sem alterar arquivos n
 
 \- \*\*Arquivos-chave:\*\* `infra/oracle/docker-compose.yml`, `docker-compose.tunnel.yml` (`ad06cf1`), `setup.sh`, `docs/relatorios/CAMPO-2026-11-25.md` (`e1709d5`), `docs/planos/FASE-7.md`.
 
-\- \*\*Túnel atual:\*\* `https://yard-advancement-sublime-waterproof.trycloudflare.com`. Muda se o container `tunnel` reiniciar.
+\- \*\*Túnel atual:\*\* `<TUNEL>`. Muda se o container `tunnel` reiniciar.
 
 \- \*\*APKs em `dist\\`:\*\* 0.1.0 a 0.1.4. Assinados com `malhaviva-piloto.jks`, alias `piloto`. Senhas em `\~\\.gradle\\gradle.properties`, fora do repo.
 

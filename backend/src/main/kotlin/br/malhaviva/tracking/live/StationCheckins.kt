@@ -2,10 +2,13 @@ package br.malhaviva.tracking.live
 
 import br.malhaviva.Problem
 import br.malhaviva.platform.clientIp
+import br.malhaviva.platform.readBoundedOrNull
 import br.malhaviva.tracking.ingest.RateLimiter
+import io.ktor.http.ContentType
 import io.ktor.http.HttpHeaders
 import io.ktor.http.HttpStatusCode
-import io.ktor.server.request.receive
+import io.ktor.serialization.kotlinx.json.DefaultJson
+import io.ktor.server.request.contentType
 import io.ktor.server.response.header
 import io.ktor.server.response.respond
 import io.ktor.server.routing.Route
@@ -24,6 +27,7 @@ object CheckinPolicy {
     const val MAX_PER_STATION = 1_000
     const val RATE_CAPACITY = 5.0
     const val RATE_REFILL_PER_S = 1.0 / 60
+    const val MAX_BODY_BYTES = 1024
 }
 
 /**
@@ -92,19 +96,7 @@ fun Route.checkinRoutes(
             call.response.header(HttpHeaders.RetryAfter, "60")
             call.problem(HttpStatusCode.TooManyRequests, "Too many requests")
         } else {
-            val body = runCatching { call.receive<CheckinRequest>() }.getOrNull()
-            val key = body?.let { lineKey(call.parameters["corridor"], it.direction.name) }
-            val stationId = call.parameters["station_id"]
-            when {
-                body == null || key == null || !validId(body.checkinId) ->
-                    call.problem(HttpStatusCode.BadRequest, "Invalid check-in")
-                stations(key.corridor)?.any { it.id == stationId } != true ->
-                    call.problem(HttpStatusCode.NotFound, "Unknown station")
-                else -> {
-                    checkins.add(key, stationId!!, body.checkinId)
-                    call.respond(HttpStatusCode.NoContent)
-                }
-            }
+            call.checkIn(checkins, stations)
         }
     }
     delete("/corridors/{corridor}/stations/{station_id}/checkins/{checkin_id}") {
@@ -115,6 +107,35 @@ fun Route.checkinRoutes(
         } else {
             checkins.cancel(key, call.parameters["station_id"].orEmpty(), id)
             call.respond(HttpStatusCode.NoContent)
+        }
+    }
+}
+
+private suspend fun RoutingCall.checkIn(
+    checkins: StationCheckins,
+    stations: (String) -> List<StationRef>?,
+) {
+    // teto antes de desserializar; vale tambem sem Content-Length
+    val bytes = readBoundedOrNull(CheckinPolicy.MAX_BODY_BYTES)
+    if (bytes == null) {
+        problem(HttpStatusCode.PayloadTooLarge, "Payload too large")
+        return
+    }
+    // so JSON declarado: text/plain permitiria disparo por formulario de outro site
+    val body =
+        runCatching { DefaultJson.decodeFromString<CheckinRequest>(bytes.decodeToString()) }
+            .getOrNull()
+            ?.takeIf { request.contentType().match(ContentType.Application.Json) }
+    val key = body?.let { lineKey(parameters["corridor"], it.direction.name) }
+    val stationId = parameters["station_id"]
+    when {
+        body == null || key == null || !validId(body.checkinId) ->
+            problem(HttpStatusCode.BadRequest, "Invalid check-in")
+        stations(key.corridor)?.any { it.id == stationId } != true ->
+            problem(HttpStatusCode.NotFound, "Unknown station")
+        else -> {
+            checkins.add(key, stationId!!, body.checkinId)
+            respond(HttpStatusCode.NoContent)
         }
     }
 }

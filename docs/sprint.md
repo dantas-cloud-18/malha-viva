@@ -4,7 +4,7 @@
 |---|---|---|---|
 | S-001 | Decidir hospedagem (AWS vs Oracle/túnel) e registrar | Luciano | FEITO (evidência: D-026 registrada em docs/decisoes.md, commit ca3274b) |
 | S-002 | Criar VM Oracle ARM; IP público, portas 80/443, setup.sh (pendente; não bloqueia o teste local de 2026-12-01) | Luciano | PROPOSTO |
-| S-003 | Testar APK 0.1.4 em campo; confirmar posições no banco | Luciano/Vinicius | PROPOSTO |
+| S-003 | Testar APK 0.1.4 em campo; confirmar posições no banco | Luciano/<TESTADOR> | PROPOSTO |
 | S-004 | Gravar paradas em train_events | Hefesto | PROPOSTO |
 | S-005 | Atualizar PARIDADE.md (15 s → 5 s) | Hefesto | PROPOSTO |
 | S-006 | Backup do .jks e da senha | Luciano | PROPOSTO |
@@ -27,7 +27,7 @@
 | S-055 | Correção da escala km × along no backend (D-073): conversão por trecho, sem migração; teste de escala ≤ 50 m nas 23 estações do Santa Cruz. Etapa 1, pré-requisito da S-054 | MÍMIR, Hefesto | APROVADO (Luciano, 2026-12-04 14:07 UTC); código mesclado na main pelo PR #15 (72784e1), não publicado no servidor |
 
 ## Bloqueios externos
-- docs/trecho.md (lista de estações Realengo ↔ Santa Cruz) depende do Vinicius.
+- docs/trecho.md (lista de estações Realengo ↔ Santa Cruz) depende do <TESTADOR>.
 - docs/testes/ receberá o primeiro registro hoje (2026-12-01), depois do teste do Hefesto (S-016).
 
 ## Numeração de migrações

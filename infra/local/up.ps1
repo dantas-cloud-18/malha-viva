@@ -1,11 +1,16 @@
 # Sobe a pilha local do teste tecnico (S-025) so com docker compose. Idempotente: reaproveita os segredos e o volume.
-# Uso:  .\up.ps1 [-Port 8081] [-Loopback]
-#   -Loopback  escuta so em 127.0.0.1 (sem acesso do 2o computador)
+# Uso:  .\up.ps1 [-Port 8081] [-Lan]
+#   padrao     escuta so em 127.0.0.1 (o literal de integridade de teste vale)
+#   -Lan       abre para a rede local (2o computador/celular); ai o app precisa do segredo do piloto
+#              ($env:MALHAVIVA_PILOT_SECRET definido antes de rodar), porque o literal de teste e recusado fora do 127.0.0.1
+#   -Loopback  mantido por compatibilidade (ja e o padrao)
 # Os segredos ficam em .runtime\stack.env (ignorado pelo git). Nada aqui apaga dados; para parar: .\down.ps1
 param(
     [int]$Port = 8081,
+    [switch]$Lan,
     [switch]$Loopback
 )
+if ($Loopback) { $Lan = $false }
 $ErrorActionPreference = 'Continue'
 $compose = Join-Path $PSScriptRoot 'docker-compose.yml'
 $runtime = Join-Path $PSScriptRoot '.runtime'
@@ -30,7 +35,7 @@ if (-not (Test-Path $envFile)) {
 }
 
 $env:BACKEND_PORT = "$Port"
-$env:BACKEND_BIND = if ($Loopback) { '127.0.0.1' } else { '0.0.0.0' }
+$env:BACKEND_BIND = if ($Lan) { '0.0.0.0' } else { '127.0.0.1' }
 
 docker compose -f $compose --env-file $envFile up -d --build --wait
 if ($LASTEXITCODE) { throw "docker compose up falhou (codigo $LASTEXITCODE). Veja: docker compose -f $compose --env-file $envFile logs" }
@@ -38,7 +43,7 @@ if ($LASTEXITCODE) { throw "docker compose up falhou (codigo $LASTEXITCODE). Vej
 docker compose -f $compose --env-file $envFile ps
 Write-Host ''
 Write-Host "Saude local:  http://127.0.0.1:$Port/v1/health"
-if (-not $Loopback) {
+if ($Lan) {
     Get-NetIPAddress -AddressFamily IPv4 -ErrorAction SilentlyContinue |
         Where-Object { $_.IPAddress -notlike '169.254.*' -and $_.IPAddress -ne '127.0.0.1' -and $_.InterfaceAlias -notmatch 'vEthernet|WSL|Loopback' } |
         ForEach-Object { Write-Host "URL na LAN:   http://$($_.IPAddress):$Port   ($($_.InterfaceAlias))" }
