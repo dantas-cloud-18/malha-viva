@@ -101,13 +101,16 @@ if ($DryRun) {
 # --- gradle: env so no processo; restaurado ao final ---
 $salvo = @{}
 $vars = @{ MALHAVIVA_PILOT_SECRET = $pilot; MALHAVIVA_INVITE_CODE = $convite }
+# worktrees nao tem local.properties: garante o SDK para o gradle (so no processo)
+if (-not $env:ANDROID_HOME -and -not (Test-Path (Join-Path $raiz 'android\local.properties'))) { $vars['ANDROID_HOME'] = $sdk }
 foreach ($k in $vars.Keys) { $salvo[$k] = [Environment]::GetEnvironmentVariable($k); [Environment]::SetEnvironmentVariable($k, $vars[$k]) }
 function Rodar-Gradle([string[]]$g) {
     Push-Location (Join-Path $raiz 'android')
+    $eap = $ErrorActionPreference; $ErrorActionPreference = 'Continue'
     try {
         $out = & .\gradlew.bat @g 2>&1 | ForEach-Object { "$_" }
         if ($LASTEXITCODE -ne 0) { Write-Warning ($out | Select-Object -Last 30 | Out-String); Falhar "gradle falhou: $($g -join ' ')" }
-    } finally { Pop-Location }
+    } finally { $ErrorActionPreference = $eap; Pop-Location }
 }
 try {
     if ($Checks) {
