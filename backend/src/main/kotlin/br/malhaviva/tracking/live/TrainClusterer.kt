@@ -442,7 +442,11 @@ class TrainClusterer(
         return etas.takeWhile { it.etaS <= ClusterPolicy.ETA_MAX_S }
     }
 
-    /** Casamento guloso por distancia crescente; sobras recebem id novo. */
+    /**
+     * Casamento guloso por distancia crescente, em duas passadas: primeiro dentro de matchRadius; depois, para
+     * trem anterior que estava PARADO e ficou sem grupo, ate REACQUIRE_RADIUS_M. Sem a segunda, sair da estacao
+     * (raio de 300 m, posicao saltando mais que isso) criava um trem novo e descartava o anterior (campo 09/12).
+     */
     private fun assignIds(
         alongs: List<Double>,
         previous: List<TrainState>,
@@ -453,10 +457,17 @@ class TrainClusterer(
         val pairs =
             alongs.indices
                 .flatMap { i -> previous.map { Triple(i, it, abs(it.alongM - alongs[i])) } }
-                .filter { it.third <= matchRadius(it.second, nowMs) }
                 .sortedBy { it.third }
-        for ((i, prev, _) in pairs) {
-            if (ids[i] == null && usedPrev.add(prev.id)) ids[i] = prev.id
+
+        fun match(radius: (TrainState) -> Double) {
+            for ((i, prev, dist) in pairs) {
+                if (ids[i] == null && dist <= radius(prev) && usedPrev.add(prev.id)) ids[i] = prev.id
+            }
+        }
+        match { matchRadius(it, nowMs) }
+        match {
+            val stopped = it.speedMps <= CrowdingPolicy.DWELL_MAX_SPEED_MPS
+            if (stopped) max(matchRadius(it, nowMs), ClusterPolicy.REACQUIRE_RADIUS_M) else matchRadius(it, nowMs)
         }
         return ids.map { it ?: newId() }
     }
