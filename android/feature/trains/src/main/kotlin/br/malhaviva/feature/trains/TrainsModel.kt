@@ -105,6 +105,10 @@ object TrainsPolicy {
     const val NO_SIGNAL_MS = 60_000L
     const val DROP_MS = 180_000L
 
+    /** Um trem sem novidade ha mais que isso, perto de outro que atualizou, e sobra de troca de id no servidor. */
+    const val REPLACED_AFTER_MS = 20_000L
+    const val REPLACED_RADIUS_M = 1_500.0
+
     /** Silencio minimo de um trem `estimated` (contrato: mais de 3 min sem amostra). */
     const val ESTIMATED_AFTER_MS = 180_000L
     const val MS_PER_MIN = 60_000L
