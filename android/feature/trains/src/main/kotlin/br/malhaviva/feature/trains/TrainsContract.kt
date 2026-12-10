@@ -1,6 +1,7 @@
 package br.malhaviva.feature.trains
 
 import br.malhaviva.core.designsystem.TrainStatus
+import kotlin.math.abs
 
 /** Estado da conexao ao vivo. Reconnecting inclui as tentativas com polling de reserva. */
 enum class Link { Idle, Connecting, Live, Reconnecting }
@@ -173,13 +174,20 @@ private fun receive(
     val known = state.trains[train.id]
     // Evento atrasado nao desfaz um mais novo.
     if (known != null && known.train.updatedAtMs > train.updatedAtMs) return state
+    // O servidor nao avisa quando um trem troca de id: sem isto o antigo ficaria desenhado ate DROP_MS.
+    val others = state.trains.filterValues { !it.train.isReplacedBy(train) }
     return state.copy(
-        trains = state.trains + (train.id to TrackedTrain(train, atMs)),
+        trains = others + (train.id to TrackedTrain(train, atMs)),
         nowMs = maxOf(state.nowMs, atMs),
         lastUpdateMs = atMs,
         reconnectAttempt = 0,
     )
 }
+
+private fun LiveTrain.isReplacedBy(newer: LiveTrain): Boolean =
+    id != newer.id &&
+        newer.updatedAtMs - updatedAtMs > TrainsPolicy.REPLACED_AFTER_MS &&
+        abs(newer.alongM - alongM) <= TrainsPolicy.REPLACED_RADIUS_M
 
 /** Saude da linha para o cabecalho. */
 enum class LineHealth(

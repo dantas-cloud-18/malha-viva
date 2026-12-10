@@ -48,6 +48,32 @@ class TrainsReducerTest {
     }
 
     @Test
+    fun `a newer train nearby removes the one that stopped updating`() {
+        val s =
+            run(
+                TrainsIntent.TrainReceived(live("old", 1_000, 2_000.0), 1_000),
+                TrainsIntent.TrainReceived(live("new", 30_000, 2_600.0), 30_000),
+            )
+        assertEquals(setOf("new"), s.trains.keys)
+    }
+
+    @Test
+    fun `trains that are far apart or both updating are kept`() {
+        val far =
+            run(
+                TrainsIntent.TrainReceived(live("a", 1_000, 2_000.0), 1_000),
+                TrainsIntent.TrainReceived(live("b", 30_000, 6_000.0), 30_000),
+            )
+        assertEquals(setOf("a", "b"), far.trains.keys)
+        val close =
+            run(
+                TrainsIntent.TrainReceived(live("a", 25_000, 2_000.0), 25_000),
+                TrainsIntent.TrainReceived(live("b", 30_000, 2_300.0), 30_000),
+            )
+        assertEquals(setOf("a", "b"), close.trains.keys)
+    }
+
+    @Test
     fun `snapshot replaces the whole list`() {
         val s =
             run(
