@@ -82,8 +82,11 @@ internal fun applySelection(
     style.getLayer(CARS_LAYER)?.setProperties(PropertyFactory.visibility(carsShown))
     style.getLayer("mv-line")?.setProperties(PropertyFactory.lineColor(if (active) palette.neon else palette.muted))
     style.getLayer("mv-stations")?.setProperties(
-        PropertyFactory.circleStrokeColor(if (active) palette.neon else palette.muted),
+        PropertyFactory.circleStrokeColor(palette.neon),
+        PropertyFactory.visibility(shown),
     )
+    // sem rastreio no ramal selecionado, as estacoes do rastreado (e seus nomes) somem em vez de ficarem apagadas
+    style.getLayer("mv-station-names")?.setProperties(PropertyFactory.visibility(shown))
 }
 
 /** Enquadra o tracado de um ramal só de malha. */
