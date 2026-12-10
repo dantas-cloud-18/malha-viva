@@ -34,7 +34,7 @@ class TripPipelineTest {
         val firstLat = samples.minOf { it.lat }
         val lastLat = samples.maxOf { it.lat }
         assertTrue((firstLat - LAT0) * METERS_PER_DEG >= PrivacyPolicy.TRIM_M - 1)
-        assertTrue((LAT0 + STEPS * DEG - lastLat) * METERS_PER_DEG >= PrivacyPolicy.TRIM_M - 1)
+        assertTrue((LAT0 + STEPS * DEG - lastLat) * METERS_PER_DEG >= PrivacyPolicy.END_TRIM_M - 1)
         assertTrue(pipeline.finish().isEmpty())
     }
 
@@ -47,7 +47,8 @@ class TripPipelineTest {
             if (it % 3 == 0) {
                 val drained = live.drain().flatMap { b -> b.samples }
                 // nada a menos de 300 m da leitura mais nova (a viagem ainda pode continuar)
-                assertTrue(drained.all { s -> (LAT0 + it * DEG - s.lat) * METERS_PER_DEG >= PrivacyPolicy.TRIM_M - 1 })
+                val minM = PrivacyPolicy.END_TRIM_M - 1
+                assertTrue(drained.all { s -> (LAT0 + it * DEG - s.lat) * METERS_PER_DEG >= minM })
                 sent += drained
             }
         }

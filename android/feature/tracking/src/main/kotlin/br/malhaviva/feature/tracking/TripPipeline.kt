@@ -22,7 +22,8 @@ data class PipelineStep(
 /**
  * Parte pura do servico: guarda as leituras da viagem so em memoria e aplica [sanitizeTrip] (corredor e corte de
  * inicio e fim) antes de montar os lotes. [drain] roda durante a viagem (a cada LIVE_UPLOAD_INTERVAL_MS) e trata o
- * instante atual como se fosse o fim: so sai o que ja esta a 300 m ou mais da posicao mais nova, entao os ultimos 300 m
+ * instante atual como se fosse o fim: so sai o que ja esta a 100 m
+ * (END_TRIM_M) ou mais da posicao mais nova, entao os ultimos 100 m
  * ficam retidos ate [finish], como antes. Cada leitura sai uma vez so (por tempo) e o seq continua crescendo.
  */
 class TripPipeline(
@@ -53,7 +54,7 @@ class TripPipeline(
         return PipelineStep(paused, stop, nextIntervalMs(speedMs, paused, batteryLow, near))
     }
 
-    /** Lotes das leituras que ja podem sair (fora do corte do inicio e a 300 m ou mais da mais nova). */
+    /** Lotes das leituras que ja podem sair (fora do corte do inicio e a 100 m ou mais da mais nova). */
     fun drain(): List<SampleBatch> = batchesOf(sanitizeTrip(readings, route))
 
     /** Saneia a viagem inteira, monta os lotes do que falta e descarta as leituras brutas. */

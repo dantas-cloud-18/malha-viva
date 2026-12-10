@@ -4,8 +4,14 @@ import br.malhaviva.core.domain.checkin.Reading
 import kotlin.math.abs
 
 object PrivacyPolicy {
-    /** Metros cortados no inicio e no fim da viagem (protege casa e trabalho). */
+    /** Metros cortados no inicio da viagem (protege o ponto de partida: casa, trabalho). */
     const val TRIM_M = 300.0
+
+    /**
+     * Metros retidos no fim, que durante a viagem sao o atraso do tempo real. Menor que [TRIM_M] por decisao de
+     * 10/12/2026: com 300 m a posicao chegava de 15 s a 2 min atrasada.
+     */
+    const val END_TRIM_M = 100.0
 
     /** Pontos a ate este raio de uma estacao (local publico) ficam fora do corte (trem parado nao some 300 m atras). */
     const val STATION_EXEMPT_M = 250.0
@@ -19,6 +25,7 @@ fun sanitizeTrip(
     readings: List<Reading>,
     route: Route,
     trimM: Double = PrivacyPolicy.TRIM_M,
+    endTrimM: Double = PrivacyPolicy.END_TRIM_M,
 ): List<Reading> {
     // cada ponto procura o km perto do anterior; o ultimo km bom e a memoria (leitura fora do corredor nao a move)
     var lastAlong: Double? = null
@@ -35,7 +42,7 @@ fun sanitizeTrip(
     val end = inCorridor.last().second.alongM
     return inCorridor
         .filter { (r, p) ->
-            (abs(p.alongM - start) >= trimM && abs(p.alongM - end) >= trimM) ||
+            (abs(p.alongM - start) >= trimM && abs(p.alongM - end) >= endTrimM) ||
                 route.isNearStation(r.point, PrivacyPolicy.STATION_EXEMPT_M)
         }.map { it.first }
 }
