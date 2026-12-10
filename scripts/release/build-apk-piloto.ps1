@@ -81,15 +81,20 @@ $faltam = 'MALHAVIVA_KEYSTORE_PATH', 'MALHAVIVA_KEYSTORE_PASSWORD', 'MALHAVIVA_K
 }
 if ($faltam) { Falhar "assinatura incompleta, faltam (nomes): $($faltam -join ', '). Defina no ambiente ou em ~/.gradle/gradle.properties, fora do repo." }
 
-# --- URLs opcionais: parametro, variavel ou arquivo em PastaSegredos (config-url.txt / api-base-url.txt) ---
-function Ler-Opcional($valor, $envNome, $arq) {
-    if ($valor) { return $valor }
-    $e = [Environment]::GetEnvironmentVariable($envNome); if ($e) { return $e }
-    $p = Join-Path $PastaSegredos $arq; if (Test-Path $p) { return (Get-Content $p -Raw).Trim() }
+# --- URLs OBRIGATORIAS: parametro, variavel ou arquivo em PastaSegredos (api-base-url.txt / config-url.txt) ---
+# sem elas o APK sai apontando para o placeholder do gradle e fica sem conexao (10/12)
+function Ler-Url($valor, $nome, $envNome, $arq) {
+    $v = $valor
+    if (-not $v) { $v = [Environment]::GetEnvironmentVariable($envNome) }
+    $p = Join-Path $PastaSegredos $arq
+    if (-not $v -and (Test-Path $p)) { $v = "$(Get-Content $p -Raw)".Trim() }
+    if (-not $v) { Falhar "falta $nome (use o parametro, a variavel $envNome ou o arquivo $arq em PastaSegredos)" }
+    if ($v -notmatch '^https://') { Falhar "$nome precisa ser https://" }
+    if ($v -match '\.example(/|:|$)') { Falhar "$nome ainda e o endereco de exemplo" }
+    $v
 }
-$ApiBaseUrl = Ler-Opcional $ApiBaseUrl 'MALHAVIVA_API_BASE_URL' 'api-base-url.txt'
-$ConfigUrl = Ler-Opcional $ConfigUrl 'MALHAVIVA_CONFIG_URL' 'config-url.txt'
-foreach ($u in $ApiBaseUrl, $ConfigUrl) { if ($u -and $u -notmatch '^https://') { Falhar 'URLs de API/config precisam ser https://' } }
+$ApiBaseUrl = Ler-Url $ApiBaseUrl '-ApiBaseUrl' 'MALHAVIVA_API_BASE_URL' 'api-base-url.txt'
+$ConfigUrl = Ler-Url $ConfigUrl '-ConfigUrl' 'MALHAVIVA_CONFIG_URL' 'config-url.txt'
 
 if ($DryRun) {
     Write-Output "DRYRUN ok: validacoes passaram, nenhum APK gerado"
@@ -118,8 +123,8 @@ try {
         Rodar-Gradle $tarefas
     }
     $args2 = @(':app:assembleRelease', '-Pmalhaviva.pilot=true', "-Pmalhaviva.versionName=$VersionName", "-Pmalhaviva.versionCode=$VersionCode")
-    if ($ApiBaseUrl) { $args2 += "-Pmalhaviva.apiBaseUrl=$ApiBaseUrl" }
-    if ($ConfigUrl) { $args2 += "-Pmalhaviva.configUrl=$ConfigUrl" }
+    $args2 += "-Pmalhaviva.apiBaseUrl=$ApiBaseUrl"
+    $args2 += "-Pmalhaviva.configUrl=$ConfigUrl"
     Rodar-Gradle $args2
 } finally {
     foreach ($k in $salvo.Keys) { [Environment]::SetEnvironmentVariable($k, $salvo[$k]) }

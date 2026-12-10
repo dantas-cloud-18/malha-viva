@@ -3,7 +3,7 @@
 Gera o release assinado em modo piloto (`-Pmalhaviva.pilot=true`) e copia para a pasta privada de APKs. Não instala em aparelho e não publica.
 
 1. Pré-requisitos (fora do repo): `<pasta-segredos>\pilot-secret.txt` (≥ 32 caracteres), `<pasta-segredos>\invite-code.txt` e as 4 variáveis `MALHAVIVA_KEYSTORE_PATH/_PASSWORD/_ALIAS/_KEY_PASSWORD` (ambiente ou `~/.gradle/gradle.properties`).
-2. Opcionais em `<pasta-segredos>`: `api-base-url.txt` e `config-url.txt` (https), ou `-ApiBaseUrl` / `-ConfigUrl`.
+2. **Obrigatórios** (https): endereço da API e do config remoto, em `<pasta-segredos>\api-base-url.txt` e `config-url.txt`, ou `-ApiBaseUrl` / `-ConfigUrl`. Sem eles o script recusa, porque o APK sairia sem conexão.
 3. Teste sem gerar nada: `.\scripts\release\build-apk-piloto.ps1 -Sufixo fixE -DryRun`
 4. Build: `.\scripts\release\build-apk-piloto.ps1 -Sufixo fixE` (adicione `-Checks` para ktlint, detekt e testes de `-Modulos`, padrão `:app`).
 5. `versionName` padrão = o do APK mais recente sem sufixo; `versionCode` padrão = mais recente + 1. Se passar `-VersionCode` igual ou menor, o script recusa.
