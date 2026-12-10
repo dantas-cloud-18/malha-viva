@@ -55,8 +55,8 @@ class RouteMemoryTest {
                 Reading(GeoPoint((LAST_STEP + 1) * DEG, 0.0003), 10f, 40f, (LAST_STEP + 1) * TEN_S)
         val out = sanitizeTrip(trip, route)
         val lastLat = out.maxOf { it.point.lat }
-        // fim da viagem no km do ultimo ponto na IDA; 300 m (~3 vertices) cortados antes dele
-        assertTrue("end trim missed: lat=$lastLat", lastLat <= (LAST_STEP - 1) * DEG)
+        // fim da viagem no km do ultimo ponto na IDA; 100 m cortados antes dele (o ponto ambiguo nao sai)
+        assertTrue("end trim missed: lat=$lastLat", lastLat <= LAST_STEP * DEG)
     }
 
     private companion object {

@@ -92,7 +92,7 @@ object ClusterPolicy {
     const val GROUP_GAP_M = 250.0
     const val MATCH_RADIUS_M = 300.0
 
-    // O app segura os ultimos 300 m da viagem (PrivacyPolicy.TRIM_M): a amostra mais nova tem de 25 a 40 s a 12 m/s.
+    // O app segura os ultimos 100 m da viagem (PrivacyPolicy.END_TRIM_M; eram 300 m em APKs ate o vc 22).
     // A posicao e projetada para agora pela velocidade, dentro desta mesma janela.
     // Trem lento ou parado demora a sair dos 300 m retidos: 180 s evita sumir na parada (teste de campo 25/11).
     const val MAX_AGE_MS = 180_000L

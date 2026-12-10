@@ -99,16 +99,16 @@ class TrackingTest {
 
     @Test
     fun sanitizeDropsOffCorridorAndTrimsEnds() {
-        // viagem longe das estacoes nas pontas (de 2.000 m a 9.700 m): o corte de 300 m vale nas duas
+        // viagem longe das estacoes nas pontas (de 2.000 m a 9.700 m): corta 300 m no inicio e 100 m no fim
         val trip =
             (0..70).map {
                 rd(2_000.0 + it * 110.0, 1_000L + it * 5_000, lat = if (it == 35) LAT - 0.01 else LAT)
             }
         val out = sanitizeTrip(trip, route)
-        assertEquals(64, out.size)
+        assertEquals(66, out.size)
         assertTrue(out.none { it.point.lat != LAT })
         assertEquals(2_330.0, route.project(out.first().point).alongM, 10.0)
-        assertEquals(9_370.0, route.project(out.last().point).alongM, 10.0)
+        assertEquals(9_590.0, route.project(out.last().point).alongM, 10.0)
     }
 
     @Test
@@ -138,7 +138,7 @@ class TrackingTest {
 
     @Test
     fun sanitizeKeepsPointsNearStationsInsideTheTrim() {
-        // viagem termina na estacao c (fim do tracado): sem isencao os ultimos 300 m sumiriam
+        // viagem termina na estacao c (fim do tracado): sem isencao os ultimos 100 m sumiriam
         val trip = (0..92).map { rd(it * 110.0, 1_000L + it * 5_000) }
         val out = sanitizeTrip(trip, route)
         val lastAlong = route.project(out.last().point).alongM
@@ -150,8 +150,8 @@ class TrackingTest {
 
     @Test
     fun shortTripSendsNothing() {
-        // viagem curta longe de estacao: o corte de 300 m nas duas pontas consome tudo e nada e enviado
-        val trip = (0..4).map { rd(2_000.0 + it * 100.0, 1_000L + it * 5_000) }
+        // viagem curta longe de estacao: os cortes (300 m no inicio, 100 m no fim) consomem tudo e nada e enviado
+        val trip = (0..3).map { rd(2_000.0 + it * 100.0, 1_000L + it * 5_000) }
         assertTrue(sanitizeTrip(trip, route).isEmpty())
     }
 
